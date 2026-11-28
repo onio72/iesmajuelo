@@ -96,4 +96,5 @@ if(!t.length||!levels.length){$('status').textContent='Selecciona al menos un ti
 const variants=t.flatMap(type=>levels.map(level=>({type,level})));for(let i=variants.length-1;i>0;i--){const j=R(0,i);[variants[i],variants[j]]=[variants[j],variants[i]]}
 generated=[];let previous='';for(let i=0;i<n;i++){const v=variants[i%variants.length];let candidate;for(let tries=0;tries<18;tries++){candidate=exercise(v.type,v.level);if(candidate.q!==previous)break}previous=candidate.q;generated.push({...candidate,level:v.level})}render();$('print').disabled=false;$('status').textContent='Ficha generada. Puedes cambiar la opción de soluciones o crear otra colección.';}
 $('generate').addEventListener('click',generate);$('solutions').addEventListener('change',()=>{if(generated.length)render()});$('steps').addEventListener('change',()=>{if(generated.length)render()});$('print').addEventListener('click',()=>{if(generated.length)window.print()});generate();
-</script></body></html>
+</script><script src="/iesmajuelo/shared/recurso-ayuda.js?v=1" data-info="info.md" data-prompt="prompt.md"></script>
+</body></html>
