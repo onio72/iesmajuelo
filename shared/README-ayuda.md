@@ -173,3 +173,6 @@ Estado: FQ3 21/21; 111/166 entradas indexadas. Pendientes pruebas visuales, Page
 
 ## Formación Profesional Básica
 9/9 entradas: figuras 3D, Euler, volumen, tablas de frecuencias (2), gráficos de barras (3), media/mediana/moda. Total 150/166 entradas. Se conserva lógica original; advertencia sobre empaquetamiento por volumen. Pruebas visuales, Pages y ZIP SCORM pendientes.
+
+## Matemáticas, Francés, Departamento, FQ4 y Herramientas
+13/13 entradas actualizadas: Matemáticas 6, Francés 3, Departamento 2, FQ4 1, Herramientas 1. Total 163/166 entradas; tres incidencias previas pendientes: signotrabajo, ruta antigua material_lab, HTML grande material_lab. Pendientes pruebas visuales, Pages y ZIP SCORM.
