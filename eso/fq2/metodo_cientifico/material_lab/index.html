@@ -33,4 +33,4 @@ else{if(!q.selected){message('Selecciona una imagen.');return}ok=q.selected===q.
 q.finished=true;attempts++;if(ok)hits++;score();if(!ok)showSolution();if(mode==='exam'&&examIndex>=10)message('Examen terminado. Resultado: '+hits+' de 10 aciertos.','ok');else if(mode!=='exam'&&hits>=+$('goal').value)message('¡Objetivo conseguido! Has completado '+hits+' aciertos.','ok')}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{domain=b.dataset.domain;mode='mix';examIndex=0;q=null;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));setup();newQuestion()}));
 $('new').onclick=newQuestion;$('check').onclick=check;$('solution').onclick=()=>{if(!q){message('Primero genera una pregunta');return}showSolution();q.finished=true;message('Solución mostrada. Pulsa Nueva pregunta para continuar.')} ;$('reset').onclick=()=>{attempts=hits=0;examIndex=0;q=null;score();newQuestion()};$('goal').onchange=score;mode='mix';setup();score();newQuestion();
-</script></body></html>
+</script><script src="/iesmajuelo/shared/recurso-ayuda.js?v=1" data-info="info.md" data-prompt="prompt.md"></script></body></html>
