@@ -1,0 +1,3 @@
+# Prompt — Signo del trabajo
+
+Crea una aplicación didáctica en español para 2.º Bachillerato que permita explorar y practicar el signo del trabajo de una fuerza constante. W=F·Δr·cos θ. Fuerza 1–20 N, desplazamiento 1–10 m, ángulo 0–180° paso 5. Dibuja dos vectores de origen común, desplazamiento azul horizontal y fuerza roja, arco y etiquetas. Modo exploración muestra resultado y explicación; práctica sortea casos, pide positivo/nulo/negativo, corrige y cuenta aciertos sin duplicar. Incluye casos 0°,90°,180° y ángulos agudos/obtusos. En 90° impón cero exacto. Controles accesibles y responsive, sin dependencias externas, Info e IA. Esta especificación corresponde a la nueva aplicación creada para sustituir una entrada sin archivo; no es recuperación del código anterior.
