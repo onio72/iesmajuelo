@@ -69,6 +69,9 @@ const DATA = {
         "desc": "Francés · Transit 2"
       },
       {
+        "id": "tecnologia", "title": "Tecnología 2º ESO", "icon": "📏", "desc": "Dibujo técnico"
+      },
+      {
         "id": "mat2",
         "title": "Matemáticas 2º ESO",
         "icon": "📐",
@@ -115,6 +118,7 @@ const DATA = {
     "title": "Francés 2º ESO",
     "groups": []
   },
+  "tecnologia": {"title":"Tecnología 2º ESO","groups":[]},
   "mat2": {
     "title": "Matemáticas 2º ESO",
     "groups": []
@@ -164,8 +168,8 @@ const DATA = {
     "groups": []
   }
 };
-const PATHS = {"root":"","eso":"eso","bach":"bach","fq1":"bach/fq1","fi2":"bach/fi2","fq2":"eso/fq2","fq3":"eso/fq3","fq4":"eso/fq4","fr2":"eso/fr2","mat2":"eso/mat2","fpb2":"fpb2","tools":"tools","cdd":"cdd","equipo":"equipo","departamento":"departamento","otros":"otros"};
-const PARENT = {"eso":"root","bach":"root","fq2":"eso","fq3":"eso","fq4":"eso","fr2":"eso","mat2":"eso","fq1":"bach","fi2":"bach","fpb2":"root","tools":"root","cdd":"root","equipo":"root","departamento":"root","otros":"root"};
+const PATHS = {"root":"","eso":"eso","bach":"bach","fq1":"bach/fq1","fi2":"bach/fi2","fq2":"eso/fq2","fq3":"eso/fq3","fq4":"eso/fq4","fr2":"eso/fr2","mat2":"eso/mat2","tecnologia":"eso/tecnologia","fpb2":"fpb2","tools":"tools","cdd":"cdd","equipo":"equipo","departamento":"departamento","otros":"otros"};
+const PARENT = {"eso":"root","bach":"root","fq2":"eso","fq3":"eso","fq4":"eso","fr2":"eso","mat2":"eso","tecnologia":"eso","fq1":"bach","fi2":"bach","fpb2":"root","tools":"root","cdd":"root","equipo":"root","departamento":"root","otros":"root"};
 const ROOT = '/iesmajuelo/';
 const TYPES = [['guiado','Aprendizaje guiado'],['practica','Práctica y evaluación interactiva'],['simulacion','Simulaciones y visualizaciones conceptuales'],['deduccion','Deducciones y desarrollos matemáticos'],['laboratorio','Laboratorios virtuales y herramientas científicas']];
 const OTHER = [['repositorio','Repositorios y documentación'],['planificacion','Planificación y organización'],['procesos','Procesos y procedimientos'],['documentacion','Gestión documental'],['evaluacion','Evaluación y seguimiento'],['ocio','Ocio y entretenimiento']];
