@@ -1,0 +1,106 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La ley de Snell sobre ruedas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:#192f34;font:15px system-ui,sans-serif}main{max-width:1450px;margin:auto;padding:16px 3vw}header,.row,.controls,.views{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:12px}h1{font:600 clamp(25px,3vw,39px) Georgia,serif;margin:3px 0}.eyebrow,small{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:#52686a}button,select{font:inherit;border:1px solid #bec9c5;border-radius:7px;background:#fff;color:inherit;padding:7px 10px;cursor:pointer}button.active,.primary{background:#164a4c;color:white}button:hover{border-color:#367574}button:focus-visible,input:focus-visible{outline:3px solid #ed934b}section{border:1px solid #ccd2cc;border-radius:12px;background:#fff;overflow:hidden}.layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:13px}.views,.controls{padding:10px 12px}.views button{font-size:13px}.screen{position:relative;background:#b8c5c1}canvas{display:block;width:100%;height:clamp(290px,49vh,580px)}.status{position:absolute;left:12px;top:10px;background:#132d31e8;color:white;border-radius:5px;padding:5px 9px;font-size:13px;pointer-events:none}.legend{padding:0 12px 10px;font-size:13px;color:#40585b}.teal,.pink{font-weight:bold}.teal{color:#006958}.pink{color:#9c3154}aside{padding:15px}aside h2{font:600 19px Georgia;margin:0 0 11px}aside label{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}aside select{width:100%}input[type=range]{accent-color:#187267;min-width:0}aside input{width:100%}.measure{border-top:1px solid #d5dad6;margin-top:12px;padding-top:10px}.pair{display:flex;justify-content:space-between;align-items:center;gap:8px}.pair output,.readout{font-variant-numeric:tabular-nums}.data{padding:10px 12px;background:#edf3ef;display:flex;gap:6px 20px;flex-wrap:wrap;font-size:13px}.timeline{display:flex;align-items:center;gap:10px;padding:0 12px 10px}.timeline input{flex:1}.modal{position:fixed;inset:0;background:#10252799;display:grid;place-items:center;padding:18px;z-index:5}.modal[hidden]{display:none}.paper{background:white;border-radius:14px;padding:22px;max-width:560px;max-height:90vh;overflow:auto;line-height:1.55}.paper h2{margin:0;font:600 26px Georgia}.paper p{margin:10px 0}.note{font-size:12px;color:#506262}.controls select{font-size:13px}@media(max-width:850px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}aside h2,aside .wide{grid-column:1/-1}.measure{margin:0}canvas{height:46vh}}@media(max-width:480px){main{padding:10px}.views{gap:4px}.views button{padding:6px}aside{display:block}.controls button{font-size:13px}}
+</style><main><header><div><small>Física · Óptica geométrica</small><h1>La ley de Snell sobre ruedas</h1></div><button id="info">ⓘ INFO</button></header><div class="layout"><section><div class="views" id="views" aria-label="Cámara"></div><div class="screen"><canvas id="scene" aria-label="Coche tridimensional que cruza la frontera entre dos superficies"></canvas><div class="status" id="status"></div></div><div class="controls"><button class="primary" id="play">▶ Soltar</button><button id="step">Paso +</button><button id="cross">Ver cruce</button><button id="reset">↺ Reiniciar</button><select id="rate" aria-label="Velocidad de reproducción"><option value=".15">×0,15</option><option value=".5">×0,5</option><option value="1" selected>×1</option></select></div><div class="timeline"><label for="time">Tiempo</label><input id="time" type="range" min="0" value="0" step="1"><output id="clock"></output></div><div class="legend"><span class="teal">➜ Velocidad del coche</span>　<span class="pink">━ Frente de onda</span>　┄ Normal</div><div class="data" id="data"></div></section><section><aside><h2>Condiciones del ensayo</h2><div><label for="m1">Superficie de entrada</label><select id="m1"></select><div class="pair"><label for="v1">Velocidad efectiva</label><output id="o1"></output></div><input id="v1" type="range" min="10" max="60" step="1"></div><div><label for="m2">Superficie de salida</label><select id="m2"></select><div class="pair"><label for="v2">Velocidad efectiva</label><output id="o2"></output></div><input id="v2" type="range" min="10" max="60" step="1"></div><div class="wide"><button id="swap">⇄ Invertir medios</button></div><div class="measure wide"><div class="pair"><label for="angle">Incidencia respecto a la normal</label><output id="oa"></output></div><input id="angle" type="range" min="-60" max="60" value="-25"><div class="note">El signo elige el lado de la normal. El intervalo permite observar un rayo transmitido.</div></div><div class="measure wide"><h2>Giro de las ruedas motrices</h2><div id="wheels" class="readout"></div></div></aside></section></div></main>
+<div class="modal" id="modal" hidden><div class="paper" role="dialog" aria-modal="true" aria-labelledby="help"><h2 id="help">Cómo explorar el cruce</h2><p>Elige las superficies y el ángulo. Pulsa <b>Soltar</b> para seguir el recorrido o <b>Ver cruce</b> para detener el coche en mitad de la transición. Arrastra la barra de tiempo para volver al primer contacto.</p><p>En la vista cenital, la línea rosa del frontal representa un frente de onda. La flecha verde, perpendicular a él, representa el rayo. En las vistas laterales, la marca clara del neumático permite seguir cada vuelta.</p><p>El eje delantero tiene dos ruedas motrices independientes. Las traseras son apoyos pasivos. Cada rueda motriz adopta la velocidad efectiva del material que pisa. Mientras una avanza más que la otra, el frontal gira.</p><p>Las velocidades son valores didácticos ajustables. El modelo idealiza el motor de muelle, el deslizamiento y la resistencia a la rodadura. Un coche con las dos ruedas solidarias a un eje puede comportarse de otra manera.</p><p>Para el rayo transmitido se cumple <b>sen θ₂ = (v₂/v₁) sen θ₁</b>. Los ángulos se miden respecto a la normal. En la analogía óptica, un medio más lento corresponde a un índice mayor.</p><button id="close">Cerrar</button></div></div>
+<script>
+'use strict';
+const $=s=>document.getElementById(s), cv=$('scene'),ctx=cv.getContext('2d'),pi=Math.PI,rad=pi/180,fmt=(n,d=1)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mats=[['Alfombra de pelo largo',18,'#8e7470'],['Alfombra de pelo corto',28,'#6b8580'],['Madera',40,'#c49360'],['Mármol',52,'#d7dcda']];
+for(const id of ['m1','m2'])mats.forEach(([name],i)=>$(id).add(new Option(name,i)));
+$('m1').value=1;$('m2').value=2;$('v1').value=28;$('v2').value=40;
+const track=10,R=2.1,dt=1/240;let frames=[],index=0,running=false,carry=0,last=0,cam=0,viewW,viewH,mapping,faces=[];
+const views=['Oblicua 3D','Cenital','Lateral izquierda','Lateral derecha'];
+views.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>{cam=i;draw()};$('views').append(b)});
+function rebuild(){
+ const u=+$('v1').value,v=+$('v2').value;
+ let limit=v>u?Math.min(60,Math.ceil(Math.asin(u/v)/rad)-1):60;
+ let angle=Math.max(-limit,Math.min(limit,+$('angle').value));$('angle').min=-limit;$('angle').max=limit;$('angle').value=angle;
+ const initial=angle*rad,final=Math.asin(v/u*Math.sin(initial));
+ // The first contact occurs half a track width (projected onto the normal)
+ // before the axle centre reaches the interface.
+ const lead=track/2*Math.abs(Math.tan(initial)),t1=(22-lead)/u;
+ const leftFirst=angle<0,vlMix=leftFirst?v:u,vrMix=leftFirst?u:v;
+ const omega=(vrMix-vlMix)/track,mean=(u+v)/2;
+ const crossing=omega===0?2*lead/u:(final-initial)/omega;
+ const duration=t1+crossing+28/v;
+ frames=[];
+ for(let i=0;i<=Math.ceil(duration/dt);i++){
+   const t=Math.min(i*dt,duration),before=Math.min(t,t1);
+   const mid=Math.min(Math.max(0,t-t1),crossing),after=Math.max(0,t-t1-crossing);
+   const a=initial+omega*mid,halfTurn=omega*mid/2;
+   const chord=mean*mid*(halfTurn?Math.sin(halfTurn)/halfTurn:1);
+   const x=(u*before-22)*Math.cos(initial)+chord*Math.cos(initial+halfTurn)+v*after*Math.cos(final);
+   const y=(u*before-22)*Math.sin(initial)+chord*Math.sin(initial+halfTurn)+v*after*Math.sin(final);
+   const L=t>=t1+(leftFirst?0:crossing),D=t>=t1+(leftFirst?crossing:0);
+   frames.push({x,y,a,l:(u*before+vlMix*mid+v*after)/R,r:(u*before+vrMix*mid+v*after)/R,L,D,vl:L?v:u,vr:D?v:u});
+ }
+ $('time').max=frames.length-1;$('o1').textContent=u+' cm/s';$('o2').textContent=v+' cm/s';$('oa').textContent=angle+'°';index=0;running=false;carry=0;draw()
+}
+const tiles=mats.map((m,k)=>{let c=document.createElement('canvas');c.width=c.height=160;let g=c.getContext('2d'),seed=321+k;function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}g.fillStyle=m[2];g.fillRect(0,0,160,160);
+ for(let i=0;i<(k<2?5500:k===2?850:470);i++){let x=rng()*160,y=rng()*160;g.strokeStyle=rng()>.5?'rgba(255,255,255,.17)':'rgba(34,28,21,.14)';g.beginPath();g.moveTo(x,y);if(k<2)g.lineTo(x+(.5-rng())*4,y-(k===0?6:2));else if(k===2)g.bezierCurveTo(x+5,y-1,x+13,y+1,x+20*rng(),y);else g.lineTo(x+2,y+2);g.stroke()}
+ if(k===2){g.strokeStyle='#866749';for(let j=0;j<4;j++){g.beginPath();g.moveTo(0,j*40);g.lineTo(160,j*40);g.moveTo(j*43%150,j*40);g.lineTo(j*43%150,(j+1)*40);g.stroke()}}
+ if(k===3){for(let j=0;j<6;j++){g.strokeStyle='rgba(102,118,123,.22)';g.beginPath();let y=rng()*160;g.moveTo(0,y);for(let x=0;x<165;x+=5){y+=rng()*8-2;g.lineTo(x,y)}g.stroke()}}return c});
+function project(p){let [x,y,z=0]=p,{cx,cy,az,el,s}=mapping,dx=x-cx,dy=y-cy;return [viewW/2+s*(dx*Math.cos(az)+dy*Math.sin(az)),viewH*.54+s*((dx*Math.sin(az)-dy*Math.cos(az))*Math.sin(el)-z*Math.cos(el))]}
+function depth([x,y,z]){let {az,el}=mapping;return (x*Math.sin(az)-y*Math.cos(az))*Math.cos(el)+z*Math.sin(el)}
+function line(points,color,width=2,dash=[]){ctx.beginPath();points.map(project).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}
+function ground(){
+ let p=project([0,0]),px=project([1,0]),py=project([0,1]);ctx.save();ctx.transform(px[0]-p[0],px[1]-p[1],py[0]-p[0],py[1]-p[1],p[0],p[1]);ctx.scale(.085,.085);
+ for(let k=0;k<2;k++){ctx.fillStyle=ctx.createPattern(tiles[+$('m'+(k+1)).value],'repeat');ctx.fillRect(k?0:-10000,-10000,10000,20000)}ctx.restore();line([[0,-300],[0,300]],'#faf7dd',2);
+ line([[-300,0],[300,0]],'#243f45',1.5,[7,6]);
+}
+function shade(hex,k){let n=parseInt(hex.slice(1),16);return 'rgb('+[16,8,0].map(b=>Math.min(255,Math.round(((n>>b)&255)*k))).join(',')+')'}
+function local(f,x,y,z){return [f.x+x*Math.cos(f.a)-y*Math.sin(f.a),f.y+x*Math.sin(f.a)+y*Math.cos(f.a),z]}
+function face(f,pts,color){let pp=pts.map(p=>local(f,...p));faces.push({pp,color,d:pp.reduce((s,p)=>s+depth(p),0)/pp.length})}
+function rings(f,sections,color){let pts=sections.map(([x,w,low,hi])=>[[x,-w*.85,low],[x,-w,low+.25],[x,-w,hi-.32],[x,-w*.85,hi],[x,w*.85,hi],[x,w,hi-.32],[x,w,low+.25],[x,w*.85,low]]);
+ face(f,pts[0],shade(color,.74));face(f,pts[pts.length-1],shade(color,.94));for(let j=1;j<pts.length;j++)for(let i=0;i<8;i++){let n=(i+1)%8;face(f,[pts[j-1][i],pts[j-1][n],pts[j][n],pts[j][i]],shade(color,[.72,.87,1.08,1.13,1.03,.82,.72,.7][i]))}}
+function wheel(f,x,y,phase,front){let side=Math.sign(y),radius=front?R:1.85,width=1.05;function pt(t,off,sz=radius){return [x+sz*Math.cos(t),y+off*side,radius+sz*Math.sin(t)]}
+ let disk=[];for(let i=0;i<32;i++){let a=i*pi/16-phase,b=a+pi/16;face(f,[pt(a,-width/2),pt(b,-width/2),pt(b,width/2),pt(a,width/2)],i%2?'#253033':'#39403f');disk.push(pt(a,width/2))}
+ face(f,disk,'#252b2b');let rim=Array.from({length:32},(_,i)=>pt(i*pi/16,.56,1.23));face(f,rim,'#9babae');for(let i=0;i<5;i++){let t=i*2*pi/5-phase;face(f,[pt(t,.64,.34),pt(t+.35,.64,1.13),pt(t+.8,.64,1.13)],'#35474d')}face(f,[pt(-phase,.68,1.34),pt(.22-phase,.68,1.34),pt(.22-phase,.68,radius*.98),pt(-phase,.68,radius*.98)],'#fff4bd')}
+function car(f){faces=[];
+ rings(f,[[-12,3.8,1.9,3.1],[-10.5,4.6,1.7,4.4],[-6.9,4.7,1.7,4.6],[.7,4.6,1.9,4],[2.5,4.15,2.1,3.4]],'#ce542a');
+ rings(f,[[-10,3.9,4.1,4.65],[-8.3,3.65,4.3,6.65],[-4.8,3.55,4.3,6.7],[-2.3,3.95,4,4.65]],'#344f5c');
+ rings(f,[[-8.5,3.5,6.48,6.9],[-4.8,3.45,6.52,6.94]],'#de6037');
+ for(const stripe of [-.9,.55]){
+ face(f,[[-8.26,stripe,6.99],[-4.92,stripe,6.99],[-4.92,stripe+.46,6.99],[-8.26,stripe+.46,6.99]],'#fff0d6');
+ face(f,[[-2.25,stripe,4.27],[.68,stripe,4.05],[.68,stripe+.46,4.05],[-2.25,stripe+.46,4.27]],'#fff0d6');
+ }
+ for(let s of [-1,1]){
+ face(f,[[-7.4,s*4.74,2.38],[-2.1,s*4.7,2.38],[-2.1,s*4.7,2.58],[-7.4,s*4.74,2.58]],'#e5ddd1');
+ face(f,[[-6.65,s*4.75,3.8],[-5.7,s*4.75,3.8],[-5.7,s*4.75,3.99],[-6.65,s*4.75,3.99]],'#cbd1cb');
+ face(f,[[-7.1,s*3.86,4.53],[-6.7,s*3.86,4.53],[-6.7,s*3.53,6.62],[-7.1,s*3.53,6.62]],'#bb512e');face(f,[[2.54,s*2.7,2.67],[2.54,s*3.85,2.67],[2.54,s*3.85,3.15],[2.54,s*2.7,3.15]],'#fff4b7');for(let x of [-9,0])wheel(f,x,s*5,s>0?f.l*(x?R/1.85:1):f.r*(x?R/1.85:1),x===0)}
+ faces.sort((a,b)=>a.d-b.d);for(let {pp,color} of faces){ctx.beginPath();pp.map(project).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();let fill=color;
+ if(color.startsWith('rgb(')){
+ let yy=pp.map(p=>project(p)[1]),top=Math.min(...yy),bottom=Math.max(...yy);
+ if(bottom-top>1){let g=ctx.createLinearGradient(0,top,0,bottom),rgb=color.match(/\d+/g).map(Number);
+ const tint=(k,add)=>'rgb('+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*k+add)))).join(',')+')';
+ g.addColorStop(0,tint(.88,35));g.addColorStop(.42,tint(1,5));g.addColorStop(1,tint(.72,0));fill=g}
+ }
+ ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=fill;ctx.lineWidth=.55;ctx.stroke()}
+}
+function arrow(f){let speed=(f.vl+f.vr)/2,len=3+speed*.16;
+ line([local(f,2.55,-5.7,3.75),local(f,2.55,5.7,3.75)],'#9e254d',3);
+ line([local(f,2.55,0,3.8),local(f,2.55+len,0,3.8)],'#004f42',3.3);
+ line([local(f,.9+len,-.9,3.8),local(f,2.55+len,0,3.8),local(f,.9+len,.9,3.8)],'#004f42',3.3)}
+function draw(){if(!frames.length)return;let f=frames[index],dpr=Math.min(devicePixelRatio||1,2);viewW=cv.clientWidth;viewH=cv.clientHeight;if(!viewW||!viewH)return;
+ if(cv.width!==Math.round(viewW*dpr)||cv.height!==Math.round(viewH*dpr)){cv.width=Math.round(viewW*dpr);cv.height=Math.round(viewH*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);
+ let side=cam>1,az=side?f.a+(cam===2?pi:0):cam===1?0:-.28,el=side?.26:cam===1?pi/2:.80;
+ mapping={cx:side?f.x-4*Math.cos(f.a):0,cy:side?f.y-4*Math.sin(f.a):0,az,el,s:side?Math.min(viewW/34,viewH/19):Math.min(viewW/87,viewH/70)};
+ ground();let path=frames.filter((_,i)=>i<=index&&i%5===0).map(p=>[p.x,p.y,.04]);path.push([f.x,f.y,.04]);line(path,'#14675c',3);
+ ctx.save();ctx.beginPath();for(let i=0;i<=48;i++){let t=i*pi/24,p=project(local(f,-4.5+8.8*Math.cos(t),5.5*Math.sin(t),.04));i?ctx.lineTo(...p):ctx.moveTo(...p)}ctx.fillStyle='rgba(35,32,28,.26)';ctx.fill();ctx.restore();car(f);arrow(f);
+ $('views').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',cam===i);b.setAttribute('aria-pressed',cam===i)});
+ $('status').textContent=f.L&&f.D?'Ambas ruedas en el medio 2':f.L?'Cruza primero la izquierda':f.D?'Cruza primero la derecha':'Aproximación · medio 1';
+ $('play').textContent=running?'Ⅱ Pausa':index===0?'▶ Soltar':index===frames.length-1?'↺ Repetir':'▶ Continuar';$('time').value=index;$('clock').value=fmt(index*dt,2)+' s';
+ let angle2=Math.asin(Math.sin(+$('angle').value*rad)*+$('v2').value/+$('v1').value)/rad;
+ $('data').innerHTML='<span>Dirección actual <b>'+fmt(f.a/rad)+'°</b></span><span>Predicción de Snell <b>'+fmt(angle2)+'°</b></span><span>Velocidad <b>'+fmt((f.vl+f.vr)/2)+' cm/s</b></span>';
+ $('wheels').innerHTML=[['Izquierda',f.L,f.vl],['Derecha',f.D,f.vr]].map(([n,k,v])=>'<div class="pair"><b>'+n+'</b><span>'+fmt(v/R)+' rad/s</span></div><div class="note">'+mats[+$(k?'m2':'m1').value][0]+' · '+v+' cm/s</div>').join('');
+}
+for(let i of [1,2]){$('m'+i).onchange=()=>{$('v'+i).value=mats[+$('m'+i).value][1];rebuild()};$('v'+i).oninput=rebuild}
+$('angle').oninput=rebuild;$('swap').onclick=()=>{for(const t of ['m','v']){let a=$(t+'1'),b=$(t+'2'),old=a.value;a.value=b.value;b.value=old}rebuild()};
+$('reset').onclick=rebuild;$('play').onclick=()=>{if(index===frames.length-1)index=0;running=!running;last=performance.now();carry=0;draw()};
+function seek(i){running=false;index=i;draw()}$('step').onclick=()=>seek(Math.min(frames.length-1,index+6));$('time').oninput=()=>seek(+$('time').value);
+$('cross').onclick=()=>{let start=frames.findIndex(f=>f.L||f.D),end=frames.findIndex(f=>f.L&&f.D);seek(Math.max(0,Math.floor((start+end)/2)))};
+$('info').onclick=()=>{running=false;draw();$('modal').hidden=false;$('close').focus()};function closeInfo(){$('modal').hidden=true;$('info').focus()}$('close').onclick=closeInfo;onkeydown=e=>{if(!$('modal').hidden){if(e.key==='Escape')closeInfo();if(e.key==='Tab'){e.preventDefault();$('close').focus()}}};
+function tick(now){if(running){carry+=Math.min(.1,(now-last)/1000)*+$('rate').value/dt;let n=Math.floor(carry);carry-=n;index=Math.min(frames.length-1,index+n);if(index===frames.length-1)running=false;if(n)draw()}last=now;requestAnimationFrame(tick)}
+onresize=draw;rebuild();requestAnimationFrame(tick);
+</script></html>
