@@ -4,7 +4,7 @@ Crea una animación interactiva en español para Física de 2.º de Bachillerato
 
 ## Escena y cámaras
 
-Dibuja un coche tridimensional con neumáticos, llantas con marca de giro, carrocería, cristales, luces y sombra. Representa las texturas de alfombra de pelo largo, alfombra de pelo corto, madera y mármol. Ofrece cuatro cámaras sincronizadas: oblicua, cenital, lateral izquierda y lateral derecha. Dibuja la frontera, la normal discontinua, la trayectoria y el vector velocidad. Resalta la línea transversal del frontal como frente de onda.
+Dibuja un coche tridimensional con neumáticos, llantas con marca de giro, carrocería, cristales, luces y sombra. Representa las texturas de alfombra de pelo largo, alfombra de pelo corto, madera y mármol. Ofrece cuatro cámaras sincronizadas: oblicua, cenital, lateral izquierda y lateral derecha. En las vistas oblicua y cenital usa un plano intermedio con seguimiento parcial del coche para apreciar el cruce. Reserva el primer plano para las laterales. Dibuja la frontera, la normal discontinua, la trayectoria y el vector velocidad. Resalta la línea transversal del frontal como frente de onda.
 
 ## Modelo físico
 
