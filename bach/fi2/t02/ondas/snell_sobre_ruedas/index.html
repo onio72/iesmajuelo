@@ -92,7 +92,11 @@ function arrow(f){let speed=(f.vl+f.vr)/2,len=3+speed*.16;
 function draw(){if(!frames.length)return;let f=frames[index],dpr=Math.min(devicePixelRatio||1,2);viewW=cv.clientWidth;viewH=cv.clientHeight;if(!viewW||!viewH)return;
  if(cv.width!==Math.round(viewW*dpr)||cv.height!==Math.round(viewH*dpr)){cv.width=Math.round(viewW*dpr);cv.height=Math.round(viewH*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);
  let side=cam>1,az=side?f.a+(cam===2?pi:0):cam===1?0:-.28,el=side?.26:cam===1?pi/2:.80;
- mapping={cx:side?f.x-4*Math.cos(f.a):0,cy:side?f.y-4*Math.sin(f.a):0,az,el,s:side?Math.min(viewW/34,viewH/19):Math.min(viewW/87,viewH/70)};
+ mapping={
+   cx:side?f.x-4*Math.cos(f.a):.90*f.x,
+   cy:side?f.y-4*Math.sin(f.a):.90*f.y,
+   az,el,s:side?Math.min(viewW/34,viewH/19):1.45*Math.min(viewW/87,viewH/70)
+ };
  ground();let path=frames.filter((_,i)=>i<=index&&i%5===0).map(p=>[p.x,p.y,.04]);path.push([f.x,f.y,.04]);line(path,'#14675c',3);
  ctx.save();ctx.beginPath();for(let i=0;i<=48;i++){let t=i*pi/24,p=project(local(f,-4.5+8.8*Math.cos(t),5.5*Math.sin(t),.04));i?ctx.lineTo(...p):ctx.moveTo(...p)}ctx.fillStyle='rgba(35,32,28,.26)';ctx.fill();ctx.restore();car(f);arrow(f);
  $('views').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',cam===i);b.setAttribute('aria-pressed',cam===i)});
