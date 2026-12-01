@@ -1,0 +1,109 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Refracción a la vista</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#162f32;font:16px Inter,system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(12px,3vw,32px)}header,nav,.controls,.setting{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font:clamp(30px,5vw,52px) Georgia,serif;margin:3px 0 16px}button{font:inherit;color:inherit;background:#fff;border:1px solid #aebebb;border-radius:8px;padding:8px 14px;cursor:pointer}button[aria-pressed=true],#play{background:#14585b;color:white}nav{margin-bottom:12px}.panel{background:#fff;border:1px solid #ccd4cc;border-radius:16px;overflow:hidden}canvas{width:100%;height:auto;display:block;background:#f9fbf7}.controls{border-top:1px solid #d2dddd;padding:12px;justify-content:space-between}.setting{font-size:.94rem}input{accent-color:#14585b}#note{line-height:1.55;margin:10px 0}dialog{border:1px solid #aaa;border-radius:12px;max-width:min(490px,90vw);line-height:1.5}h2{font:26px Georgia;margin:14px 0 6px}.key{font-size:.9rem;color:#35575a}.ray{color:#99500a}.virtual{color:#8f3679}
+</style><main><header><h1>Refracción a la vista</h1><button id="info">INFO</button></header><nav aria-label="Experimento"><button>Lápiz</button><button>Pez</button><button>Moneda</button><button>Flecha</button></nav><section class="panel"><canvas width="840" height="360" aria-label="Esquema óptico animado"></canvas><div class="controls"><div><button id="play">Animar luz</button> <button id="reset" aria-label="Reiniciar recorrido">↺</button></div><div class="setting" id="settings"></div></div></section><h2 id="title"></h2><p id="note"></p><div class="key"><b class="ray">━</b> Trayecto de la luz &emsp;<span id="legend"><b class="virtual">┄</b> Prolongación hacia atrás</span></div></main><dialog><h2>Cómo usar la animación</h2><p>Elige una escena. Antes de pulsar «Animar luz», predice dónde se verá el objeto o por qué cara del vaso saldrá la luz. El punto luminoso sigue el sentido objeto → ojo. Puedes pausarlo y repetir el recorrido con ↺.</p><p>En la escena de la flecha, el papel está detrás del vaso. El deslizador permite detener el agua a media flecha. La vista frontal representa el sentido de la imagen, y la cenital muestra los rayos paraxiales de la punta naranja y la cola verde. Los esquemas son cortes planos. Se desprecia el espesor de las paredes de vidrio. En el agua se usa n = 1,333 y en el aire n = 1. Los pulsos indican el sentido de propagación a cámara lenta.</p><button id="close">Cerrar</button></dialog>
+<script>
+'use strict';
+const q=s=>document.querySelector(s), c=q('canvas'),g=c.getContext('2d'), tabs=[...document.querySelectorAll('nav button')],water=4/3;
+let scene=0,run=false,phase=0,last=0;
+const teal='#176871',orange='#af5810',purple='#973c80';
+function line(a,b,color,width=2,dash=[]){g.save();g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore()}
+function ellipse(x,y,rx,ry,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*Math.PI);g.fill()}
+function label(x,y,t,col='#2c5054'){g.fillStyle=col;g.font='17px system-ui';g.fillText(t,x,y)}
+function eye(x,y){ellipse(x,y,18,10,'#446164');ellipse(x,y,15,7,'white');ellipse(x,y,5,6,'#162f32');label(x+23,y+5,'Ojo')}
+function ray(points,color=orange){let lengths=[],total=0;for(let i=1;i<points.length;i++){line(points[i-1],points[i],color,2);let l=Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);lengths.push(l);total+=l}let s=phase*total;for(let i=0;i<lengths.length;i++){if(s<=lengths[i]){let f=s/lengths[i];ellipse(...points[i].map((v,j)=>v+f*(points[i+1][j]-v)),5,5,'#e39717');break}s-=lengths[i]}}
+function tank(x,y,w,h,filled=true){if(filled){let grad=g.createLinearGradient(0,y,0,y+h);grad.addColorStop(0,'#def4ee');grad.addColorStop(1,'#a4d8d6');g.fillStyle=grad;g.fillRect(x,y,w,h);line([x,y],[x+w,y],teal)}line([x,y-15],[x,y+h],'#82a3a6',4);line([x,y+h],[x+w,y+h],'#82a3a6',4);line([x+w,y+h],[x+w,y-15],'#82a3a6',4)}
+// Intersection at a flat boundary, found by equating n sin(theta) on both sides.
+function crossing(a,b,d,h,n){let low=Math.min(a,b),high=Math.max(a,b);for(let i=0;i<50;i++){let m=(low+high)/2;if(n*(m-a)/Math.hypot(m-a,d)>(b-m)/Math.hypot(b-m,h))high=m;else low=m}return (low+high)/2}
+function pencil(){const surf=135,ex=Number(q('#pos').value),ey=33,tip=[367,304],start=[281,135],e=[ex,ey];tank(105,surf,485,185);label(124,160,'Agua');label(124,111,'Aire');line([235,45],start,'#bc791c',10);line(start,tip,'#bc791c',8);ellipse(...tip,4,4,'#342f23');
+const make=eyOff=>crossing(tip[0],ex,tip[1]-surf,surf-eyOff,water);
+const xs=[make(ey-4),make(ey+4)], ms=xs.map((x,i)=>(ey+(i?4:-4)-surf)/(ex-x));
+const vx=(ms[0]*xs[0]-ms[1]*xs[1])/(ms[0]-ms[1]),vy=surf+ms[0]*(vx-xs[0]);
+if(q('#virtual').checked){line(start,[vx,vy],purple,5,[6,4]);xs.forEach(x=>line([x,surf],[vx,vy],purple,1.8,[5,5]));ellipse(vx,vy,5,5,purple);label(vx+10,vy+20,'Punta aparente',purple)}
+xs.forEach((x,i)=>ray([tip,[x,surf],[ex,ey+(i?4:-4)]]));eye(...e);label(tip[0]+10,tip[1]+6,'Punta real');}
+function fish(){let filled=q('#wet').checked;let wall=467,fx=230,cy=182,ex=695,half=36;tank(95,65,wall-95,237,filled);ellipse(fx,cy,57,half,'#ed9966');g.fillStyle='#cc734c';g.beginPath();g.moveTo(fx-46,cy);g.lineTo(fx-86,cy-26);g.lineTo(fx-86,cy+26);g.fill();ellipse(fx+34,cy-8,4,4,'#302f2e');const n=filled?water:1;
+let angle;for(let sign of [-1,1]){let y=cy+sign*half,hit=crossing(y,cy,wall-fx,ex-wall,n);ray([[fx,y],[wall,hit],[ex,cy]]);angle=2*Math.atan(Math.abs(hit-cy)/(ex-wall))*180/Math.PI}
+eye(ex,cy);label(120,94,filled?'Agua':'Aire');label(532,83,'Aire');label(105,335,'Ángulo visual: '+angle.toFixed(2).replace('.',',')+'°');}
+function coin(){let wet=q('#wet').checked;let x=393,b=296,w=451,top=90; tank(210,top,w-210,b-top,wet);ellipse(x,b+6,23,5,'#ad791a');label(285,334,'Moneda bajo la base');let e=[590,b-(590-x)];if(wet){const slope=1/Math.tan(Math.asin(Math.sin(Math.PI/4)/water)),hit=b-(w-x)*slope,exit=w-(hit-top)/slope;
+line([w-49,hit],[w+58,hit],'#506e71',1,[4,4]);ray([[x,b],[w,hit],[exit,top],[exit-66,top-66]]);label(w+10,hit+29,'58° con la normal');label(230,60,'Salida por arriba')}else ray([[x,b],e]);eye(...e);label(235,130,wet?'Agua':'Aire');}
+let filling=false, fillFrame=0;
+function stopFill(){
+  cancelAnimationFrame(fillFrame);
+  filling=false;
+  if(q('#fill')) q('#fill').textContent=Number(q('#level').value)===100?'Repetir llenado':'Llenar poco a poco';
+}
+function toggleFill(){
+  if(filling){stopFill();return}
+  const level=q('#level');
+  if(+level.value===100) level.value=0;
+  let amount=+level.value, previous=performance.now();
+  filling=true;
+  q('#fill').textContent='Pausar llenado';
+  function tick(now){
+    amount=Math.min(100,amount+Math.min(now-previous,80)/95);
+    previous=now;
+    level.value=Math.round(amount);
+    update();
+    if(amount<100) fillFrame=requestAnimationFrame(tick);
+    else stopFill();
+  }
+  fillFrame=requestAnimationFrame(tick);
+}
+function paperArrow(reverse){
+  g.save();g.translate(201,184);g.scale(reverse?-1:1,1);
+  g.fillStyle=teal;g.fillRect(-65,-9,91,18);
+  g.fillStyle='#be5329';g.beginPath();g.moveTo(23,-28);g.lineTo(72,0);g.lineTo(23,28);g.closePath();g.fill();g.restore();
+}
+// Paraxial tracing through the two cylindrical surfaces in a horizontal slice.
+// All distances use the same scale. State variables are lateral position and slope.
+function cylinderPath(source,wet){
+  const center=610, top=145, bottom=191, radius=23, objectY=48, eyeY=312;
+  const n=wet?water:1;
+  function trace(slope){
+    const first=source+(top-objectY)*slope;
+    const inside=(slope-(n-1)*first/radius)/n;
+    const second=first+(bottom-top)*inside;
+    const outgoing=n*inside-(n-1)*second/radius;
+    return [first,second,second+(eyeY-bottom)*outgoing];
+  }
+  const straight=trace(0), unit=trace(1);
+  const [a,b]=trace(-straight[2]/(unit[2]-straight[2]));
+  return [[center+source,objectY],[center+a,top],[center+b,bottom],[center,eyeY]];
+}
+function arrowScene(){
+  const level=+q('#level').value, surface=298-level*2.35;
+  q('#percent').textContent=level+' %';
+  label(59,34,'Lo que se ve de frente');label(462,34,'Desde arriba · corte central');
+  g.fillStyle='#fff9e8';g.fillRect(57,59,288,239);
+  g.fillStyle='#d3eeeb';g.fillRect(72,surface,258,298-surface);
+  // Clip each image to the layer traversed by its light.
+  for(const submerged of [false,true]){
+    g.save();g.beginPath();g.rect(72,submerged?surface:59,258,submerged?298-surface:surface-59);
+    g.clip();paperArrow(submerged);g.restore();
+  }
+  line([72,58],[72,298],teal,3);line([330,58],[330,298],teal,3);
+  line([72,298],[330,298],teal,3);
+  if(level>0) line([72,surface],[330,surface],'#369d99',2);
+  label(70,334,'En el papel, la punta mira a la derecha.');
+  const wet=surface<=184;
+  // A circular horizontal section; its curved walls have opposite optical powers
+  // in geometric sign convention but cooperate as a converging lens.
+  ellipse(610,168,23,23,teal);ellipse(610,168,21.5,21.5,wet?'#a4d8d6':'#f9fbf7');
+  label(655,173,wet?'Corte con agua':'Corte con aire');
+  line([601,48],[619,48],teal,4);
+  for(const offset of [-9,9]){
+    const path=cylinderPath(offset,wet);
+    ray(path,offset>0?'#be5329':teal);
+    ellipse(...path[0],3,3,offset>0?'#be5329':teal);
+  }
+  label(650,59,'Papel');eye(610,312);
+}
+
+function draw(){g.clearRect(0,0,840,360);[pencil,fish,coin,arrowScene][scene]()}
+function pause(){run=false;q('#play').textContent='Animar luz'}
+function select(i){stopFill();scene=i;pause();phase=0;tabs.forEach((t,j)=>t.setAttribute('aria-pressed',j===i));q('#title').textContent=['¿Dónde vemos la punta del lápiz?','¿Por qué parece más grande el pez?','¿Por qué desaparece la moneda?','¿Cuándo cambia de sentido la flecha?'][i];q('#settings').innerHTML=i===3?'<label>Agua <input id="level" type="range" min="0" max="100" value="0"> <output id="percent"></output></label><button id="fill">Llenar poco a poco</button>':i===0?'<label>Posición del ojo <input id="pos" type="range" min="430" max="630" value="520"></label><label><input id="virtual" type="checkbox" checked> Imagen aparente</label>':'<label><input id="wet" type="checkbox" '+(i===1?'checked':'')+'> '+(i===1?'Pecera con agua':'Llenar el vaso')+'</label>';if(i===3) q('#fill').onclick=toggleFill;
+q('.ray').textContent=i===3?'━ ━':'━';q('#legend').hidden=i!==0;update()}
+function update(){q('#note').textContent=scene===3?'Pulsa «Llenar poco a poco» y observa la punta naranja al pasar el nivel del agua por la flecha. La parte sumergida del vaso cilíndrico actúa como una lente convergente en el plano horizontal. Con estas distancias, los rayos de ambos extremos se cruzan antes de llegar al ojo: la punta se ve a la izquierda. El esquema cenital sigue la luz a media altura de la flecha.':scene===0?'Dos rayos próximos salen de la punta y se separan de la normal al pasar al aire. Prolóngalos hacia atrás: su intersección sitúa la punta aparente. La línea morada del lápiz aproxima el tramo que parece doblado.':scene===1?'Compara la pecera llena y vacía sin mover el ojo. Observa los rayos que llegan desde el lomo y el vientre: cuanto mayor es el ángulo entre ellos, mayor parece la altura del pez. El modelo usa una pared frontal plana.':q('#wet').checked?'Al entrar por la base, el rayo se acerca a la normal. Llega a la pared lateral con unos 58°, por encima del ángulo crítico agua–aire (48,6°). Se refleja y sale por arriba. Desde el ojo lateral, la moneda desaparece.':'La moneda está debajo de un vaso transparente. Con el vaso vacío, la luz llega al ojo a través de la pared lateral. Predice qué ocurrirá al añadir agua sin mover la cabeza.';draw()}
+tabs.forEach((t,i)=>t.onclick=()=>select(i));q('#settings').oninput=()=>{stopFill();phase=0;update()};q('#info').onclick=()=>q('dialog').showModal();q('#close').onclick=()=>q('dialog').close();q('#reset').onclick=()=>{pause();if(scene===3){q('#level').value=0;stopFill()}phase=0;draw()};q('#play').onclick=()=>{if(run)pause();else{run=true;last=performance.now();q('#play').textContent='Pausar';requestAnimationFrame(frame)}};
+function frame(t){if(!run)return;phase=(phase+Math.min(t-last,70)/3500)%1;last=t;draw();requestAnimationFrame(frame)}select(0);
+</script></html>
