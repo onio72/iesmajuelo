@@ -34,9 +34,9 @@ h+=curve(q=>vals(q,v,A)[i],colors[i]);h+=line(cx,cy-52,cx,cy+52,'#475569','strok
 $('plot').innerHTML=h;['a1','a2','ar'].forEach((id,i)=>$(id).textContent=fmt(values[i],3)+' m');
 let g='<defs>'+colors.map((c,i)=>'<marker id="arrow'+i+'" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="'+c+'"/></marker>').join('')+'</defs>';
 values.forEach((value,i)=>{let px=48+i*112,py=75-value*30/A;g+=line(px-20,75,px+20,75,'#8799aa');g+=Math.abs(value)<eps?'<circle cx="'+px+'" cy="75" r="4" fill="'+colors[i]+'"/>':line(px,75,px,py,colors[i],'stroke-width="3" marker-end="url(#arrow'+i+')"');g+=txt(px,146,['y₁','y₂','yᴿ'][i],'text-anchor="middle"')});g+=txt(104,80,'+','text-anchor="middle" font-weight="bold"')+txt(216,80,'=','text-anchor="middle" font-weight="bold"');$('sum').innerHTML=g;
-$('classification').hidden=mode==='quiz'&&(!answered||checkedState!==JSON.stringify([A,L,f,u,v]));$('classification').innerHTML='<b>'+names[kind]+'</b><br>Posición: '+pos+'.<br><small>'+(kind==='c'?'Las elongaciones tienen el mismo signo y se refuerzan.':kind==='d'?(Math.abs(values[2])<eps?'Las elongaciones son opuestas e iguales en magnitud: se cancelan completamente.':'Las elongaciones tienen signos opuestos y se compensan en parte.'):'Al menos una de las elongaciones es cero.')'</small>';
+$('classification').hidden=mode==='quiz'&&(!answered||checkedState!==JSON.stringify([A,L,f,u,v]));$('classification').innerHTML='<b>'+names[kind]+'</b><br>Posición: '+pos+'.<br><small>'+(kind==='c'?'Las elongaciones tienen el mismo signo y se refuerzan.':kind==='d'?(Math.abs(values[2])<eps?'Las elongaciones son opuestas e iguales en magnitud: se cancelan completamente.':'Las elongaciones tienen signos opuestos y se compensan en parte.'):'Al menos una de las elongaciones es cero.')+'</small>';
 }
-function stop(){cancelAnimationFrame(frame);playing=false;$('play').textContent='▶ Reproducir'}
+function stop(){cancelAnimationFrame(frame);if(playing){phase=Math.round(phase);$('t').value=phase;}playing=false;$('play').textContent='▶ Reproducir'}
 function set(u,v){stop();$('x').value=Math.round(u*100);phase=Math.round(v*200);$('t').value=phase;draw()}
 // Tolerancia de un paso espacial y temporal para posiciones y casos extremos.
 const xTol=.01000001,tTol=.00500001;
@@ -61,7 +61,7 @@ function newTask(){stop();if(!queue.length){queue=tasks.slice();for(let i=queue.
 function switchMode(m){stop();mode=m;$('explore').setAttribute('aria-pressed',String(m==='explore'));$('quiz').setAttribute('aria-pressed',String(m==='quiz'));$('examples').hidden=m!=='explore';$('challenge').hidden=m!=='quiz';$('score').hidden=m!=='quiz';if(m==='quiz')newTask();else draw()}
 $('explore').onclick=()=>switchMode('explore');$('quiz').onclick=()=>switchMode('quiz');$('next').onclick=newTask;
 $('check').onclick=()=>{stop();let {A,L,f,u,v}=state(),values=vals(u,v,A),k=classify(values[0],values[1],A),ok=task.ok(u,v,k);checkedState=JSON.stringify([A,L,f,u,v]);attempts++;if(ok)correct++;answered=true;$('check').disabled=true;$('score').textContent='Aciertos: '+correct+' / '+attempts;$('feedback').textContent=(ok?'Correcto. ':'No es correcto. ')+task.why+(!ok?' Ejemplo válido: x = '+fmt(task.u*L)+' m; t = '+fmt(task.v/f,3)+' s.':'');draw()};
-$('play').onclick=()=>{if(playing)stop();else{playing=true;last=performance.now();$('play').textContent='⏸ Pausar';frame=requestAnimationFrame(tick)}};
+$('play').onclick=()=>{if(playing){stop();draw()}else{playing=true;last=performance.now();$('play').textContent='⏸ Pausar';frame=requestAnimationFrame(tick)}};
 function tick(now){if(!playing)return;phase=(phase+Math.min(now-last,100)/1000*200*(+$('freq').value)*(+$('speed').value))%200;last=now;$('t').value=phase;draw();frame=requestAnimationFrame(tick)}
 $('t').oninput=()=>{stop();phase=+$('t').value;draw()};$('x').oninput=draw;['amp','lambda','freq','envelope'].forEach(id=>$(id).oninput=draw);
 $('reset').onclick=()=>set(state().u,0);$('back').onclick=()=>set(state().u,Math.max(0,Math.round(phase)-1)/200);$('forward').onclick=()=>set(state().u,Math.min(200,Math.round(phase)+1)/200);
