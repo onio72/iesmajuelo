@@ -7,11 +7,13 @@
 .wheel-card svg{display:block;width:clamp(72px,8vw,112px);flex:none}.wheel-label{font-size:14px}.wheel-label span{display:block;font-size:12px;color:#425657;margin-top:3px}.wheel-label output{display:block;font-size:13px;font-variant-numeric:tabular-nums}
 .turn-note{padding:5px 12px;color:#234e49;font-size:13px;background:#edf3ef}.wheel-card.fast{background:#e2f0e9}
 @media(max-width:620px){.wheel-card{gap:2px;padding:3px}.wheel-card svg{width:63px}.wheel-label{font-size:12px}.wheel-label output,.wheel-label span{font-size:11px}}
-</style><main><header><div><small>Física · Óptica geométrica</small><h1>La ley de Snell sobre ruedas</h1></div><div class="wave-guide-titlebar"><button id="info">ⓘ INFO</button></div></header><div class="layout"><section><div class="views" id="views" aria-label="Cámara"></div><div class="screen"><canvas id="scene" aria-label="Coche tridimensional que cruza la frontera entre dos superficies"></canvas><div class="status" id="status"></div></div><div class="wheel-pair" role="group" aria-label="Lupas de las ruedas delanteras vistas desde su lado exterior"><div class="wheel-card" id="leftCard"><svg viewBox="-50 -52 100 100" aria-hidden="true"><g transform="scale(-1 1)"><path d="M-26 -34 Q0 -53 26 -34 M17 -36 L26 -34 L23 -43" fill="none" stroke="#14675c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="leftSpin"><circle r="32" fill="#263134"/><circle r="29" fill="none" stroke="#536062" stroke-width="2" stroke-dasharray="2 3"/><circle r="20" fill="#aab9ba"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(0)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(72)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(144)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(216)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(288)"/><circle r="5" fill="#e2e8e5"/><path d="M22 0 L31 0 A31 31 0 0 0 30.25 -6.77 L21.47 -4.8 Z" fill="#fff3ac"/></g></g><path id="leftFloor" d="M-37 34 H37" stroke-width="5"/></svg><div class="wheel-label"><b>Izquierda</b><output id="leftRate"></output><span id="leftSurface"></span></div></div><div class="wheel-card" id="rightCard"><svg viewBox="-50 -52 100 100" aria-hidden="true"><g transform="scale(1 1)"><path d="M-26 -34 Q0 -53 26 -34 M17 -36 L26 -34 L23 -43" fill="none" stroke="#14675c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="rightSpin"><circle r="32" fill="#263134"/><circle r="29" fill="none" stroke="#536062" stroke-width="2" stroke-dasharray="2 3"/><circle r="20" fill="#aab9ba"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(0)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(72)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(144)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(216)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(288)"/><circle r="5" fill="#e2e8e5"/><path d="M22 0 L31 0 A31 31 0 0 0 30.25 -6.77 L21.47 -4.8 Z" fill="#fff3ac"/></g></g><path id="rightFloor" d="M-37 34 H37" stroke-width="5"/></svg><div class="wheel-label"><b>Derecha</b><output id="rightRate"></output><span id="rightSurface"></span></div></div></div><div class="turn-note" id="turnNote"></div><div class="controls"><button class="primary" id="play">▶ Soltar</button><button id="step">Paso +</button><button id="cross">Ver cruce</button><button id="reset">↺ Reiniciar</button><select id="rate" aria-label="Modo de reproducción"><option value="auto" selected>Ralentizar el cruce</option><option value="normal">Velocidad normal</option></select></div><div class="timeline"><label for="time">Tiempo simulado</label><input id="time" type="range" min="0" value="0" step="1"><output id="clock"></output></div><div class="legend"><span class="teal">➜ Velocidad del coche</span>　<span class="pink">━ Frente de onda</span>　┄ Normal</div><div class="data" id="data"></div></section><section><aside><h2>Condiciones del ensayo</h2><div><label for="m1">Superficie de entrada</label><select id="m1"></select><div class="pair"><label for="v1">Velocidad efectiva</label><output id="o1"></output></div><input id="v1" type="range" min="10" max="60" step="1"></div><div><label for="m2">Superficie de salida</label><select id="m2"></select><div class="pair"><label for="v2">Velocidad efectiva</label><output id="o2"></output></div><input id="v2" type="range" min="10" max="60" step="1"></div><div class="wide"><button id="swap">⇄ Invertir medios</button></div><div class="measure wide"><div class="pair"><label for="angle">Incidencia respecto a la normal</label><output id="oa"></output></div><input id="angle" type="range" min="-60" max="60" value="-25"><div class="note">El signo elige el lado de la normal. El intervalo permite observar un rayo transmitido.</div></div></aside></section></div></main>
-<div class="modal" id="modal" hidden><div class="paper" role="dialog" aria-modal="true" aria-labelledby="help"><h2 id="help">Cómo explorar el cruce</h2><p>En <b>Ralentizar el cruce</b>, el coche se aproxima a velocidad normal. La cámara lenta (×0,05) empieza justo antes del primer contacto y termina poco después de que ambas ruedas estén en el nuevo medio. Elige <b>Velocidad normal</b> para ver todo el recorrido a ritmo real. El cronómetro indica el tiempo simulado. Elige las superficies y el ángulo. Pulsa <b>Soltar</b> para seguir el recorrido o <b>Ver cruce</b> para detener el coche en mitad de la transición. Arrastra la barra de tiempo para volver al primer contacto.</p><p>En la vista cenital, la línea rosa del frontal representa un frente de onda. La flecha verde, perpendicular a él, representa el rayo. Cada lupa muestra una rueda delantera desde su cara exterior. Las flechas parecen girar en sentidos opuestos porque miras el coche desde lados opuestos. La marca clara sigue la rueda real. Pulsa <b>Ver cruce</b> y compara cuánto avanza cada marca con <b>Paso +</b>. El coche gira hacia la rueda más lenta.</p><p>El eje delantero tiene dos ruedas motrices independientes. Las traseras son apoyos pasivos. Cada rueda motriz adopta la velocidad efectiva del material que pisa. Mientras una avanza más que la otra, el frontal gira.</p><p>Las velocidades son valores didácticos ajustables. El modelo idealiza el motor de muelle, el deslizamiento y la resistencia a la rodadura. Un coche con las dos ruedas solidarias a un eje puede comportarse de otra manera.</p><p>Para el rayo transmitido se cumple <b>sen θ₂ = (v₂/v₁) sen θ₁</b>. Los ángulos se miden respecto a la normal. En la analogía óptica, un medio más lento corresponde a un índice mayor.</p><button id="close">Cerrar</button></div></div>
+ .wheel-pair{grid-template-columns:1fr minmax(0,2.1fr) 1fr}.wheel-card{flex-direction:column;justify-content:center;text-align:center;padding:4px}.wheel-card svg{width:clamp(54px,7vw,85px)}.axle-detail{margin:0;min-width:0;background:#e6ebe7;border-inline:1px solid #c2cec6}.axle-detail figcaption{font-weight:650;font-size:13px;padding:4px 8px;text-align:center}.axle-detail canvas{width:100%;height:clamp(108px,15vh,168px)}@media(max-width:550px){.wheel-pair{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)}.wheel-card svg{width:48px}.axle-detail figcaption{font-size:11px}}
+</style><main><header><div><small>Física · Óptica geométrica</small><h1>La ley de Snell sobre ruedas</h1></div><div class="wave-guide-titlebar"><button id="info">ⓘ INFO</button></div></header><div class="layout"><section><div class="views" id="views" aria-label="Cámara"></div><div class="screen"><canvas id="scene" aria-label="Coche tridimensional que cruza la frontera entre dos superficies"></canvas><div class="status" id="status"></div></div><div class="wheel-pair" role="group" aria-label="Lupas de las ruedas delanteras vistas desde su lado exterior"><div class="wheel-card" id="leftCard"><svg viewBox="-50 -52 100 100" aria-hidden="true"><g transform="scale(-1 1)"><path d="M-26 -34 Q0 -53 26 -34 M17 -36 L26 -34 L23 -43" fill="none" stroke="#14675c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="leftSpin"><circle r="32" fill="#263134"/><circle r="29" fill="none" stroke="#536062" stroke-width="2" stroke-dasharray="2 3"/><circle r="20" fill="#aab9ba"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(0)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(72)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(144)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(216)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(288)"/><circle r="5" fill="#e2e8e5"/><path d="M22 0 L31 0 A31 31 0 0 0 30.25 -6.77 L21.47 -4.8 Z" fill="#fff3ac"/></g></g><path id="leftFloor" d="M-37 34 H37" stroke-width="5"/></svg><div class="wheel-label"><b>Izquierda</b><output id="leftRate"></output><span id="leftSurface"></span></div></div><figure class="axle-detail"><figcaption>Detalle del eje delantero</figcaption><canvas id="axle" aria-label="Ruedas delanteras y eje sobre la frontera"></canvas></figure><div class="wheel-card" id="rightCard"><svg viewBox="-50 -52 100 100" aria-hidden="true"><g transform="scale(1 1)"><path d="M-26 -34 Q0 -53 26 -34 M17 -36 L26 -34 L23 -43" fill="none" stroke="#14675c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="rightSpin"><circle r="32" fill="#263134"/><circle r="29" fill="none" stroke="#536062" stroke-width="2" stroke-dasharray="2 3"/><circle r="20" fill="#aab9ba"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(0)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(72)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(144)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(216)"/><path d="M4 -2 L16 -5 L18 3 Z" fill="#384b50" transform="rotate(288)"/><circle r="5" fill="#e2e8e5"/><path d="M22 0 L31 0 A31 31 0 0 0 30.25 -6.77 L21.47 -4.8 Z" fill="#fff3ac"/></g></g><path id="rightFloor" d="M-37 34 H37" stroke-width="5"/></svg><div class="wheel-label"><b>Derecha</b><output id="rightRate"></output><span id="rightSurface"></span></div></div></div><div class="turn-note" id="turnNote"></div><div class="controls"><button class="primary" id="play">▶ Soltar</button><button id="step">Paso +</button><button id="cross">Ver cruce</button><button id="reset">↺ Reiniciar</button><select id="rate" aria-label="Modo de reproducción"><option value="auto" selected>Ralentizar el cruce</option><option value="normal">Velocidad normal</option></select></div><div class="timeline"><label for="time">Tiempo simulado</label><input id="time" type="range" min="0" value="0" step="1"><output id="clock"></output></div><div class="legend"><span class="teal">➜ Velocidad del coche</span>　<span class="pink">━ Frente de onda</span>　┄ Normal</div><div class="data" id="data"></div></section><section><aside><h2>Condiciones del ensayo</h2><div class="wide"><label for="paint">Color del coche</label><select id="paint"><option value="#be3026">Rojo</option><option value="#00874c">Verde</option><option value="#d21c80">Fucsia</option><option value="#30343a">Negro</option></select></div><div><label for="m1">Superficie de entrada</label><select id="m1"></select><div class="pair"><label for="v1">Velocidad efectiva</label><output id="o1"></output></div><input id="v1" type="range" min="10" max="60" step="1"></div><div><label for="m2">Superficie de salida</label><select id="m2"></select><div class="pair"><label for="v2">Velocidad efectiva</label><output id="o2"></output></div><input id="v2" type="range" min="10" max="60" step="1"></div><div class="wide"><button id="swap">⇄ Invertir medios</button></div><div class="measure wide"><div class="pair"><label for="angle">Incidencia respecto a la normal</label><output id="oa"></output></div><input id="angle" type="range" min="-60" max="60" value="-25"><div class="note">El signo elige el lado de la normal. El intervalo permite observar un rayo transmitido.</div></div></aside></section></div></main>
+<div class="modal" id="modal" hidden><div class="paper" role="dialog" aria-modal="true" aria-labelledby="help"><h2 id="help">Cómo explorar el cruce</h2><p>En <b>Ralentizar el cruce</b>, el coche se aproxima a velocidad normal. La cámara lenta (×0,05) empieza justo antes del primer contacto y termina poco después de que ambas ruedas estén en el nuevo medio. Elige <b>Velocidad normal</b> para ver todo el recorrido a ritmo real. El cronómetro indica el tiempo simulado. Elige las superficies y el ángulo. Pulsa <b>Soltar</b> para seguir el recorrido o <b>Ver cruce</b> para detener el coche en mitad de la transición. Arrastra la barra de tiempo para volver al primer contacto.</p><p>En la vista cenital, la línea rosa del frontal representa un frente de onda. La flecha verde, perpendicular a él, representa el rayo. El detalle central sigue el eje delantero con una orientación de cámara fija. La línea discontinua recuerda la orientación inicial y las flechas comparan las velocidades. Puedes cambiar el color del coche durante la marcha. Cada lupa muestra una rueda delantera desde su cara exterior. Las flechas parecen girar en sentidos opuestos porque miras el coche desde lados opuestos. La marca clara sigue la rueda real. Pulsa <b>Ver cruce</b> y compara cuánto avanza cada marca con <b>Paso +</b>. El coche gira hacia la rueda más lenta.</p><p>El eje delantero tiene dos ruedas motrices independientes. Las traseras son apoyos pasivos. Cada rueda motriz adopta la velocidad efectiva del material que pisa. Mientras una avanza más que la otra, el frontal gira.</p><p>Las velocidades son valores didácticos ajustables. El modelo idealiza el motor de muelle, el deslizamiento y la resistencia a la rodadura. Un coche con las dos ruedas solidarias a un eje puede comportarse de otra manera.</p><p>Para el rayo transmitido se cumple <b>sen θ₂ = (v₂/v₁) sen θ₁</b>. Los ángulos se miden respecto a la normal. En la analogía óptica, un medio más lento corresponde a un índice mayor.</p><button id="close">Cerrar</button></div></div>
 <script>
 'use strict';
-const $=s=>document.getElementById(s), cv=$('scene'),ctx=cv.getContext('2d'),pi=Math.PI,rad=pi/180,fmt=(n,d=1)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const $=s=>document.getElementById(s), cv=$('scene'),pi=Math.PI,rad=pi/180,fmt=(n,d=1)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+let ctx=cv.getContext('2d');
 const mats=[['Alfombra de pelo largo',18,'#8e7470'],['Alfombra de pelo corto',28,'#6b8580'],['Madera',40,'#c49360'],['Mármol',52,'#d7dcda']];
 for(const id of ['m1','m2'])mats.forEach(([name],i)=>$(id).add(new Option(name,i)));
 $('m1').value=1;$('m2').value=2;$('v1').value=28;$('v2').value=40;
@@ -51,33 +53,71 @@ const tiles=mats.map((m,k)=>{let c=document.createElement('canvas');c.width=c.he
 function project(p){let [x,y,z=0]=p,{cx,cy,az,el,s}=mapping,dx=x-cx,dy=y-cy;return [viewW/2+s*(dx*Math.cos(az)+dy*Math.sin(az)),viewH*.54+s*((dx*Math.sin(az)-dy*Math.cos(az))*Math.sin(el)-z*Math.cos(el))]}
 function depth([x,y,z]){let {az,el}=mapping;return (x*Math.sin(az)-y*Math.cos(az))*Math.cos(el)+z*Math.sin(el)}
 function line(points,color,width=2,dash=[]){ctx.beginPath();points.map(project).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}
-function ground(){
+function ground(showNormal=true){
  let p=project([0,0]),px=project([1,0]),py=project([0,1]);ctx.save();ctx.transform(px[0]-p[0],px[1]-p[1],py[0]-p[0],py[1]-p[1],p[0],p[1]);ctx.scale(.085,.085);
  for(let k=0;k<2;k++){ctx.fillStyle=ctx.createPattern(tiles[+$('m'+(k+1)).value],'repeat');ctx.fillRect(k?0:-10000,-10000,10000,20000)}ctx.restore();line([[0,-300],[0,300]],'#faf7dd',2);
- line([[-300,0],[300,0]],'#243f45',1.5,[7,6]);
+ if(showNormal)line([[-300,0],[300,0]],'#243f45',1.5,[7,6]);
 }
 function shade(hex,k){let n=parseInt(hex.slice(1),16);return 'rgb('+[16,8,0].map(b=>Math.min(255,Math.round(((n>>b)&255)*k))).join(',')+')'}
 function local(f,x,y,z){return [f.x+x*Math.cos(f.a)-y*Math.sin(f.a),f.y+x*Math.sin(f.a)+y*Math.cos(f.a),z]}
 function face(f,pts,color){let pp=pts.map(p=>local(f,...p));faces.push({pp,color,d:pp.reduce((s,p)=>s+depth(p),0)/pp.length})}
 function rings(f,sections,color){let pts=sections.map(([x,w,low,hi])=>[[x,-w*.85,low],[x,-w,low+.25],[x,-w,hi-.32],[x,-w*.85,hi],[x,w*.85,hi],[x,w,hi-.32],[x,w,low+.25],[x,w*.85,low]]);
  face(f,pts[0],shade(color,.74));face(f,pts[pts.length-1],shade(color,.94));for(let j=1;j<pts.length;j++)for(let i=0;i<8;i++){let n=(i+1)%8;face(f,[pts[j-1][i],pts[j-1][n],pts[j][n],pts[j][i]],shade(color,[.72,.87,1.08,1.13,1.03,.82,.72,.7][i]))}}
-function wheel(f,x,y,phase,front){let side=Math.sign(y),radius=front?R:1.85,width=1.05;function pt(t,off,sz=radius){return [x+sz*Math.cos(t),y+off*side,radius+sz*Math.sin(t)]}
- let disk=[];for(let i=0;i<32;i++){let a=i*pi/16-phase,b=a+pi/16;face(f,[pt(a,-width/2),pt(b,-width/2),pt(b,width/2),pt(a,width/2)],i%2?'#253033':'#39403f');disk.push(pt(a,width/2))}
- face(f,disk,'#252b2b');let rim=Array.from({length:32},(_,i)=>pt(i*pi/16,.56,1.23));face(f,rim,'#9babae');for(let i=0;i<5;i++){let t=i*2*pi/5-phase;face(f,[pt(t,.64,.34),pt(t+.35,.64,1.13),pt(t+.8,.64,1.13)],'#35474d')}face(f,[pt(-phase,.68,1.34),pt(.22-phase,.68,1.34),pt(.22-phase,.68,radius*.98),pt(-phase,.68,radius*.98)],'#fff4bd')}
+function wheel(f,x,y,phase,front){let side=Math.sign(y),radius=front?R:1.85,width=front?1.38:1.24;function pt(t,off,sz=radius){return [x+sz*Math.cos(t),y+off*side,radius+sz*Math.sin(t)]}
+ let disk=[];for(let i=0;i<32;i++){let a=i*pi/16-phase,b=a+pi/16;face(f,[pt(a,-width/2),pt(b,-width/2),pt(b,width/2),pt(a,width/2)],i%2?'#253033':'#39403f');if(i===0)face(f,[pt(a,-width*.48,radius+.025),pt(b,-width*.48,radius+.025),pt(b,width*.48,radius+.025),pt(a,width*.48,radius+.025)],'#fff4bd');disk.push(pt(a,width/2))}
+ face(f,disk,'#252b2b');let rim=Array.from({length:32},(_,i)=>pt(i*pi/16,width/2+.03,1.23));face(f,rim,'#9babae');for(let i=0;i<5;i++){let t=i*2*pi/5-phase;face(f,[pt(t,width/2+.07,.34),pt(t+.35,width/2+.07,1.13),pt(t+.8,width/2+.07,1.13)],'#35474d')}face(f,[pt(-phase,width/2+.10,1.34),pt(.22-phase,width/2+.10,1.34),pt(.22-phase,width/2+.10,radius*.98),pt(-phase,width/2+.10,radius*.98)],'#fff4bd')}
 function car(f){faces=[];
- rings(f,[[-12,3.8,1.9,3.1],[-10.5,4.6,1.7,4.4],[-6.9,4.7,1.7,4.6],[.7,4.6,1.9,4],[2.5,4.15,2.1,3.4]],'#ce542a');
- rings(f,[[-10,3.9,4.1,4.65],[-8.3,3.65,4.3,6.65],[-4.8,3.55,4.3,6.7],[-2.3,3.95,4,4.65]],'#344f5c');
- rings(f,[[-8.5,3.5,6.48,6.9],[-4.8,3.45,6.52,6.94]],'#de6037');
- for(const stripe of [-.9,.55]){
- face(f,[[-8.26,stripe,6.99],[-4.92,stripe,6.99],[-4.92,stripe+.46,6.99],[-8.26,stripe+.46,6.99]],'#fff0d6');
- face(f,[[-2.25,stripe,4.27],[.68,stripe,4.05],[.68,stripe+.46,4.05],[-2.25,stripe+.46,4.27]],'#fff0d6');
+ const paint=$('paint').value;
+ // Loft rounded cross-sections along the body and greenhouse.
+ const shell=[[-12.25,3.55,3.38],[-11.8,4.35,3.85],[-10.5,4.65,4.16],[-8.75,4.8,4.34],[-6.3,4.55,4.22],[-3.4,4.5,4.12],[-.7,4.74,4.08],[1.15,4.65,3.84],[2.25,4.45,3.50],[2.7,4.06,3.23]];
+ function bodyPoint(section,t){
+   const [x,w,top]=section,side=Math.sin(t),up=Math.cos(t);
+   return [x,w*Math.sign(side)*Math.pow(Math.abs(side),.65),up>=0?2.45+(top-2.45)*Math.pow(up,.62):2.45-.77*Math.pow(-up,.7)];
+ }
+ for(let j=1;j<shell.length;j++)for(let k=0;k<32;k++){
+   const ta=k*pi/16,tb=(k+1)*pi/16,m=(ta+tb)/2;
+   const glow=.64+.29*Math.cos(m)+.16*Math.sin(m)+.42*Math.exp(-Math.pow((Math.abs(Math.sin(m))-.82)/.12,2));
+   face(f,[bodyPoint(shell[j-1],ta),bodyPoint(shell[j-1],tb),bodyPoint(shell[j],tb),bodyPoint(shell[j],ta)],shade(paint,glow));
+ }
+ for(let j of [0,shell.length-1])face(f,Array.from({length:32},(_,k)=>bodyPoint(shell[j],k*pi/16)),shade(paint,.78));
+ const cabin=[[-10.7,3.62,4.09],[-9.5,3.48,4.83],[-8.05,3.13,5.97],[-7.38,3.14,6.18],[-5.25,3.17,6.22],[-4.74,3.23,6.03],[-3.6,3.59,4.96],[-2.64,3.8,4.18]];
+ function roof([x,w,z],q){return [x,w*q,z+.18*(1-q*q)]}
+ for(let j=1;j<cabin.length;j++){
+   const roofPaint=j>=3&&j<=5;
+   for(let k=0;k<8;k++){let q=-1+k/4;
+     face(f,[roof(cabin[j-1],q),roof(cabin[j-1],q+.25),roof(cabin[j],q+.25),roof(cabin[j],q)],shade(roofPaint?paint:'#436575',.90+.13*(1-Math.abs(q))+.12*(j===7)));
+   }
+   for(let sign of [-1,1]){
+     const lo=c=>[c[0],sign*(c[1]+.28),4.09];
+     face(f,[lo(cabin[j-1]),roof(cabin[j-1],sign),roof(cabin[j],sign),lo(cabin[j])],shade('#3f5964',.83+.18*(j/7)));
+   }
+ }
+ for(const offset of [-.9,.45]){
+   for(let j=1;j<shell.length;j++){if(shell[j][0]>-10.7&&shell[j-1][0]<-2.64)continue;
+     const stripe=(c,y)=>[c[0],y,c[2]+.055];
+     face(f,[stripe(shell[j-1],offset),stripe(shell[j-1],offset+.48),stripe(shell[j],offset+.48),stripe(shell[j],offset)],'#f5eadd');
+   }
+   for(let j=3;j<=5;j++){
+     const stripe=(c,y)=>[c[0],y,c[2]+.20];
+     face(f,[stripe(cabin[j-1],offset),stripe(cabin[j-1],offset+.48),stripe(cabin[j],offset+.48),stripe(cabin[j],offset)],'#f5eadd');
+   }
+ }
+ // Chrome bumpers, grille and rear lamp clusters.
+ rings(f,[[2.45,3.8,2.1,2.54],[2.78,4,2.12,2.52]],'#9aa9aa');
+ rings(f,[[-12.48,3.8,2.16,2.54],[-12.12,3.97,2.1,2.56]],'#98a5a9');
+ for(let z of [2.72,2.91,3.10])face(f,[[2.71,-2.55,z],[2.71,2.55,z],[2.71,2.55,z+.11],[2.71,-2.55,z+.11]],'#364043');
+ for(let side of [-1,1]){
+ face(f,[[-12.28,side*1.65,2.77],[-12.28,side*3.3,2.77],[-12.28,side*3.3,3.14],[-12.28,side*1.65,3.14]],'#a61815');
  }
  for(let s of [-1,1]){
  face(f,[[-7.4,s*4.74,2.38],[-2.1,s*4.7,2.38],[-2.1,s*4.7,2.58],[-7.4,s*4.74,2.58]],'#e5ddd1');
  face(f,[[-6.65,s*4.75,3.8],[-5.7,s*4.75,3.8],[-5.7,s*4.75,3.99],[-6.65,s*4.75,3.99]],'#cbd1cb');
- face(f,[[-7.1,s*3.86,4.53],[-6.7,s*3.86,4.53],[-6.7,s*3.53,6.62],[-7.1,s*3.53,6.62]],'#bb512e');face(f,[[2.54,s*2.7,2.67],[2.54,s*3.85,2.67],[2.54,s*3.85,3.15],[2.54,s*2.7,3.15]],'#fff4b7');for(let x of [-9,0])wheel(f,x,s*5,s>0?f.l*(x?R/1.85:1):f.r*(x?R/1.85:1),x===0)}
+ face(f,[[-7.1,s*3.86,4.53],[-6.7,s*3.86,4.53],[-6.7,s*3.15,6.18],[-7.1,s*3.15,6.18]],shade(paint,.9));face(f,[[2.70,s*2.7,2.67],[2.70,s*3.85,2.67],[2.70,s*3.85,3.15],[2.70,s*2.7,3.15]],'#fff4b7');for(let x of [-9,0])wheel(f,x,s*5,s>0?f.l*(x?R/1.85:1):f.r*(x?R/1.85:1),x===0)}
+ paintFaces();
+}
+function paintFaces(){
  faces.sort((a,b)=>a.d-b.d);for(let {pp,color} of faces){ctx.beginPath();pp.map(project).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();let fill=color;
- if(color.startsWith('rgb(')){
+ if(color.startsWith('rgb(')&&pp.length>=8){
  let yy=pp.map(p=>project(p)[1]),top=Math.min(...yy),bottom=Math.max(...yy);
  if(bottom-top>1){let g=ctx.createLinearGradient(0,top,0,bottom),rgb=color.match(/\d+/g).map(Number);
  const tint=(k,add)=>'rgb('+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*k+add)))).join(',')+')';
@@ -89,16 +129,44 @@ function arrow(f){let speed=(f.vl+f.vr)/2,len=3+speed*.16;
  line([local(f,2.55,-5.7,3.75),local(f,2.55,5.7,3.75)],'#9e254d',3);
  line([local(f,2.55,0,3.8),local(f,2.55+len,0,3.8)],'#004f42',3.3);
  line([local(f,.9+len,-.9,3.8),local(f,2.55+len,0,3.8),local(f,.9+len,.9,3.8)],'#004f42',3.3)}
+function drawAxle(f,dpr){
+ const canvas=$('axle'),w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ const previous={ctx,viewW,viewH,mapping};
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ }
+ ctx=canvas.getContext('2d');viewW=w;viewH=h;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const incident=frames[0].a,turn=Math.abs(frames[frames.length-1].a-incident);
+ mapping={cx:f.x,cy:f.y,az:incident-pi/2,el:1.04,s:Math.min(w/14.5,h/(7.3+6*Math.sin(turn)))};
+ ground(false);
+ const reference={x:f.x,y:f.y,a:incident};
+ line([local(reference,0,-6,0),local(reference,0,6,0)],'#f5f1da',1.8,[4,4]);
+ faces=[];
+ for(let i=0;i<20;i++){
+   const a=2*pi*i/20,b=2*pi*(i+1)/20;
+   const rod=(t,y)=>[.28*Math.cos(t),y,R+.28*Math.sin(t)];
+   face(f,[rod(a,-5),rod(a,5),rod(b,5),rod(b,-5)],shade('#c7d1d2',.72+.35*Math.sin(a)+.11*Math.cos(a)));
+ }
+ wheel(f,0,5,f.l,true);wheel(f,0,-5,f.r,true);paintFaces();
+ for(const [side,v] of [[1,f.vl],[-1,f.vr]]){
+   const y=side*5,end=2.2+v*.046;
+   line([local(f,2.15,y,.12),local(f,end,y,.12)],'#075e53',2.4);
+   line([local(f,end-.35,y-.23,.12),local(f,end,y,.12),local(f,end-.35,y+.23,.12)],'#075e53',2.4);
+ }
+ ctx=previous.ctx;viewW=previous.viewW;viewH=previous.viewH;mapping=previous.mapping;
+}
 function draw(){if(!frames.length)return;let f=frames[index],dpr=Math.min(devicePixelRatio||1,2);viewW=cv.clientWidth;viewH=cv.clientHeight;if(!viewW||!viewH)return;
  if(cv.width!==Math.round(viewW*dpr)||cv.height!==Math.round(viewH*dpr)){cv.width=Math.round(viewW*dpr);cv.height=Math.round(viewH*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);
- let side=cam>1,az=side?f.a+(cam===2?pi:0):cam===1?0:-.28,el=side?.26:cam===1?pi/2:.80;
+ let side=cam>1,az=side?f.a+(cam===2?pi:0):cam===1?0:-1.07,el=side?.26:cam===1?pi/2:.80;
  mapping={
-   cx:side?f.x-4*Math.cos(f.a):.90*f.x,
-   cy:side?f.y-4*Math.sin(f.a):.90*f.y,
-   az,el,s:side?Math.min(viewW/34,viewH/19):1.45*Math.min(viewW/87,viewH/70)
+   cx:side?f.x-4*Math.cos(f.a):.96*f.x,
+   cy:side?f.y-4*Math.sin(f.a):.96*f.y,
+   az,el,s:side?Math.min(viewW/34,viewH/19):1.60*Math.min(viewW/87,viewH/70)
  };
  ground();let path=frames.filter((_,i)=>i<=index&&i%5===0).map(p=>[p.x,p.y,.04]);path.push([f.x,f.y,.04]);line(path,'#14675c',3);
- ctx.save();ctx.beginPath();for(let i=0;i<=48;i++){let t=i*pi/24,p=project(local(f,-4.5+8.8*Math.cos(t),5.5*Math.sin(t),.04));i?ctx.lineTo(...p):ctx.moveTo(...p)}ctx.fillStyle='rgba(35,32,28,.26)';ctx.fill();ctx.restore();car(f);arrow(f);
+ ctx.save();ctx.beginPath();for(let i=0;i<=48;i++){let t=i*pi/24,p=project(local(f,-4.5+8.8*Math.cos(t),5.5*Math.sin(t),.04));i?ctx.lineTo(...p):ctx.moveTo(...p)}ctx.fillStyle='rgba(35,32,28,.26)';ctx.fill();ctx.restore();car(f);arrow(f);drawAxle(f,dpr);
  $('views').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',cam===i);b.setAttribute('aria-pressed',cam===i)});
  $('status').textContent=f.L&&f.D?'Ambas ruedas en el medio 2':f.L?'Cruza primero la izquierda':f.D?'Cruza primero la derecha':'Aproximación · medio 1';
  if($('rate').value==='auto'&&f.slow)$('status').textContent+=' · Cámara lenta ×0,05';
@@ -116,6 +184,7 @@ function draw(){if(!frames.length)return;let f=frames[index],dpr=Math.min(device
  $('turnNote').textContent=f.vl===f.vr?'Ambas ruedas avanzan igual. El coche mantiene su dirección.':f.vl>f.vr?'La izquierda avanza más deprisa. El coche gira a su derecha.':'La derecha avanza más deprisa. El coche gira a su izquierda.';
 }
 for(let i of [1,2]){$('m'+i).onchange=()=>{$('v'+i).value=mats[+$('m'+i).value][1];rebuild()};$('v'+i).oninput=rebuild}
+$('paint').onchange=draw;
 $('angle').oninput=rebuild;$('swap').onclick=()=>{for(const t of ['m','v']){let a=$(t+'1'),b=$(t+'2'),old=a.value;a.value=b.value;b.value=old}rebuild()};
 $('reset').onclick=rebuild;$('play').onclick=()=>{if(index===frames.length-1)index=0;running=!running;last=performance.now();carry=0;draw()};
 function seek(i){running=false;index=i;draw()}$('step').onclick=()=>seek(Math.min(frames.length-1,index+6));$('time').oninput=()=>seek(+$('time').value);
