@@ -179,7 +179,7 @@ const TYPES = [['guiado','Aprendizaje guiado'],['practica','Práctica y evaluaci
 const OTHER = [['repositorio','Repositorios y documentación'],['planificacion','Planificación y organización'],['procesos','Procesos y procedimientos'],['documentacion','Gestión documental'],['evaluacion','Evaluación y seguimiento'],['ocio','Ocio y entretenimiento']];
 const esc = x => String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sectionUrl = id => ROOT+(PATHS[id]?PATHS[id]+'/':'');
-const allLinks = g => g.sections ? g.sections.flatMap(s=>s.links.map(l=>({...l,subgroup:s.name}))) : (g.links||[]);
+const allLinks = g => g.sections ? g.sections.flatMap(s=>allLinks(s).map(l=>({...l,subgroup:[s.name,l.subgroup].filter(Boolean).join(' · ')}))) : (g.links||[]);
 const catalogIds=Object.keys(DATA).filter(id=>!DATA[id].items);
 const errors=new Set(); let current='root', view='temas', searching=false, loading=true;
 function readSection(){const rel=decodeURIComponent(location.pathname).slice(ROOT.length).replace(/(?:^|\/)index\.html$/,'').replace(/\/$/,'');return Object.keys(PATHS).find(k=>PATHS[k]===rel)||'root'}
@@ -191,7 +191,7 @@ function validate(c,id){if(c.version!==1||!Array.isArray(c.groups))throw Error('
 async function load(id){try{const r=await fetch(sectionUrl(id)+'recursos.json?_catalogo='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);DATA[id].groups=validate(await r.json(),id);errors.delete(id)}catch(e){errors.add(id);console.error(id,e)}}
 const links=ls=>'<div class="links-grid">'+ls.map(l=>'<a class="link-item" target="_blank" rel="noopener" href="'+esc(l.url)+'"'+(l.description?' title="'+esc(l.description)+'"':'')+'>'+esc(l.name)+'</a>').join('')+'</div>';
 const count=n=>'<span class="fi2-count">'+n+' recursos</span>';
-function sub(s){return '<details class="fi2-section"><summary><span>'+esc(s.name)+'</span>'+count(s.links.length)+'</summary>'+links(s.links)+'</details>'}
+function sub(s){return '<details class="fi2-section"><summary><span>'+esc(s.name)+'</span>'+count(allLinks(s).length)+'</summary>'+(s.sections?'<div style="padding:.65rem;display:grid;gap:.55rem">'+s.sections.map(sub).join('')+'</div>':links(s.links))+'</details>'}
 function topic(name,n,body){return '<details class="fi2-topic"><summary><span>'+esc(name)+'</span>'+count(n)+'</summary><div class="fi2-topic-body">'+body+'</div></details>'}
 function theme(g){let sections=g.sections;if(current==='fi2'&&g.name==='Vibraciones y ondas'&&!sections){let i=g.links.findIndex(l=>l.name==='Propagación de un pulso transversal · 25 partículas');if(i>=0)sections=[{name:'Movimiento armónico simple',links:g.links.slice(0,i)},{name:'Ondas',links:g.links.slice(i)}]}const headings={'Campo gravitatorio':'Tema 1 · Campo gravitatorio','Vibraciones y ondas':'Tema 2 · Vibraciones y ondas','Interacción electromagnética':'Tema 3 · Interacción electromagnética'};return topic(current==='fi2'?(headings[g.name]||g.name):g.name,allLinks(g).length,sections?sections.map(sub).join(''):links(g.links))}
 function switchView(v){if(v==='temas'||v==='funciones'){view=v;render()}}
