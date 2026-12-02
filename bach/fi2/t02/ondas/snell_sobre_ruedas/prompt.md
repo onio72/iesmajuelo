@@ -4,7 +4,7 @@ Crea una animación interactiva en español para Física de 2.º de Bachillerato
 
 ## Escena y cámaras
 
-Dibuja un coche tridimensional con neumáticos, llantas con marca de giro, carrocería, cristales, luces y sombra. Representa las texturas de alfombra de pelo largo, alfombra de pelo corto, madera y mármol. Ofrece cuatro cámaras sincronizadas: oblicua, cenital, lateral izquierda y lateral derecha. En las vistas oblicua y cenital usa un plano intermedio con seguimiento parcial del coche para apreciar el cruce. Reserva el primer plano para las laterales. Dibuja la frontera, la normal discontinua, la trayectoria y el vector velocidad. Resalta la línea transversal del frontal como frente de onda.
+Dibuja un coche tridimensional con neumáticos, llantas con marca de giro, carrocería, cristales, luces y sombra. Representa las texturas de alfombra de pelo largo, alfombra de pelo corto, madera y mármol. Ofrece cuatro cámaras sincronizadas: oblicua, cenital, lateral izquierda y lateral derecha. Modela un cupé deportivo clásico de carrocería redondeada, franjas claras, cristales oscuros, parrilla y paragolpes cromados. Ofrece un desplegable con Rojo, Verde, Fucsia y Negro que repinte la carrocería sin modificar el tiempo ni las condiciones del ensayo. Usa en oblicua y cenital un aumento del 60 % sobre la escala original. En las vistas oblicua y cenital usa un plano intermedio con seguimiento parcial del coche para apreciar el cruce. Reserva el primer plano para las laterales. Dibuja la frontera, la normal discontinua, la trayectoria y el vector velocidad. Resalta la línea transversal del frontal como frente de onda.
 
 ## Modelo físico
 
@@ -15,6 +15,8 @@ Permite elegir ambas superficies por separado, invertir los medios y ajustar cad
 ## Observación del cruce
 
 Muestra dos lupas simultáneas de las ruedas motrices, cada una desde su lado exterior. Sincroniza las marcas de las lupas con el giro de las ruedas del coche. Indica el sentido aparente de rotación, el material, la velocidad en cm/s y la rapidez angular en rad/s. Resalta la rueda más rápida y explica hacia qué lado gira el coche.
+
+Entre las dos lupas coloca un detalle ampliado del eje delantero sin carrocería, con sus dos ruedas, sus marcas giratorias y una pequeña zona del suelo real de la escena. La cámara sigue la posición del eje y mantiene la orientación inicial durante el cruce. Dibuja la orientación inicial discontinua y dos vectores de avance proporcionales a las velocidades de las ruedas.
 
 Incluye Soltar/Pausa/Continuar, Reiniciar, Paso +, Ver cruce y una barra de tiempo simulado. Ver cruce debe detener la escena en el punto medio entre los dos contactos. En el modo inicial Ralentizar el cruce, reproduce a velocidad normal salvo desde 0,04 s simulados antes del primer contacto hasta 0,04 s después del segundo; en ese intervalo usa ×0,05. Permite elegir velocidad normal durante toda la escena. El cambio de cámara o ritmo debe conservar el instante del ensayo.
 
