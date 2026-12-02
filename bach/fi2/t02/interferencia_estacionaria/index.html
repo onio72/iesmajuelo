@@ -5,7 +5,7 @@
 </style><main><header><div style="flex:1"><small>Física · 2.º Bachillerato · Vibraciones y ondas</small><h1>Interferencia y formación de ondas estacionarias</h1></div><button id="info">ⓘ Info</button><a href="../../../../">Catálogo</a></header>
 <section class="line"><button id="explore" aria-pressed="true">Exploración</button><button id="quiz" aria-pressed="false">Evaluación</button><span id="score" hidden></span></section>
 <div class="layout"><section><div class="line"><button class="primary" id="play">▶ Reproducir</button><button id="back">− Δt</button><button id="forward">+ Δt</button><button id="reset">t = 0</button><label>Velocidad <select id="speed"><option value=".1">0,1×</option><option value=".25" selected>0,25×</option><option value=".5">0,5×</option><option value="1">1×</option></select></label><label><input id="envelope" type="checkbox" checked> Envolvente</label></div>
-<svg id="plot" viewBox="0 0 780 470" aria-label="Tres gráficas de ondas alineadas con cursor espacial"></svg>
+<svg id="plot" viewBox="0 0 780 460" aria-label="Tres gráficas de ondas alineadas con cursor espacial"></svg>
 <label for="x">Posición x: <output id="xo"></output></label><input id="x" type="range" min="0" max="200" step="1" value="65">
 <label for="t">Instante t: <output id="to"></output></label><input id="t" type="range" min="0" max="200" step="1" value="65">
 <div class="controls"><label>Amplitud A: <output id="ao"></output><input id="amp" type="range" min=".5" max="2" step=".25" value="1"></label><label>Longitud λ: <output id="lo"></output><input id="lambda" type="range" min="2" max="8" step=".5" value="4"></label><label>Frecuencia f: <output id="fo"></output><input id="freq" type="range" min=".25" max="2" step=".25" value=".5"></label></div><small id="params"></small></section>
@@ -14,7 +14,7 @@
 <script>
 'use strict';
 const $=id=>document.getElementById(id), pi=Math.PI, colors=['#1768bd','#c53b44','#14785a'], eps=1e-7;
-let playing=false,mode='explore',last=0,phase=65,task=null,attempts=0,correct=0,answered=false;
+let frame=0,playing=false,mode='explore',last=0,phase=65,task=null,attempts=0,correct=0,answered=false;
 const fmt=(n,d=2)=>(Math.abs(n)<eps?0:n).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 function state(){const A=+$('amp').value,L=+$('lambda').value,f=+$('freq').value,u=+$('x').value/100,v=phase/200;return {A,L,f,u,v,x:u*L,t:v/f}}
 function vals(u,v,A=1){let a=A*Math.sin(2*pi*(v-u)),b=A*Math.sin(2*pi*(v+u));return [a,b,a+b]}
@@ -25,19 +25,19 @@ function line(x1,y1,x2,y2,stroke='#dbe4ee',extra=''){return '<line x1="'+x1+'" y
 function txt(x,y,s,extra=''){return '<text x="'+x+'" y="'+y+'" font-size="12" fill="#41556b" '+extra+'>'+s+'</text>'}
 function draw(){const {A,L,f,u,v,x,t}=state(),values=vals(u,v,A),kind=classify(...values),pos=position(u);$('xo').textContent=fmt(x)+' m · '+fmt(u)+' λ';$('to').textContent=fmt(t,3)+' s · '+fmt(v,3)+' T';$('ao').textContent=fmt(A)+' m';$('lo').textContent=fmt(L)+' m';$('fo').textContent=fmt(f)+' Hz';$('params').textContent='T = '+fmt(1/f)+' s · k = '+fmt(2*pi/L)+' rad/m · ω = '+fmt(2*pi*f)+' rad/s · v = '+fmt(L*f)+' m/s';
 let h='',left=53,w=707,scale=26/A,cx=left+w*u/2;
-for(let i=0;i<3;i++){let cy=82+145*i;h+=txt(left,cy-62,['Onda 1 · propagación hacia la derecha →','Onda 2 · propagación hacia la izquierda ←','Onda estacionaria resultante'][i],'style="font-weight:700;fill:'+colors[i]+'"');
+for(let i=0;i<3;i++){let cy=78+145*i;h+=txt(left,cy-62,['Onda 1 · propagación hacia la derecha →','Onda 2 · propagación hacia la izquierda ←','Onda estacionaria resultante'][i],'style="font-weight:700;fill:'+colors[i]+'"');
 for(let j=0;j<=8;j++){let px=left+w*j/8;h+=line(px,cy-52,px,cy+52);h+=txt(px,cy+67,fmt(L*j/4,1),'text-anchor="middle"')}
 for(let j=-2;j<=2;j++){h+=line(left,cy-j*26,left+w,cy-j*26,j===0?'#8295a9':'#e5ebf1');h+=txt(left-7,cy-j*26+4,fmt(j*A,1),'text-anchor="end"')}
 function curve(fn,color,dash=''){let d='';for(let j=0;j<=420;j++){let q=j/210;d+=(j?'L':'M')+(left+w*j/420).toFixed(2)+' '+(cy-scale*fn(q)).toFixed(2)+' '}return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+(dash?1.4:2.6)+'" '+dash+'/>'}
 if(i===2&&$('envelope').checked){for(let sign of [-1,1])h+=curve(q=>sign*2*A*Math.abs(Math.cos(2*pi*q)),'#94a3b8','stroke-dasharray="5 4"')}
-h+=curve(q=>vals(q,v,A)[i],colors[i]);h+=line(cx,cy-52,cx,cy+52,'#475569','stroke-dasharray="4 4"');h+=line(cx,cy,cx,cy-scale*values[i],colors[i],'stroke-width="4"');h+='<circle cx="'+cx+'" cy="'+(cy-scale*values[i])+'" r="5" fill="'+colors[i]+'" stroke="white"/>';h+=txt(766,cy+67,'x (m)','text-anchor="end"');}
+h+=curve(q=>vals(q,v,A)[i],colors[i]);h+=line(cx,cy-52,cx,cy+52,'#475569','stroke-dasharray="4 4"');h+=line(cx,cy,cx,cy-scale*values[i],colors[i],'stroke-width="4"');h+='<circle cx="'+cx+'" cy="'+(cy-scale*values[i])+'" r="5" fill="'+colors[i]+'" stroke="white"/>';h+=txt(776,cy+80,'x (m)','text-anchor="end"');}
 $('plot').innerHTML=h;['a1','a2','ar'].forEach((id,i)=>$(id).textContent=fmt(values[i],3)+' m');
 let g='<defs>'+colors.map((c,i)=>'<marker id="arrow'+i+'" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="'+c+'"/></marker>').join('')+'</defs>';
 values.forEach((value,i)=>{let px=48+i*112,py=75-value*30/A;g+=line(px-20,75,px+20,75,'#8799aa');g+=Math.abs(value)<eps?'<circle cx="'+px+'" cy="75" r="4" fill="'+colors[i]+'"/>':line(px,75,px,py,colors[i],'stroke-width="3" marker-end="url(#arrow'+i+')"');g+=txt(px,146,['y₁','y₂','yᴿ'][i],'text-anchor="middle"')});g+=txt(104,80,'+','text-anchor="middle" font-weight="bold"')+txt(216,80,'=','text-anchor="middle" font-weight="bold"');$('sum').innerHTML=g;
 $('classification').hidden=mode==='quiz'&&!answered;$('classification').innerHTML='<b>'+names[kind]+'</b><br>Posición: '+pos+'.<br><small>'+({zero:'No hay cancelación de elongaciones no nulas.',one:'La resultante coincide con la única elongación no nula.',ct:'Las dos elongaciones son iguales y del mismo signo.',cp:'Las elongaciones se refuerzan, pero son distintas.',dt:'Las elongaciones son opuestas y se anulan.',dp:'Las elongaciones se compensan parcialmente.'}[kind])+'</small>';
 }
-function stop(){playing=false;$('play').textContent='▶ Reproducir'}
-function set(u,v){stop();$('x').value=Math.round(u*100);phase=v*200;$('t').value=phase;draw()}
+function stop(){cancelAnimationFrame(frame);playing=false;$('play').textContent='▶ Reproducir'}
+function set(u,v){stop();$('x').value=Math.round(u*100);phase=Math.round(v*200);$('t').value=phase;draw()}
 const tasks=[
 ['Selecciona un nodo.',0,(k,p)=>p==='nodo',.25,0],
 ['Selecciona un vientre.',0,(k,p)=>p==='vientre',.5,.25],
@@ -58,8 +58,8 @@ function newTask(){stop();let pool=tasks.filter(q=>($('level').value==='all'||q[
 function switchMode(m){stop();mode=m;$('explore').setAttribute('aria-pressed',String(m==='explore'));$('quiz').setAttribute('aria-pressed',String(m==='quiz'));$('examples').hidden=m!=='explore';$('challenge').hidden=m!=='quiz';$('score').hidden=m!=='quiz';if(m==='quiz')newTask();else draw()}
 $('explore').onclick=()=>switchMode('explore');$('quiz').onclick=()=>switchMode('quiz');$('next').onclick=newTask;$('level').onchange=newTask;
 $('check').onclick=()=>{stop();let {u,v}=state(),k=classify(...vals(u,v)),p=position(u),ok=task[2](k,p,v);attempts++;if(ok)correct++;answered=true;$('check').disabled=true;$('score').textContent='Aciertos: '+correct+' / '+attempts;$('feedback').textContent=(ok?'Correcto. ':'No es correcto. ')+names[k]+'. Posición: '+p+'. '+(!ok?'Pulsa Nuevo reto para continuar.':'');draw()};
-$('play').onclick=()=>{if(playing)stop();else{playing=true;last=performance.now();$('play').textContent='⏸ Pausar';requestAnimationFrame(tick)}};
-function tick(now){if(!playing)return;phase=(phase+Math.min(now-last,100)/1000*200*(+$('freq').value)*(+$('speed').value))%200;last=now;$('t').value=phase;draw();requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing)stop();else{playing=true;last=performance.now();$('play').textContent='⏸ Pausar';frame=requestAnimationFrame(tick)}};
+function tick(now){if(!playing)return;phase=(phase+Math.min(now-last,100)/1000*200*(+$('freq').value)*(+$('speed').value))%200;last=now;$('t').value=phase;draw();frame=requestAnimationFrame(tick)}
 $('t').oninput=()=>{stop();phase=+$('t').value;draw()};$('x').oninput=draw;['amp','lambda','freq','envelope'].forEach(id=>$(id).oninput=draw);
 $('reset').onclick=()=>set(state().u,0);$('back').onclick=()=>set(state().u,Math.max(0,Math.round(phase)-1)/200);$('forward').onclick=()=>set(state().u,Math.min(200,Math.round(phase)+1)/200);
 function drag(e){let svg=$('plot'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;let q=pt.matrixTransform(svg.getScreenCTM().inverse());$('x').value=Math.round(Math.max(0,Math.min(200,(q.x-53)/707*200)));draw()}
