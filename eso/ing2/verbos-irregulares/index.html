@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verbos irregulares · Inglés 2º ESO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192f34;background:#f7f5eb;font:17px/1.5 system-ui,sans-serif}main{max-width:740px;margin:auto;padding:20px clamp(15px,4vw,36px)}nav,.line,header{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{border-bottom:1px solid #b8c5bb;padding-bottom:12px}a{color:#235e53}button,input{font:inherit}button{cursor:pointer;border:1px solid #547767;background:transparent;color:#244a40;border-radius:8px;padding:8px 14px;font-weight:650}h1,h2{font-family:Georgia,serif;line-height:1.12}h1{font-size:clamp(29px,6vw,46px);margin:24px 0 16px}.card{background:white;border:1px solid #ccd5ca;border-radius:16px;overflow:hidden}.clue{background:#154c44;color:white;padding:clamp(18px,4vw,30px)}small,.meta{font-size:14px}.clue h2{font-size:clamp(34px,7vw,56px);margin:8px 0}.clue p:empty{display:none}.clue p{margin:4px 0 0}.body{padding:clamp(18px,4vw,30px)}label{display:block;font-weight:650;margin-bottom:8px}input{width:100%;border:1px solid #84968d;border-radius:8px;padding:10px 12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.primary{background:#154c44;color:white}.line{margin:0 0 10px}.track{height:5px;background:#d8dfd3;margin-bottom:12px}.track div{background:#c08026;height:100%}.result{border-left:4px solid #c08026;background:#f8f6ec;padding:10px 14px;margin:12px 0}.result strong{display:block}.result:empty,[hidden]{display:none}.ok{border-color:#27725b}dialog{border:1px solid #adbfb3;border-radius:14px;max-width:min(440px,92vw);padding:24px}dialog::backdrop{background:#102e2990}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ce8b26;outline-offset:3px}li{margin:6px 0}
+</style></head>
+<body><main><nav><a href="../">← Inglés 2º ESO</a><div><button id="pdf">Descargar PDF</button> <button id="info">INFO</button></div></nav><h1>Verbos irregulares</h1>
+<section id="practice"><div class="line meta"><span id="counter"></span><span id="score"></span></div><div class="track"><div id="bar"></div></div><article class="card"><div class="clue"><small id="source"></small><h2 id="word"></h2><p id="context"></p></div><form class="body" id="quiz"><label id="prompt" for="answer"></label><input id="answer" required autocomplete="off" autocapitalize="none" spellcheck="false"><div id="feedback" aria-live="polite" class="result"></div><div class="actions"><button class="primary" id="check">Comprobar</button><button type="button" id="skip">Ver solución</button><button type="button" class="primary" hidden id="next">Siguiente →</button></div></form></article></section>
+<section class="card body" id="summary" hidden><h2>Resultado de la ronda</h2><p id="total"></p><div id="review"></div><button class="primary" id="restart">Nueva ronda</button></section>
+<dialog id="help"><h2>Cómo practicar</h2><p>Cada ronda tiene diez preguntas. La pista puede ser un significado en castellano o una forma inglesa. Escribe la forma indicada en cada tarjeta.</p><p>Basta con una variante válida. «Ver solución» cuenta la pregunta como pendiente de repaso. Al terminar podrás revisar tus fallos.</p><p>El PDF incluye las 105 entradas en orden aleatorio. Completa las tres casillas vacías de cada fila.</p><form method="dialog"><button>Cerrar</button></form></dialog></main>
+<script>
+const rows = "be|was/were|been|ser/estar\nbeat|beat|beaten|golpear/vencer/batir\nbecome|became|become|convertirse en/convertirse/llegar a ser\nbegin|began|begun|empezar/comenzar\nbend|bent|bent|doblar/doblarse\nbet|bet|bet|apostar\nbite|bit|bitten|morder\nbleed|bled|bled|sangrar\nblow|blew|blown|soplar\nbreak|broke|broken|romper\nbring|brought|brought|traer\nbuild|built|built|construir\nburn|burnt/burned|burnt/burned|quemar\nbuy|bought|bought|comprar\ncatch|caught|caught|atrapar/coger\nchoose|chose|chosen|elegir/escoger\ncome|came|come|venir\ncost|cost|cost|costar\ncut|cut|cut|cortar\ndig|dug|dug|cavar/excavar\ndo|did|done|hacer\ndraw|drew|drawn|dibujar\ndream|dreamt/dreamed|dreamt/dreamed|soñar\ndrink|drank|drunk|beber\ndrive|drove|driven|conducir\neat|ate|eaten|comer\nfall|fell|fallen|caer/caerse\nfeed|fed|fed|alimentar/dar de comer\nfeel|felt|felt|sentir/sentirse\nfight|fought|fought|luchar/pelear\nfind|found|found|encontrar\nfly|flew|flown|volar\nforget|forgot|forgotten|olvidar\nforgive|forgave|forgiven|perdonar\nfreeze|froze|frozen|congelar/congelarse\nget|got|got/gotten|obtener/conseguir\ngive|gave|given|dar\ngo|went|gone|ir\ngrow|grew|grown|crecer/cultivar\nhang|hung|hung|colgar\nhave|had|had|tener/haber\nhear|heard|heard|oír/escuchar\nhide|hid|hidden|esconder/ocultar/esconderse\nhit|hit|hit|golpear/pegar\nhold|held|held|sostener/sujetar\nhurt|hurt|hurt|herir/hacer daño/doler\nkeep|kept|kept|mantener/guardar/conservar\nknow|knew|known|saber/conocer\nlay|laid|laid|poner/colocar\nlead|led|led|dirigir/guiar/liderar\nlearn|learnt/learned|learnt/learned|aprender\nleave|left|left|marcharse/dejar/salir/irse\nlend|lent|lent|prestar\nlet|let|let|permitir/dejar\nlie|lay|lain|tumbarse/acostarse/yacer\nlie|lied|lied|mentir\nlight|lit/lighted|lit/lighted|encender/iluminar\nlose|lost|lost|perder\nmake|made|made|hacer/fabricar\nmean|meant|meant|significar/querer decir\nmeet|met|met|reunirse/quedar/conocer/encontrarse\novercome|overcame|overcome|superar\npay|paid|paid|pagar\nput|put|put|poner/colocar\nquit|quit/quitted|quit/quitted|dejar de hacer algo/abandonar/dejar\nread|read|read|leer\nride|rode|ridden|montar\nring|rang|rung|sonar/llamar\nrise|rose|risen|elevarse/alzarse/subir\nrun|ran|run|correr\nsay|said|said|decir\nsee|saw|seen|ver\nsell|sold|sold|vender\nsend|sent|sent|enviar/mandar\nset|set|set|poner/colocar/establecer/fijar\nshake|shook|shaken|agitar/sacudir\nshine|shone/shined|shone/shined|brillar\nshoot|shot|shot|disparar\nshow|showed|shown/showed|mostrar/enseñar\nshut|shut|shut|cerrar\nsing|sang|sung|cantar\nsink|sank|sunk|hundirse/hundir\nsit|sat|sat|sentarse\nsleep|slept|slept|dormir\nsmell|smelt/smelled|smelt/smelled|oler\nspeak|spoke|spoken|hablar\nspell|spelt/spelled|spelt/spelled|deletrear\nspend|spent|spent|gastar/pasar tiempo\nstand|stood|stood|estar de pie/permanecer de pie/ponerse de pie\nsteal|stole|stolen|robar\nstick|stuck|stuck|pegar/adherir/atascar\nsting|stung|stung|picar\nsweep|swept|swept|barrer\nswim|swam|swum|nadar\ntake|took|taken|llevar/tomar/coger\nteach|taught|taught|enseñar\ntear|tore|torn|rasgar/desgarrar\ntell|told|told|contar/decir\nthink|thought|thought|pensar\nthrow|threw|thrown|lanzar/tirar\nunderstand|understood|understood|entender/comprender\nwake up|woke up|woken up|despertarse/despertar\nwear|wore|worn|llevar puesto/vestir\nwin|won|won|ganar\nwrite|wrote|written|escribir".split('\n').map(line => line.split('|').map(cell => cell.split('/')));
+const labels = ['Forma base · V1','Pasado simple · V2','Participio pasado · V3','Significado en castellano'];
+const prompts = ['Escribe la forma base en inglés.','Escribe el pasado simple en inglés.','Escribe el participio pasado en inglés.','¿Qué significa en castellano?'];
+const el = id => document.getElementById(id);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+function shuffle(items){
+  const copy = items.slice();
+  for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
+  return copy;
+}
+let deck=[], round=[], index, hits, errors, expected, target, resolved;
+function start(){
+  if(deck.length<10){const rest=deck.slice();deck=rest.concat(shuffle(rows.filter(r=>!rest.includes(r))));}
+  round=deck.splice(0,10);index=0;hits=0;errors=[];
+  el('summary').hidden=true;el('practice').hidden=false;question();
+}
+function question(){
+  const row=round[index], from=pick([3,pick([0,1,2])]);
+  target=pick([0,1,2,3].filter(k=>k!==from));
+  const clue=row[from][0], base=row[0][0];
+  let hint='';
+  if(from===3 && rows.some(r=>r!==row && r[3].includes(clue))) hint='La forma base empieza por «'+base[0]+'».';
+  if(from===0 && base==='lie') hint=row[3][0]==='mentir'?'“Never lie to your friends.”':'“Lie down and rest.”';
+  expected=row[target];
+  if(base==='be' && target===1){const plural=Math.random()<0.5;hint='Sujeto: '+(plural?'they':'he')+'.';expected=[plural?'were':'was'];}
+  el('source').textContent=labels[from];el('word').textContent=clue;el('word').lang=from===3?'es':'en';
+  el('context').textContent=hint;el('prompt').textContent=prompts[target];
+  el('answer').value='';el('answer').readOnly=false;el('answer').lang=target===3?'es':'en';
+  el('feedback').replaceChildren();el('next').hidden=true;el('check').hidden=false;el('skip').hidden=false;
+  el('counter').textContent='Pregunta '+(index+1)+' de 10';updateScore();resolved=false;
+}
+function updateScore(){el('score').textContent='Aciertos · '+hits;el('bar').style.width=(index*10)+'%';}
+function normalize(value){return value.toLowerCase().trim().replace(/\s+/g,' ').replace(/^to /,'').replace(/[.!?]+$/,'');}
+function grade(skip){
+  if(resolved)return;
+  const answers=el('answer').value.split(/[/,;]/).map(normalize);
+  const ok=!skip && answers.every(a=>expected.some(v=>normalize(v)===a));
+  resolved=true;
+  const row=round[index], forms=row.map(v=>v.join(' / ')).join(' · ');
+  const correction=expected.join(' / ');
+  if(ok)hits++;else errors.push(el('word').textContent+' → '+labels[target]+': '+correction);
+  const title=document.createElement('strong');title.textContent=ok?'¡Correcto!':'Solución: '+correction;
+  el('feedback').replaceChildren(title,document.createTextNode(forms));el('feedback').classList.toggle('ok',ok);
+  el('answer').readOnly=true;el('check').hidden=true;el('skip').hidden=true;el('next').hidden=false;
+  el('next').textContent=index===9?'Ver resultado':'Siguiente →';updateScore();el('bar').style.width=((index+1)*10)+'%';el('next').focus();
+}
+el('quiz').onsubmit=e=>{e.preventDefault();grade(false);};
+el('skip').onclick=()=>grade(true);
+el('next').onclick=()=>{
+  if(++index<10){question();el('answer').focus();return;}
+  el('practice').hidden=true;el('summary').hidden=false;el('total').textContent=hits+' aciertos de 10.';
+  el('review').replaceChildren();
+  if(errors.length){const heading=document.createElement('h3');heading.textContent='Para repasar';const list=document.createElement('ul');for(const error of errors){const li=document.createElement('li');li.textContent=error;list.append(li);}el('review').append(heading,list);}
+  el('restart').focus();
+};
+el('restart').onclick=()=>{start();el('answer').focus();};
+function makeWorksheet(){
+  const pages=[], items=shuffle(rows);
+  const modes=shuffle(items.map((_,i)=>i%4));
+  const encode=text=>text.replace(/([\\()])/g,'\\$1');
+  for(let offset=0;offset<items.length;offset+=21){
+    const ops=[];
+    function print(x,y,size,str,bold=false){
+      ops.push('BT /'+(bold?'B':'R')+' '+size+' Tf '+x+' '+y+' Td ('+encode(str)+') Tj ET');
+    }
+    function line(x,y,end){ops.push(x+' '+y+' m '+end+' '+y+' l S');}
+    print(36,799,21,'Verbos irregulares',true);
+    print(36,776,11,'Nombre:');line(83,774,365);print(386,776,11,'Fecha:');line(425,774,559);
+    print(36,748,10,'Completa las tres casillas vacías de cada fila.');
+    const xs=[36,69,245,353,460];
+    ['Nº','Significado en castellano','Base form','Past simple','Past participle'].forEach((v,i)=>print(xs[i],718,10,v,true));
+    line(36,709,559);
+    items.slice(offset,offset+21).forEach((r,k)=>{
+      const n=offset+k, from=modes[n], y=685-k*29;
+      print(36,y,10,String(n+1));
+      let hint=from===3?r[3][0]:'';
+      if(from===3 && rows.some(other=>other!==r && other[3].includes(hint)))hint+=' ('+r[0][0][0]+'...)';
+      if(from===0 && r[0][0]==='lie')print(245,y-10,8,r[3][0]==='mentir'?'(to a friend)':'(on a bed)');
+      if(hint)print(69,y,10,hint);else line(69,y-2,220);
+      for(let j=0;j<3;j++){
+        const x=xs[j+2];
+        if(from===j) print(x,y,11,r[j].slice(0,r[0][0]==='be'?2:1).join(' / '),true);
+        else line(x,y-2,x+91);
+      }
+    });
+    print(36,44,9,'Inglés · 2º ESO');print(497,44,9,'Página '+(pages.length+1)+' de '+Math.ceil(items.length/21));
+    pages.push(ops.join('\n'));
+  }
+  // Core PDF fonts with WinAnsi encoding support the Spanish text on the sheet.
+  const objects=['<< /Type /Catalog /Pages 2 0 R >>','',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  const ids=[];
+  for(const stream of pages){
+    const id=objects.length+1;ids.push(id+' 0 R');
+    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /R 3 0 R /B 4 0 R >> >> /Contents '+(id+1)+' 0 R >>',
+      '<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+  }
+  objects[1]='<< /Type /Pages /Count '+pages.length+' /Kids ['+ids.join(' ')+'] >>';
+  let file='%PDF-1.4\n';const offsets=[0];
+  objects.forEach((obj,i)=>{offsets.push(file.length);file+=(i+1)+' 0 obj\n'+obj+'\nendobj\n';});
+  const start=file.length;
+  file+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+
+    'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF';
+  return new Blob([Uint8Array.from(file,c=>c.charCodeAt(0))],{type:'application/pdf'});
+}
+el('pdf').onclick=()=>{
+  const url=URL.createObjectURL(makeWorksheet()), link=document.createElement('a');
+  link.href=url;link.download='Verbos-irregulares-2ESO.pdf';document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+el('info').onclick=()=>el('help').showModal();start();
+</script></body></html>
