@@ -9,7 +9,7 @@
 <body><main><header><a href="../../../index.html" id="back">← Física 2.º Bachillerato</a><button id="info">Info</button></header>
 <h1>Superposición de pulsos y trenes de ondas</h1>
 <section aria-label="Simulación de una cuerda horizontal">
-<div class="row panel" style="display:flex"><label>Emisión <select id="mode"><option value="pulse">Pulsos</option><option value="train">Trenes de ondas · 4 ciclos</option></select></label><label>Retardo del foco B <select id="delay" disabled><option value="0">0 · simultáneos</option><option value=".25">T/4 · 90°</option><option value=".5">T/2 · 180°</option><option value=".75">3T/4 · 270°</option><option value="1">T · 360°</option></select></label><small id="period" hidden>Período T = 2 s</small></div><div class="legend"><b class="a">Foco A →</b><b class="b">← Foco B</b><b>Cuerda resultante</b></div>
+<div class="row panel" style="display:flex"><label>Emisión <select id="mode"><option value="pulse">Pulsos</option><option value="train">Trenes de ondas · 4 ciclos</option></select></label><label>Inicio del foco B <select id="sense"><option value="1">↑ Hacia arriba, como A</option><option value="-1">↓ Hacia abajo, opuesto a A</option></select></label><label>Retardo del foco B <select id="delay" disabled><option value="0">0 · simultáneos</option><option value=".25">T/4</option><option value=".5">T/2</option><option value=".75">3T/4</option><option value="1">T</option></select></label><small id="period" hidden>T = 2 s · <span id="phaseLabel"></span></small></div><div class="legend"><b class="a">Foco A →</b><b class="b">← Foco B</b><b>Cuerda resultante</b></div>
 <svg id="plot" viewBox="0 0 900 252" role="img" aria-label="Cuerda y perfiles de las dos perturbaciones. La franja verde indica dónde coinciden.">
 <rect id="zone" y="12" height="209" fill="#d4ede4"/>
 <g id="pulseGrid"><g stroke="#cdd8de" stroke-dasharray="4 5"><path d="M56 128H875 M56 52H875 M466 20V218"/></g>
@@ -21,7 +21,7 @@
 <div class="readout"><strong id="stage"></strong><span>En el centro &nbsp; <b class="a" id="valA"></b> + <b class="b" id="valB"></b> = <b id="total"></b></span></div>
 <div class="panel"><div class="time"><label for="time">Tiempo</label><input id="time" type="range" min="0" max="12" step=".01" value="0"><output id="clock" for="time"></output></div>
 <div class="row"><button id="play" class="primary">Reproducir</button><button id="reset">Reiniciar</button><button id="meet">Ver encuentro central</button><label>Velocidad <select id="speed"><option value=".25">×0,25</option><option value=".5">×0,5</option><option value="1" selected>×1</option></select></label><label><input id="show" type="checkbox" checked> Ver componentes</label></div></div></section>
-<dialog id="help"><h2>Cómo leer la cuerda</h2><p>Los trazos azul y morado muestran cómo se deformaría la cuerda con cada foco por separado. La línea continua muestra la suma de ambos desplazamientos en cada punto.</p><p>La franja verde señala el tramo donde coinciden las dos perturbaciones. Sigue el punto central: se mueve verticalmente mientras los pulsos avanzan en horizontal.</p><p>En el modo de pulsos, detén la animación en el encuentro central. Cada pulso aporta una amplitud A y la cuerda alcanza 2A. Después, los pulsos siguen su camino con su forma inicial.</p><p>En el modo de trenes, cada foco emite cuatro ciclos iguales. El retardo indica cuánto espera el foco B para empezar. En el centro, las distancias a ambos focos son iguales: con T/2, una cresta coincide con un valle. La cancelación dura mientras llegan ambos trenes. Con T vuelven a estar en fase, aunque el segundo tren llega un ciclo después.</p><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="help"><h2>Cómo leer la cuerda</h2><p>Los trazos azul y morado muestran cómo se deformaría la cuerda con cada foco por separado. La línea continua muestra la suma de ambos desplazamientos en cada punto.</p><p>La franja verde señala el tramo donde coinciden las dos perturbaciones. Sigue el punto central: se mueve verticalmente mientras los pulsos avanzan en horizontal.</p><p>Ambos focos parten del equilibrio. El izquierdo empieza hacia arriba. Si el derecho empieza hacia abajo, emite un valle en el modo de pulsos. En el modo de trenes, ese cambio de sentido equivale a una fase inicial de π rad respecto al izquierdo.</p><p>El retardo controla cuándo arranca el foco B. Elige retardo cero para que los dos arranquen simultáneamente. Con sentidos opuestos y amplitudes iguales, sus desplazamientos en el centro se cancelan durante todo el encuentro.</p><form method="dialog"><button>Cerrar</button></form></dialog>
 </main><script>
 const el = id => document.getElementById(id);
 const left = 56, right = 876, middle = 466, width = 94;
@@ -46,23 +46,28 @@ function curve(start, end, value) {
   return coordinates.join(' ');
 }
 const quantity = n => (Number(n.toFixed(2)) || 0).toLocaleString('es-ES') + ' A';
+const sense = () => Number(el('sense').value);
+function effectiveDelay() {
+  return (delayPeriods() + (sense() < 0 ? .5 : 0)) % 1;
+}
 function drawPulses() {
   const a = left - width + (middle - left + width) * time / halfway;
   const b = 2 * middle - a;
   const contribution = pulse(middle, a);
-  el('rope').setAttribute('d', curve(left, right, x => pulse(x,a) + pulse(x,b)));
+  el('rope').setAttribute('d', curve(left, right, x => pulse(x,a) + sense()*pulse(x,b)));
   for (const [id, center] of [['waveA',a], ['waveB',b]]) {
-    el(id).setAttribute('d', curve(Math.max(left,center-width), Math.min(right,center+width), x => pulse(x,center)));
+    el(id).setAttribute('d', curve(Math.max(left,center-width), Math.min(right,center+width), x => (id === 'waveB' ? sense() : 1)*pulse(x,center)));
   }
   const start = Math.max(a,b) - width, end = Math.min(a,b) + width;
   el('zone').setAttribute('x',start);
   el('zone').setAttribute('width',Math.max(0,end-start));
-  el('point').setAttribute('cy',204 - 152 * contribution);
-  el('valA').textContent = el('valB').textContent = quantity(contribution);
-  el('total').textContent = quantity(2 * contribution);
+  el('point').setAttribute('cy',baseline - scale*(1+sense())*contribution);
+  el('valA').textContent = quantity(contribution);
+  el('valB').textContent = sense() < 0 && contribution >= .005 ? '('+quantity(-contribution)+')' : quantity(sense()*contribution);
+  el('total').textContent = quantity((1+sense()) * contribution);
   el('stage').textContent = time === 0 || time === duration ? 'Cuerda en equilibrio' :
-    Math.abs(time-halfway)<0.000001 ? 'Encuentro central · interferencia constructiva máxima' :
-    end > start ? 'Interferencia constructiva · solapamiento parcial' :
+    Math.abs(time-halfway)<0.000001 ? (sense() > 0 ? 'Encuentro central · interferencia constructiva máxima' : 'Encuentro central · cancelación total') :
+    end > start ? (sense() > 0 ? 'Interferencia constructiva · solapamiento parcial' : 'Interferencia destructiva · solapamiento parcial') :
     time < halfway ? 'Los pulsos se acercan' : 'Los pulsos se alejan';
 }
 
@@ -73,7 +78,7 @@ function drawTrains() {
     return age <= 0 || age >= length ? 0 : Math.sin(2 * Math.PI * age / period);
   }
   const a = x => signal(time - (x-left)/speed);
-  const b = x => signal(time - lag - (right-x)/speed);
+  const b = x => sense()*signal(time - lag - (right-x)/speed);
   const aStart = Math.max(left, left + speed*(time-length));
   const aEnd = Math.min(right, left + speed*time);
   const bStart = Math.max(left, right - speed*(time-lag));
@@ -95,19 +100,21 @@ function drawTrains() {
   else if (time < lag) stage = 'El foco B espera para empezar';
   else if (atCenter) {
     const amplitudes = ['2A · en fase','√2 A','0 · cancelación total','√2 A','2A · en fase'];
-    stage = 'Amplitud en el centro: ' + amplitudes[Math.round(4*delayPeriods())];
+    stage = 'Amplitud en el centro: ' + amplitudes[Math.round(4*effectiveDelay())];
   } else if (end > start) stage = 'Los trenes se solapan fuera del centro';
   el('stage').textContent = stage;
 }
 
 function configure() {
   const train = trains();
-  baseline = train ? 116 : 204;
-  scale = train ? 48 : 76;
+  const bipolar = train || sense() < 0;
+  el('phaseLabel').textContent = 'Fase inicial de B: ' + (sense() > 0 ? '0 rad' : 'π rad');
+  baseline = bipolar ? 116 : 204;
+  scale = bipolar ? 48 : 76;
   duration = train ? 2*travel + (cycles+delayPeriods())*period : 12;
   el('time').max = duration;
-  el('pulseGrid').style.display = train ? 'none' : '';
-  el('trainGrid').style.display = train ? '' : 'none';
+  el('pulseGrid').style.display = bipolar ? 'none' : '';
+  el('trainGrid').style.display = bipolar ? '' : 'none';
   el('period').hidden = !train;
   el('delay').disabled = !train;
   el('meet').textContent = train ? 'Comparar en el centro' : 'Ver encuentro central';
@@ -140,10 +147,10 @@ el('play').onclick = () => {
 };
 el('time').oninput = event => seek(Number(event.target.value));
 el('reset').onclick = () => seek(0);
-el('mode').onchange = el('delay').onchange = configure;
+el('mode').onchange = el('sense').onchange = el('delay').onchange = configure;
 el('meet').onclick = () => {
   if (!trains()) return seek(halfway);
-  const d = delayPeriods();
+  const d = effectiveDelay();
   // En oposición elegimos una cresta y un valle. En los demás casos, el máximo de la suma.
   const phase = d === .5 ? 1.25 : (d > .5 ? 1.75 : 1.25) + d/2;
   seek(travel + phase*period);
