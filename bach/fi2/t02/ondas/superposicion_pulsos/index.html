@@ -2,30 +2,34 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Superposición de dos pulsos · Física 2.º Bachillerato</title>
+<title>Superposición de pulsos y trenes de ondas · Física 2.º Bachillerato</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182f42;font:16px/1.45 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:clamp(12px,3vw,34px)}header,.row,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}a{color:#375876}h1{font-size:clamp(24px,4vw,40px);margin:8px 0 15px;letter-spacing:-.04em}section{border:1px solid #cdd9e0;background:white;border-radius:16px;overflow:hidden}.legend,.panel{padding:14px 20px}.legend{gap:10px 24px;font-size:14px}.a{color:#186db7}.b{color:#814ba7}.legend b:before{content:"";display:inline-block;width:24px;border-top:3px dashed;vertical-align:middle;margin-right:6px}.legend b:last-child:before{border-top-style:solid}svg{display:block;width:100%;height:clamp(190px,33vh,340px);background:#f9fbfc}svg text{font:15px system-ui;fill:#536777}.readout{display:flex;justify-content:space-between;align-items:center;gap:6px 20px;flex-wrap:wrap;background:#eaf3f1;padding:12px 20px}.readout span{font-variant-numeric:tabular-nums}.panel{display:grid;gap:12px}.time{display:flex;align-items:center;gap:12px}.time input{min-width:40px;flex:1}.time output{min-width:5ch;text-align:right;font-variant-numeric:tabular-nums}input{accent-color:#175c69}button,select{font:inherit;color:inherit;background:white;border:1px solid #b5c5ce;border-radius:8px;padding:8px 12px;cursor:pointer}button.primary{background:#194e5e;color:white;min-width:110px}.row label{display:flex;align-items:center;gap:6px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d88a21}dialog{border:0;border-radius:14px;color:inherit;max-width:min(460px,90vw);padding:24px}dialog::backdrop{background:#182f4277}h2{margin-top:0}@media(max-width:600px){.panel,.legend,.readout{padding:12px}.row{gap:8px}.legend{gap:6px 12px}.legend b:before{width:12px}}
 </style></head>
 <body><main><header><a href="../../../index.html" id="back">← Física 2.º Bachillerato</a><button id="info">Info</button></header>
-<h1>Superposición de dos pulsos</h1>
+<h1>Superposición de pulsos y trenes de ondas</h1>
 <section aria-label="Simulación de una cuerda horizontal">
-<div class="legend"><b class="a">Pulso A →</b><b class="b">← Pulso B</b><b>Cuerda resultante</b></div>
-<svg id="plot" viewBox="0 0 900 252" role="img" aria-label="Cuerda y perfiles de los dos pulsos. La franja verde indica dónde coinciden.">
+<div class="row panel" style="display:flex"><label>Emisión <select id="mode"><option value="pulse">Pulsos</option><option value="train">Trenes de ondas · 4 ciclos</option></select></label><label>Retardo del foco B <select id="delay" disabled><option value="0">0 · simultáneos</option><option value=".25">T/4 · 90°</option><option value=".5">T/2 · 180°</option><option value=".75">3T/4 · 270°</option><option value="1">T · 360°</option></select></label><small id="period" hidden>Período T = 2 s</small></div><div class="legend"><b class="a">Foco A →</b><b class="b">← Foco B</b><b>Cuerda resultante</b></div>
+<svg id="plot" viewBox="0 0 900 252" role="img" aria-label="Cuerda y perfiles de las dos perturbaciones. La franja verde indica dónde coinciden.">
 <rect id="zone" y="12" height="209" fill="#d4ede4"/>
-<g stroke="#cdd8de" stroke-dasharray="4 5"><path d="M56 128H875 M56 52H875 M466 20V218"/></g>
+<g id="pulseGrid"><g stroke="#cdd8de" stroke-dasharray="4 5"><path d="M56 128H875 M56 52H875 M466 20V218"/></g>
 <g text-anchor="end"><text x="44" y="209">0</text><text x="44" y="133">A</text><text x="44" y="57">2A</text></g>
-<path id="rope" stroke="#20394a" stroke-width="5" fill="none"/>
+</g><g id="trainGrid" style="display:none"><path d="M56 20H876 M56 68H876 M56 116H876 M56 164H876 M56 212H876 M466 12V220" fill="none" stroke="#cdd8de" stroke-dasharray="4 5"/><g text-anchor="end"><text x="44" y="25">2A</text><text x="44" y="73">A</text><text x="44" y="121">0</text><text x="44" y="169">−A</text><text x="44" y="217">−2A</text></g></g><path id="rope" stroke="#20394a" stroke-width="5" fill="none"/>
 <g id="components" fill="none" stroke-width="2.8"><path id="waveA" stroke="#186db7" stroke-dasharray="5 7"/><path id="waveB" stroke="#814ba7" stroke-dasharray="5 7" stroke-dashoffset="6"/></g>
 <circle id="point" cx="466" r="5" fill="#20394a" stroke="white" stroke-width="2"/>
 <text x="466" y="241" text-anchor="middle">Centro de la cuerda</text></svg>
 <div class="readout"><strong id="stage"></strong><span>En el centro &nbsp; <b class="a" id="valA"></b> + <b class="b" id="valB"></b> = <b id="total"></b></span></div>
 <div class="panel"><div class="time"><label for="time">Tiempo</label><input id="time" type="range" min="0" max="12" step=".01" value="0"><output id="clock" for="time"></output></div>
-<div class="row"><button id="play" class="primary">Reproducir</button><button id="reset">Reiniciar</button><button id="meet">Ver encuentro central</button><label>Velocidad <select id="speed"><option value=".25">×0,25</option><option value=".5">×0,5</option><option value="1" selected>×1</option></select></label><label><input id="show" type="checkbox" checked> Ver pulsos</label></div></div></section>
-<dialog id="help"><h2>Cómo leer la cuerda</h2><p>Los trazos azul y morado muestran cómo se deformaría la cuerda con cada pulso por separado. La línea continua muestra la suma de ambos desplazamientos en cada punto.</p><p>La franja verde señala el tramo donde actúan los dos pulsos a la vez. Sigue el punto central: se mueve verticalmente mientras los pulsos avanzan en horizontal.</p><p>Detén la animación en el encuentro central. Cada pulso aporta una amplitud A y la cuerda alcanza 2A. Después, los pulsos siguen su camino con su forma inicial.</p><form method="dialog"><button>Cerrar</button></form></dialog>
+<div class="row"><button id="play" class="primary">Reproducir</button><button id="reset">Reiniciar</button><button id="meet">Ver encuentro central</button><label>Velocidad <select id="speed"><option value=".25">×0,25</option><option value=".5">×0,5</option><option value="1" selected>×1</option></select></label><label><input id="show" type="checkbox" checked> Ver componentes</label></div></div></section>
+<dialog id="help"><h2>Cómo leer la cuerda</h2><p>Los trazos azul y morado muestran cómo se deformaría la cuerda con cada foco por separado. La línea continua muestra la suma de ambos desplazamientos en cada punto.</p><p>La franja verde señala el tramo donde coinciden las dos perturbaciones. Sigue el punto central: se mueve verticalmente mientras los pulsos avanzan en horizontal.</p><p>En el modo de pulsos, detén la animación en el encuentro central. Cada pulso aporta una amplitud A y la cuerda alcanza 2A. Después, los pulsos siguen su camino con su forma inicial.</p><p>En el modo de trenes, cada foco emite cuatro ciclos iguales. El retardo indica cuánto espera el foco B para empezar. En el centro, las distancias a ambos focos son iguales: con T/2, una cresta coincide con un valle. La cancelación dura mientras llegan ambos trenes. Con T vuelven a estar en fase, aunque el segundo tren llega un ciclo después.</p><form method="dialog"><button>Cerrar</button></form></dialog>
 </main><script>
 const el = id => document.getElementById(id);
 const left = 56, right = 876, middle = 466, width = 94;
-const duration = 12, halfway = duration / 2;
+const halfway = 6, period = 2, speed = 82, cycles = 4;
+const travel = (middle - left) / speed;
+let duration = 12, baseline = 204, scale = 76;
+const trains = () => el('mode').value === 'train';
+const delayPeriods = () => Number(el('delay').value);
 let time = 0, running = false, previous = null, frame;
 function pulse(x, center) {
   const offset = (x - center) / width;
@@ -37,12 +41,12 @@ function curve(start, end, value) {
   const steps = Math.ceil((end - start) / 2);
   for (let i = 0; i <= steps; i++) {
     const x = start + (end - start) * i / steps;
-    coordinates.push((i ? 'L' : 'M') + x.toFixed(2) + ' ' + (204 - 76 * value(x)).toFixed(2));
+    coordinates.push((i ? 'L' : 'M') + x.toFixed(2) + ' ' + (baseline - scale * value(x)).toFixed(2));
   }
   return coordinates.join(' ');
 }
-const quantity = n => Number(n.toFixed(2)).toLocaleString('es-ES') + ' A';
-function draw() {
+const quantity = n => (Number(n.toFixed(2)) || 0).toLocaleString('es-ES') + ' A';
+function drawPulses() {
   const a = left - width + (middle - left + width) * time / halfway;
   const b = 2 * middle - a;
   const contribution = pulse(middle, a);
@@ -60,6 +64,57 @@ function draw() {
     Math.abs(time-halfway)<0.000001 ? 'Encuentro central · interferencia constructiva máxima' :
     end > start ? 'Interferencia constructiva · solapamiento parcial' :
     time < halfway ? 'Los pulsos se acercan' : 'Los pulsos se alejan';
+}
+
+function drawTrains() {
+  const lag = delayPeriods() * period;
+  const length = cycles * period;
+  function signal(age) {
+    return age <= 0 || age >= length ? 0 : Math.sin(2 * Math.PI * age / period);
+  }
+  const a = x => signal(time - (x-left)/speed);
+  const b = x => signal(time - lag - (right-x)/speed);
+  const aStart = Math.max(left, left + speed*(time-length));
+  const aEnd = Math.min(right, left + speed*time);
+  const bStart = Math.max(left, right - speed*(time-lag));
+  const bEnd = Math.min(right, right - speed*(time-lag-length));
+  el('waveA').setAttribute('d', curve(aStart,aEnd,a));
+  el('waveB').setAttribute('d', curve(bStart,bEnd,b));
+  el('rope').setAttribute('d', curve(left,right,x => a(x)+b(x)));
+  const start = Math.max(aStart,bStart), end = Math.min(aEnd,bEnd);
+  el('zone').setAttribute('x',start);
+  el('zone').setAttribute('width',Math.max(0,end-start));
+  const yA = a(middle), yB = b(middle);
+  el('point').setAttribute('cy',baseline-scale*(yA+yB));
+  el('valA').textContent = quantity(yA);
+  el('valB').textContent = yB < -.005 ? '(' + quantity(yB) + ')' : quantity(yB);
+  el('total').textContent = quantity(yA+yB);
+  const atCenter = time >= travel+lag && time < travel+length;
+  let stage = 'Los trenes se propagan';
+  if (time === 0 || time >= duration) stage = 'Cuerda en equilibrio';
+  else if (time < lag) stage = 'El foco B espera para empezar';
+  else if (atCenter) {
+    const amplitudes = ['2A · en fase','√2 A','0 · cancelación total','√2 A','2A · en fase'];
+    stage = 'Amplitud en el centro: ' + amplitudes[Math.round(4*delayPeriods())];
+  } else if (end > start) stage = 'Los trenes se solapan fuera del centro';
+  el('stage').textContent = stage;
+}
+
+function configure() {
+  const train = trains();
+  baseline = train ? 116 : 204;
+  scale = train ? 48 : 76;
+  duration = train ? 2*travel + (cycles+delayPeriods())*period : 12;
+  el('time').max = duration;
+  el('pulseGrid').style.display = train ? 'none' : '';
+  el('trainGrid').style.display = train ? '' : 'none';
+  el('period').hidden = !train;
+  el('delay').disabled = !train;
+  el('meet').textContent = train ? 'Comparar en el centro' : 'Ver encuentro central';
+  seek(0);
+}
+function draw() {
+  if (trains()) drawTrains(); else drawPulses();
   el('time').value = time;
   el('clock').textContent = time.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' s';
 }
@@ -85,9 +140,16 @@ el('play').onclick = () => {
 };
 el('time').oninput = event => seek(Number(event.target.value));
 el('reset').onclick = () => seek(0);
-el('meet').onclick = () => seek(halfway);
+el('mode').onchange = el('delay').onchange = configure;
+el('meet').onclick = () => {
+  if (!trains()) return seek(halfway);
+  const d = delayPeriods();
+  // En oposición elegimos una cresta y un valle. En los demás casos, el máximo de la suma.
+  const phase = d === .5 ? 1.25 : (d > .5 ? 1.75 : 1.25) + d/2;
+  seek(travel + phase*period);
+};
 el('show').onchange = event => el('components').style.display = event.target.checked ? '' : 'none';
 el('info').onclick = () => { pause(); el('help').showModal(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-draw();
+configure();
 </script></body></html>
