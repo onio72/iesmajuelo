@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superposición de dos pulsos · Física 2.º Bachillerato</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#182f42;font:16px/1.45 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:clamp(12px,3vw,34px)}header,.row,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}a{color:#375876}h1{font-size:clamp(24px,4vw,40px);margin:8px 0 15px;letter-spacing:-.04em}section{border:1px solid #cdd9e0;background:white;border-radius:16px;overflow:hidden}.legend,.panel{padding:14px 20px}.legend{gap:10px 24px;font-size:14px}.a{color:#186db7}.b{color:#814ba7}.legend b:before{content:"";display:inline-block;width:24px;border-top:3px dashed;vertical-align:middle;margin-right:6px}.legend b:last-child:before{border-top-style:solid}svg{display:block;width:100%;height:clamp(190px,33vh,340px);background:#f9fbfc}svg text{font:15px system-ui;fill:#536777}.readout{display:flex;justify-content:space-between;align-items:center;gap:6px 20px;flex-wrap:wrap;background:#eaf3f1;padding:12px 20px}.readout span{font-variant-numeric:tabular-nums}.panel{display:grid;gap:12px}.time{display:flex;align-items:center;gap:12px}.time input{min-width:40px;flex:1}.time output{min-width:5ch;text-align:right;font-variant-numeric:tabular-nums}input{accent-color:#175c69}button,select{font:inherit;color:inherit;background:white;border:1px solid #b5c5ce;border-radius:8px;padding:8px 12px;cursor:pointer}button.primary{background:#194e5e;color:white;min-width:110px}.row label{display:flex;align-items:center;gap:6px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d88a21}dialog{border:0;border-radius:14px;color:inherit;max-width:min(460px,90vw);padding:24px}dialog::backdrop{background:#182f4277}h2{margin-top:0}@media(max-width:600px){.panel,.legend,.readout{padding:12px}.row{gap:8px}.legend{gap:6px 12px}.legend b:before{width:12px}}
+</style></head>
+<body><main><header><a href="../../../index.html" id="back">← Física 2.º Bachillerato</a><button id="info">Info</button></header>
+<h1>Superposición de dos pulsos</h1>
+<section aria-label="Simulación de una cuerda horizontal">
+<div class="legend"><b class="a">Pulso A →</b><b class="b">← Pulso B</b><b>Cuerda resultante</b></div>
+<svg id="plot" viewBox="0 0 900 252" role="img" aria-label="Cuerda y perfiles de los dos pulsos. La franja verde indica dónde coinciden.">
+<rect id="zone" y="12" height="209" fill="#d4ede4"/>
+<g stroke="#cdd8de" stroke-dasharray="4 5"><path d="M56 128H875 M56 52H875 M466 20V218"/></g>
+<g text-anchor="end"><text x="44" y="209">0</text><text x="44" y="133">A</text><text x="44" y="57">2A</text></g>
+<path id="rope" stroke="#20394a" stroke-width="5" fill="none"/>
+<g id="components" fill="none" stroke-width="2.8"><path id="waveA" stroke="#186db7" stroke-dasharray="5 7"/><path id="waveB" stroke="#814ba7" stroke-dasharray="5 7" stroke-dashoffset="6"/></g>
+<circle id="point" cx="466" r="5" fill="#20394a" stroke="white" stroke-width="2"/>
+<text x="466" y="241" text-anchor="middle">Centro de la cuerda</text></svg>
+<div class="readout"><strong id="stage"></strong><span>En el centro &nbsp; <b class="a" id="valA"></b> + <b class="b" id="valB"></b> = <b id="total"></b></span></div>
+<div class="panel"><div class="time"><label for="time">Tiempo</label><input id="time" type="range" min="0" max="12" step=".01" value="0"><output id="clock" for="time"></output></div>
+<div class="row"><button id="play" class="primary">Reproducir</button><button id="reset">Reiniciar</button><button id="meet">Ver encuentro central</button><label>Velocidad <select id="speed"><option value=".25">×0,25</option><option value=".5">×0,5</option><option value="1" selected>×1</option></select></label><label><input id="show" type="checkbox" checked> Ver pulsos</label></div></div></section>
+<dialog id="help"><h2>Cómo leer la cuerda</h2><p>Los trazos azul y morado muestran cómo se deformaría la cuerda con cada pulso por separado. La línea continua muestra la suma de ambos desplazamientos en cada punto.</p><p>La franja verde señala el tramo donde actúan los dos pulsos a la vez. Sigue el punto central: se mueve verticalmente mientras los pulsos avanzan en horizontal.</p><p>Detén la animación en el encuentro central. Cada pulso aporta una amplitud A y la cuerda alcanza 2A. Después, los pulsos siguen su camino con su forma inicial.</p><form method="dialog"><button>Cerrar</button></form></dialog>
+</main><script>
+const el = id => document.getElementById(id);
+const left = 56, right = 876, middle = 466, width = 94;
+const duration = 12, halfway = duration / 2;
+let time = 0, running = false, previous = null, frame;
+function pulse(x, center) {
+  const offset = (x - center) / width;
+  return Math.abs(offset) >= 1 ? 0 : (1 + Math.cos(Math.PI * offset)) / 2;
+}
+function curve(start, end, value) {
+  if (end <= start) return '';
+  const coordinates = [];
+  const steps = Math.ceil((end - start) / 2);
+  for (let i = 0; i <= steps; i++) {
+    const x = start + (end - start) * i / steps;
+    coordinates.push((i ? 'L' : 'M') + x.toFixed(2) + ' ' + (204 - 76 * value(x)).toFixed(2));
+  }
+  return coordinates.join(' ');
+}
+const quantity = n => Number(n.toFixed(2)).toLocaleString('es-ES') + ' A';
+function draw() {
+  const a = left - width + (middle - left + width) * time / halfway;
+  const b = 2 * middle - a;
+  const contribution = pulse(middle, a);
+  el('rope').setAttribute('d', curve(left, right, x => pulse(x,a) + pulse(x,b)));
+  for (const [id, center] of [['waveA',a], ['waveB',b]]) {
+    el(id).setAttribute('d', curve(Math.max(left,center-width), Math.min(right,center+width), x => pulse(x,center)));
+  }
+  const start = Math.max(a,b) - width, end = Math.min(a,b) + width;
+  el('zone').setAttribute('x',start);
+  el('zone').setAttribute('width',Math.max(0,end-start));
+  el('point').setAttribute('cy',204 - 152 * contribution);
+  el('valA').textContent = el('valB').textContent = quantity(contribution);
+  el('total').textContent = quantity(2 * contribution);
+  el('stage').textContent = time === 0 || time === duration ? 'Cuerda en equilibrio' :
+    Math.abs(time-halfway)<0.000001 ? 'Encuentro central · interferencia constructiva máxima' :
+    end > start ? 'Interferencia constructiva · solapamiento parcial' :
+    time < halfway ? 'Los pulsos se acercan' : 'Los pulsos se alejan';
+  el('time').value = time;
+  el('clock').textContent = time.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' s';
+}
+function pause() {
+  running = false;
+  cancelAnimationFrame(frame);
+  previous = null;
+  el('play').textContent = 'Reproducir';
+}
+function seek(value) { pause(); time = value; draw(); }
+function tick(now) {
+  if (previous !== null) time = Math.min(duration,time + (now-previous)/1000 * Number(el('speed').value));
+  previous = now;
+  draw();
+  if (time >= duration) pause(); else frame = requestAnimationFrame(tick);
+}
+el('play').onclick = () => {
+  if (running) { pause(); return; }
+  if (time >= duration) time = 0;
+  running = true;
+  el('play').textContent = 'Pausar';
+  frame = requestAnimationFrame(tick);
+};
+el('time').oninput = event => seek(Number(event.target.value));
+el('reset').onclick = () => seek(0);
+el('meet').onclick = () => seek(halfway);
+el('show').onchange = event => el('components').style.display = event.target.checked ? '' : 'none';
+el('info').onclick = () => { pause(); el('help').showModal(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+draw();
+</script></body></html>
