@@ -1,6 +1,7 @@
 'use strict';
 const el = id => document.getElementById(id);
-const buttons = [...el('choices').querySelectorAll('button')];
+let teoria, banco;
+const ayudaMuestra = el('ayuda').textContent;
 const canvas = el('scene');
 const ctx = canvas.getContext('2d');
 const W = canvas.width, H = canvas.height, radius = 7;
@@ -27,6 +28,8 @@ function start() {
       samples.push({state,temp});
   }
   shuffle(samples);
+  banco = conceptos();
+  teoria = false;
   current = 0;
   score = 0;
   showSample();
@@ -56,11 +59,11 @@ function showSample() {
   el('temp').textContent = temp+' °C';
   el('motion').textContent = descriptions[state];
   el('description').open = false;
-  el('result').textContent = '';
-  el('result').className = '';
-  el('next').hidden = true;
-  buttons.forEach(b => {b.disabled=false; b.removeAttribute('aria-pressed')});
-  updateScore();
+  preparar('¿En qué estado está esta muestra?', ayudaMuestra);
+  opcionesUnicas(estados, respuesta => {
+    const correcto = respuesta === estados[state];
+    corregir(correcto, (correcto ? '' : 'Es '+estados[state].toLowerCase()+'. ')+descriptions[state]);
+  });
   draw();
 }
 function step(dt) {
@@ -114,35 +117,98 @@ function draw() {
   ctx.fill();
   ctx.stroke();
 }
+function preparar(titulo, ayuda) {
+  answered=false;
+  el('simulador').hidden=teoria;
+  el('layout').classList.toggle('teoria',teoria);
+  el('question').textContent=titulo;
+  el('ayuda').textContent=ayuda;
+  el('choices').replaceChildren();
+  el('result').textContent='';
+  el('result').className='';
+  el('next').hidden=true;
+  el('comprobar').hidden=true;
+  updateScore();
+}
+function opcionesUnicas(opciones, comprobar) {
+  for (const texto of opciones) {
+    const boton=document.createElement('button');
+    boton.className='edu-option';
+    boton.textContent=texto;
+    boton.onclick=()=>{boton.setAttribute('aria-pressed','true');comprobar(texto)};
+    el('choices').append(boton);
+  }
+}
+function mostrarConcepto() {
+  const q=banco[current];
+  const instrucciones={una:'Elige una respuesta.', varias:'Marca todas las respuestas correctas.', orden:'Elige un valor distinto en cada posición.', grupos:'Elige una separación para cada estado. Puedes repetir una categoría.'};
+  preparar(q.texto,instrucciones[q.modo]);
+  const opciones=shuffle([...q.opciones]);
+  if(q.modo==='una'){
+    opcionesUnicas(opciones,v=>corregir(v===q.solucion[0],q.exp));
+    return;
+  }
+  const multiple=q.modo==='varias', grupos=q.modo==='grupos';
+  const etiquetas=multiple || grupos ? opciones : ['1.º · Menor','2.º · Intermedio','3.º · Mayor'];
+  const campos=etiquetas.map(texto=>{
+    const label=document.createElement('label');
+    label.className='edu-option';
+    const campo=document.createElement(multiple?'input':'select');
+    const nombre=document.createElement('span');
+    nombre.textContent=texto;
+    if(multiple){
+      campo.type='checkbox'; campo.value=texto; label.append(campo,nombre);
+    }else{
+      campo.add(new Option('Elige…',''));
+      for(const valor of grupos?['Próximas','Muy separadas']:opciones) campo.add(new Option(valor,valor));
+      label.append(nombre,campo);
+    }
+    el('choices').append(label);
+    return campo;
+  });
+  const revisar=el('comprobar');
+  revisar.hidden=false;
+  revisar.disabled=true;
+  function valores(){return multiple?campos.filter(c=>c.checked).map(c=>c.value):campos.map(c=>c.value)}
+  campos.forEach(c=>c.onchange=()=>{
+    const valoresActuales=valores();
+    revisar.disabled=multiple ? !valoresActuales.length : valoresActuales.includes('') || (!grupos && new Set(valoresActuales).size!==campos.length);
+  });
+  revisar.onclick=()=>{
+    const v=valores();
+    const correcto=multiple ? v.length===q.solucion.length && v.every(x=>q.solucion.includes(x)) :
+      v.every((x,i)=>x===q.solucion[grupos?q.opciones.indexOf(etiquetas[i]):i]);
+    corregir(correcto,q.exp);
+  };
+}
 function updateScore() {
-  const count = current + Number(answered);
-  el('score').textContent = count ? 'Aciertos: '+score+' de '+count : 'Aún no has respondido.';
+  const count=2*current+Number(teoria)+Number(answered);
+  el('score').textContent=count?'Aciertos: '+score+' de '+count:'Aún no has respondido.';
   el('meter').value=count;
 }
-buttons.forEach((button,index)=>button.onclick=()=>{
+function corregir(ok,explicacion) {
   if(answered) return;
   answered=true;
-  const state=samples[current].state, ok=index===state;
   if(ok) score++;
-  buttons.forEach(b=>b.disabled=true);
-  button.setAttribute('aria-pressed','true');
+  el('choices').querySelectorAll('input,select,button').forEach(c=>c.disabled=true);
+  el('comprobar').hidden=true;
+  const final=teoria && current===samples.length-1;
   el('result').className='edu-feedback '+(ok?'edu-ok':'edu-error');
-  el('result').textContent=(ok?'Correcto. ':'La respuesta correcta es '+buttons[state].textContent.toLowerCase()+'. ')+descriptions[state];
-  const final=current===samples.length-1;
-  if(final) el('result').textContent+=' Ronda terminada.';
-  el('next').textContent=final?'Iniciar otra ronda':'Siguiente muestra';
+  el('result').textContent=(ok?'Correcto. ':'Incorrecto. ')+explicacion+(final?' Ronda terminada.':'');
+  el('next').textContent=final?'Iniciar otra ronda':teoria?'Siguiente muestra':'Pregunta sobre propiedades';
   el('next').hidden=false;
   el('next').focus();
   updateScore();
-});
+}
 el('next').onclick=()=>{
-  if(current+1===samples.length) start();
-  else {current++;showSample()}
+  if(!teoria){teoria=true;mostrarConcepto()}
+  else if(current+1===samples.length) start();
+  else {teoria=false;current++;showSample()}
   el('question').focus();
 };
 el('pause').onclick=()=>{paused=!paused;el('pause').textContent=paused?'Reproducir':'Pausar'};
 function frame(now) {
-  if(!paused){step(Math.min((now-(last??now))/1000,.033));draw()}
+  if(!teoria && !paused){step(Math.min((now-(last??now))/1000,.033));draw()}
   last=now;
   requestAnimationFrame(frame);
 }

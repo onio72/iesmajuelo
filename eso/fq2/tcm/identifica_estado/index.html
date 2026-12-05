@@ -9,22 +9,23 @@ canvas{display:block;width:100%;height:auto;background:#122d40;border:3px solid 
 #choices{display:grid;gap:8px}#choices button{padding:10px 14px}
 .edu-app #meter{width:100%;accent-color:var(--accent)}
 summary{cursor:pointer}details{margin-top:14px}
+#layout.teoria{display:block;max-width:760px;margin:auto}#comprobar{margin-top:16px}#choices label{display:flex;align-items:center;gap:12px}#choices select{font:inherit;padding:8px;max-width:100%}#choices label span{flex:1}
 </style></head>
 <body class="edu-app"><main class="edu-shell"><header class="edu-header">
 <nav><a href="../../">← Física y Química · 2.º ESO</a><button class="edu-button edu-button-secondary" id="calc">Calculadora</button></nav>
-<h1>¿Sólido, líquido o gas?</h1><p>Observa la separación de las partículas y sigue la que lleva un punto blanco. ¿Conserva las mismas vecinas?</p></header>
-<div class="edu-layout"><section class="edu-panel"><div class="sample"><span id="counter"></span><strong id="temp"></strong></div>
+<h1>¿Sólido, líquido o gas?</h1><p>Identifica nueve muestras y responde, entre animaciones, a nueve preguntas sobre sus propiedades.</p></header>
+<div class="edu-layout" id="layout"><section id="simulador" class="edu-panel"><div class="sample"><span id="counter"></span><strong id="temp"></strong></div>
 <canvas id="scene" width="520" height="292" role="img" aria-label="Modelo animado de partículas. Puedes consultar la descripción bajo el recipiente."></canvas>
 <button class="edu-button edu-button-secondary" id="pause">Pausar</button>
 <details id="description"><summary>Descripción del movimiento</summary><p id="motion"></p></details>
 </section><section class="edu-panel"><h2 id="question" tabindex="-1">¿En qué estado está esta muestra?</h2>
-<p class="edu-note">Cada muestra puede ser de una sustancia diferente. Todas se observan a la misma presión.</p>
+<p id="ayuda" class="edu-note">Sigue la partícula con el punto blanco. Cada muestra puede ser de una sustancia diferente. Todas se observan a la misma presión.</p>
 <div id="choices" aria-labelledby="question" role="group">
-<button class="edu-option">Sólido</button><button class="edu-option">Líquido</button><button class="edu-option">Gas</button></div>
+</div><button hidden id="comprobar" class="edu-button">Comprobar respuesta</button>
 <div role="status" aria-live="polite" id="result"></div><div class="edu-actions"><button class="edu-button" id="next" hidden>Siguiente muestra</button></div>
-<p id="score"></p><progress id="meter" aria-label="Muestras resueltas" max="9" value="0"></progress>
+<p id="score"></p><progress id="meter" aria-label="Preguntas resueltas" max="18" value="0"></progress>
 </section></div></main>
-<script src="actividad.js"></script>
+<script src="preguntas.js"></script><script src="actividad.js"></script>
 <script src="../../../../herramientas/calculadora/v1/calculadora.js"></script>
 <script>CalculadoraCientifica.mount({triggers:[document.getElementById('calc')]});</script>
 </body></html>
