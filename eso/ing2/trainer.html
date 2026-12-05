@@ -36,7 +36,7 @@ const englishSpeech=(()=>{
  function stopSpeech(){
   generation++;if(timer!==null){clearTimeout(timer);timer=null}
   if(active){active.onend=null;active.onerror=null}
-  if(supported)synth.cancel();active=null;
+  if(supported&&(active||synth.speaking||synth.pending))synth.cancel();active=null;
  }
  function choose(){const list=voices();return list.find(v=>id(v)===selected)||list[0]||null}
  function refresh(){
@@ -68,18 +68,18 @@ const englishSpeech=(()=>{
  function speak(text,opts={}){
   if(!supported){if(opts.onError)opts.onError('Este navegador no admite síntesis de voz.');return false}
   const chunks=parts(text);if(!chunks.length)return false;
-  stopSpeech();const token=generation,v=choose();let i=0;
+  const replacing=!!active||synth.speaking||synth.pending;stopSpeech();const token=generation;let v=choose(),i=0;
   function next(){
    timer=null;if(token!==generation)return;
    if(i>=chunks.length){active=null;return}
    const u=new window.SpeechSynthesisUtterance(chunks[i++]);active=u;
-   u.lang=v?lang(v.lang):'en-GB';if(v)u.voice=v;
+   u.lang=v?(lang(v.lang)==='en-gb'?'en-GB':v.lang.replace(/_/g,'-')):'en-GB';if(v)u.voice=v;
    u.rate=Math.max(.78,Math.min(1.10,Number(opts.rate)||.85));
    u.onend=()=>{if(token!==generation||active!==u)return;active=null;if(i<chunks.length)timer=setTimeout(next,/[!?]$/.test(u.text)?500:400)};
    u.onerror=e=>{if(token!==generation||active!==u)return;stopSpeech();if(opts.onError)opts.onError('No se pudo reproducir el audio ('+(e.error||'error')+'). Comprueba la voz seleccionada.')};
-   try{synth.speak(u)}catch(e){stopSpeech();if(opts.onError)opts.onError('No se pudo reproducir el audio.')}
+   try{if(synth.paused)synth.resume();synth.speak(u)}catch(e){stopSpeech();if(opts.onError)opts.onError('No se pudo reproducir el audio.')}
   }
-  timer=setTimeout(next,80);return true;
+  if(replacing)timer=setTimeout(next,80);else next();return true;
  }
  if(supported){if(synth.addEventListener)synth.addEventListener('voiceschanged',refresh);else synth.onvoiceschanged=refresh}
  $('voice').addEventListener('change',e=>select(e.target.value));
@@ -120,7 +120,7 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').re
 function render(){stopSpeech();locked=false;plays=0;let q=session[idx];$('status').textContent='Pregunta '+(idx+1)+' de '+session.length;$('bar').max=session.length;$('bar').value=idx;$('topic').textContent='Unit '+q.u+' · '+q.t+' · Nivel '+q.l;$('question').textContent=q.q;$('feedback').textContent='';$('feedback').className='';$('answer').value='';$('essay').value='';$('essay').hidden=!q.essay;$('answer').hidden=!!q.essay;$('checkAnswer').textContent=q.essay?'Comparar con un modelo':'Comprobar';$('rubric').hidden=true;$('rubric').replaceChildren();$('choices').replaceChildren();$('next').hidden=true;$('audio').hidden=!q.audio;$('audio').disabled=false;$('form').hidden=!!q.opts||!!q.repeat;if(q.repeat){let b=document.createElement('button');b.textContent='He practicado la frase';b.onclick=()=>grade(q.a);$('choices').append(b)}else if(q.opts){for(const op of shuffle(q.opts)){let b=document.createElement('button');b.textContent=op;b.onclick=()=>grade(op);$('choices').append(b)}}else if(!q.hiddenAudio)$('answer').focus();showStats()}
 function grade(v){if(locked)return;let q=session[idx];if(!v.trim())return;stopSpeech();locked=true;const ok=q.essay||q.repeat?null:norm(v)===norm(q.a)||(q.a==='was/were'&&['was','were'].includes(norm(v)));results.push({q,v,ok});if(ok===false)errors.push(q);if(ok!==null){let k=q.u+' · '+q.t;stats[k]??=[0,0];stats[k][0]+=ok?1:0;stats[k][1]++;safeSet(key+'-stats',stats);}$('form').hidden=true;for(const b of $('choices').children){b.disabled=true;if(!exam&&!q.repeat){if(b.textContent===q.a)b.className='correct';else if(b.textContent===v)b.className='wrong'}}$('feedback').className=exam||ok===null?'':ok?'good':'bad';$('feedback').textContent=exam?'Respuesta registrada.':(q.essay?'Tu correo:\n'+v+'\n\nModelo orientativo:\n'+q.a:q.repeat?'Práctica de pronunciación registrada (sin evaluación automática).':ok?'Correcto.':'Revisa tu respuesta. Solución: '+q.a)+(q.why?'\n'+q.why:'')+(q.hiddenAudio?'\nAudio: '+q.audio:'');if(q.essay&&!exam){$('rubric').hidden=false;for(const t of ['He saludado y me he despedido de forma informal.','He indicado cuándo y dónde ocurrió.','He contado las actividades y usado el Past Simple.','He expresado mi opinión y explicado por qué.','He revisado ortografía y orden de palabras.']){const l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';l.append(x,document.createTextNode(t));$('rubric').append(l,document.createElement('br'))}}$('next').hidden=false;$('next').textContent=idx===session.length-1?'Ver resultados':'Siguiente →';$('bar').value=idx+1;showStats()}
 $('form').onsubmit=e=>{e.preventDefault();grade(session[idx].essay?$('essay').value:$('answer').value)};$('next').onclick=()=>{stopSpeech();if(idx+1<session.length){idx++;render();return}$('status').textContent='Resultado: '+results.filter(x=>x.ok===true).length+' / '+results.filter(x=>x.ok!==null).length+' · '+results.filter(x=>x.ok===null).length+' de revisión personal';$('question').textContent='Tanda finalizada';$('topic').textContent='';$('next').hidden=true;$('audio').hidden=true;$('choices').replaceChildren();$('feedback').className='';$('feedback').textContent=results.map((r,i)=>(i+1)+'. '+(r.ok===null?'Revisión personal':r.ok?'✓':'✗')+' '+r.q.q+'\nTu respuesta: '+r.v+'\nSolución: '+r.q.a+(r.q.why?' · '+r.q.why:'')+(r.q.hiddenAudio?'\nAudio: '+r.q.audio:'')).join('\n\n')};
-$('audio').onclick=()=>{const q=session[idx];if(!q||!q.audio||($('limit').checked&&plays>=2))return;const started=englishSpeech.speak(q.audio,{rate:englishSpeech.rate(q.l,$('slow').checked),onError:m=>$('feedback').textContent=m});if(started){plays++;if($('limit').checked&&plays>=2)$('audio').disabled=true}};
+$('audio').onclick=()=>{const q=session[idx];if(!q||!q.audio||($('limit').checked&&plays>=2))return;const started=englishSpeech.speak(q.audio,{rate:englishSpeech.rate(q.l,$('slow').checked),onError:m=>{$('feedback').textContent=m;plays=Math.max(0,plays-1);$('audio').disabled=false}});if(started){plays++;if($('limit').checked&&plays>=2)$('audio').disabled=true}};
 function showStats(){$('stats').textContent='Progreso acumulado\n'+Object.entries(stats).map(([k,v])=>k+': '+v[0]+'/'+v[1]).join('\n')}$('reset').onclick=()=>{if(confirm('¿Borrar las estadísticas de esta herramienta?')){stats={};safeSet(key+'-stats',stats);showStats()}};showStats();
 function printSheet(kind){stopSpeech();let arr=session.length?session:balanced(eligible(),Math.max(1,Math.min(100,Number($('count').value)||20)));if(!session.length&&arr.length){session=arr;idx=0;results=[];errors=[];exam=$('exam').checked;render()}if(!arr.length){$('status').textContent='Selecciona contenidos antes de imprimir.';return}let sheet=$('sheet');sheet.replaceChildren();let h=document.createElement('h1');h.textContent='English · Units 2 & 3';sheet.append(h);let p=document.createElement('p');p.textContent=kind==='key'?'Soluciones':'Nombre: __________________________ Fecha: __________';sheet.append(p);function list(solutions){let ol=document.createElement('ol');for(const q of arr){let li=document.createElement('li');li.textContent='Unit '+q.u+' · '+q.t+'\n'+q.q+(solutions?'\n'+q.a+(q.hiddenAudio?' · Audio: '+q.audio:'')+(q.why?' · '+q.why:''):(q.opts?'\n'+shuffle(q.opts).join(' / '):q.essay?'\n'+('________________________________________________________\n'.repeat(9)):'\n________________________________________'));li.style.whiteSpace='pre-wrap';ol.append(li)}sheet.append(ol)}if(kind!=='key')list(false);if(kind!=='plain'){let h=document.createElement('h2');h.textContent='Soluciones';if(kind==='both')h.className='pagebreak';sheet.append(h);list(true)}window.print()}
 $('pdf').onclick=()=>printSheet('plain');$('pdfkey').onclick=()=>printSheet('both');$('key').onclick=()=>printSheet('key');
