@@ -31,5 +31,22 @@ function conceptos() {
   pregunta('Comprimes aire en una jeringa cerrada. ¿Qué ocurre con la distancia media entre las partículas?','una',
     ['Disminuye','Aumenta','Se mantiene'],['Disminuye'],
     'Hay la misma cantidad de partículas en un volumen menor, por lo que su separación media disminuye.');
+  pregunta('Se cierra con el dedo la salida de una jeringa llena de agua. ¿Por qué cuesta tanto empujar el émbolo?','una',
+    ['Las partículas están muy próximas','Las partículas tienen posiciones fijas','El agua se ha vuelto sólida'],['Las partículas están muy próximas'],
+    'En el líquido hay poco espacio libre entre partículas. Para reducir su volumen de forma apreciable haría falta una presión muy elevada.');
+  pregunta('Un cristal de sal está quieto sobre la mesa. ¿Qué hacen sus partículas?','una',
+    ['Vibran alrededor de posiciones fijas','Permanecen inmóviles','Se desplazan por todo el cristal'],['Vibran alrededor de posiciones fijas'],
+    'El cristal permanece quieto en conjunto mientras sus partículas vibran alrededor de sus posiciones en la red.');
+  pregunta('¿Qué estados pueden fluir por una tubería en condiciones habituales?','varias',estados,estados.slice(1),
+    'Los líquidos y los gases pueden fluir porque sus partículas se desplazan unas respecto a otras.');
+  pregunta('Tras fundirse por completo un trozo de cera, ¿qué ha cambiado en sus partículas?','una',
+    ['Pueden deslizarse y cambiar de vecinas','Cada partícula se ha derretido','Ahora están tan separadas como en un gas'],['Pueden deslizarse y cambiar de vecinas'],
+    'En la cera líquida las partículas siguen próximas, pero pueden cambiar de vecinas. El cambio de estado afecta al conjunto.');
+  pregunta('Cuando el vapor de agua se condensa en el espejo, ¿qué sucede con sus moléculas?','una',
+    ['Se acercan y forman gotas','Se hacen más pequeñas','Se separan todavía más'],['Se acercan y forman gotas'],
+    'Al pasar de gas a líquido disminuye mucho la separación entre las moléculas de agua.');
+  pregunta('Abres una llave que comunica un recipiente con gas con otro vacío. ¿Dónde habrá gas al cabo de un tiempo?','una',
+    ['En ambos recipientes','Solo en el recipiente inicial','Solo en el que estaba vacío'],['En ambos recipientes'],
+    'Las partículas se desplazan en todas direcciones y el gas acaba ocupando todo el volumen comunicado.');
   return shuffle(lista);
 }

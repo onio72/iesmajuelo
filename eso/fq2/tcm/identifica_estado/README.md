@@ -1,9 +1,7 @@
 # ¿Sólido, líquido o gas?
 
-Práctica de Física y Química de 2.º ESO con nueve muestras en orden aleatorio. El modelo bidimensional representa una red vibrante, una capa condensada móvil y partículas dispersas con choques. La temperatura modula la agitación. Las muestras representan sustancias modelo a presión común. El punto blanco permite seguir una partícula en cualquiera de los tres estados.
+Cuestionario de Física y Química de 2.º ESO con 21 preguntas de igual peso. Seis animaciones automáticas (dos por estado) se distribuyen en dos grupos permutados, con dos o tres preguntas independientes sobre propiedades entre muestras. La partícula con punto blanco permite observar el movimiento. Las otras quince preguntas combinan selección simple y múltiple, agrupación y ordenación.
 
-Usa practica.css v1 para combinar observación y respuesta con corrección inmediata. El color de las partículas es común a los tres estados. Admite pausa, movimiento reducido y descripción textual.
+La nota acumulada es 10 × aciertos / 21. El número aparece en rojo por debajo de 5 y en verde desde 5. La sesión termina al corregir la última respuesta. El modelo representa sustancias distintas a presión común y usa practica.css v1 por combinar observación y respuestas con corrección.
 
-Pruebas en Chromium a 1280, 390 y 320 px: ronda completa con aciertos y errores, bloqueo de doble respuesta, puntuación, nueva ronda, pausa y ausencia de desbordamiento horizontal. Entrada verificada en las dos vistas del catálogo.
-
-Cada ronda alterna nueve identificaciones con nueve preguntas conceptuales. Incluye selección simple y múltiple, agrupación por separación y ordenación por libertad de movimiento o temperatura. Pruebas a 1280, 390 y 320 px: corrección de los cuatro formatos, bloqueo de posiciones repetidas, puntuación de 9/18 y 18/18 y reinicio.
+Pruebas en Chromium a 1280, 390 y 320 px: reparto de estados en 100 rondas por tamaño, arranque automático, formularios, puntuación, cambio de color y cierre con nota máxima y parcial.

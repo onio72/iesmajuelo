@@ -10,22 +10,23 @@ canvas{display:block;width:100%;height:auto;background:#122d40;border:3px solid 
 .edu-app #meter{width:100%;accent-color:var(--accent)}
 summary{cursor:pointer}details{margin-top:14px}
 #layout.teoria{display:block;max-width:760px;margin:auto}#comprobar{margin-top:16px}#choices label{display:flex;align-items:center;gap:12px}#choices select{font:inherit;padding:8px;max-width:100%}#choices label span{flex:1}
+#nota{color:var(--error)}#nota.aprobado{color:var(--ok)}
 </style></head>
 <body class="edu-app"><main class="edu-shell"><header class="edu-header">
-<nav><a href="../../">← Física y Química · 2.º ESO</a><button class="edu-button edu-button-secondary" id="calc">Calculadora</button></nav>
-<h1>¿Sólido, líquido o gas?</h1><p>Identifica nueve muestras y responde, entre animaciones, a nueve preguntas sobre sus propiedades.</p></header>
-<div class="edu-layout" id="layout"><section id="simulador" class="edu-panel"><div class="sample"><span id="counter"></span><strong id="temp"></strong></div>
+<nav><a href="../../">← Física y Química · 2.º ESO</a></nav>
+<h1>¿Sólido, líquido o gas?</h1><p>Cada acierto suma la misma parte de la nota final.</p>
+<div class="sample"><strong id="counter"></strong><span>Calificación <strong id="nota">0</strong> / 10</span></div>
+<progress id="meter" aria-label="Preguntas resueltas" value="0"></progress></header>
+<div class="edu-layout" id="layout"><section id="simulador" class="edu-panel"><div class="sample"><span>Temperatura de la muestra</span><strong id="temp"></strong></div>
 <canvas id="scene" width="520" height="292" role="img" aria-label="Modelo animado de partículas. Puedes consultar la descripción bajo el recipiente."></canvas>
-<button class="edu-button edu-button-secondary" id="pause">Pausar</button>
+
 <details id="description"><summary>Descripción del movimiento</summary><p id="motion"></p></details>
 </section><section class="edu-panel"><h2 id="question" tabindex="-1">¿En qué estado está esta muestra?</h2>
 <p id="ayuda" class="edu-note">Sigue la partícula con el punto blanco. Cada muestra puede ser de una sustancia diferente. Todas se observan a la misma presión.</p>
 <div id="choices" aria-labelledby="question" role="group">
 </div><button hidden id="comprobar" class="edu-button">Comprobar respuesta</button>
-<div role="status" aria-live="polite" id="result"></div><div class="edu-actions"><button class="edu-button" id="next" hidden>Siguiente muestra</button></div>
-<p id="score"></p><progress id="meter" aria-label="Preguntas resueltas" max="18" value="0"></progress>
+<div role="status" aria-live="polite" id="result" tabindex="-1"></div><div class="edu-actions"><button class="edu-button" id="next" hidden>Siguiente muestra</button></div>
+
 </section></div></main>
 <script src="preguntas.js"></script><script src="actividad.js"></script>
-<script src="../../../../herramientas/calculadora/v1/calculadora.js"></script>
-<script>CalculadoraCientifica.mount({triggers:[document.getElementById('calc')]});</script>
 </body></html>

@@ -1,6 +1,6 @@
 'use strict';
 const el = id => document.getElementById(id);
-let teoria, banco;
+let ronda;
 const ayudaMuestra = el('ayuda').textContent;
 const canvas = el('scene');
 const ctx = canvas.getContext('2d');
@@ -10,7 +10,7 @@ const descriptions = [
   'Las partículas están juntas en el fondo del recipiente. Se deslizan unas entre otras y cambian de vecinas.',
   'Las partículas están muy separadas. Atraviesan el recipiente en todas direcciones y rebotan al chocar.'
 ];
-let samples, current, score, answered, paused, particles, elapsed, last;
+let current, score, answered, particles, elapsed, last;
 function shuffle(list) {
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -19,23 +19,33 @@ function shuffle(list) {
   return list;
 }
 function start() {
-  // Tres sustancias modelo con intervalos de estabilidad distintos a la misma presión.
-  // Una misma temperatura aparece en los tres estados para impedir clasificar por el termómetro.
-  samples = [];
-  const common = 15 + Math.floor(Math.random() * 16);
-  for (let state = 0; state < 3; state++) {
-    for (const temp of [common, common - 12 - Math.floor(Math.random()*22), common + 12 + Math.floor(Math.random()*22)])
-      samples.push({state,temp});
-  }
-  shuffle(samples);
-  banco = conceptos();
-  teoria = false;
-  current = 0;
-  score = 0;
-  showSample();
+  const preguntas = conceptos();
+  const primerGrupo = shuffle([0,1,2]);
+  const segundoGrupo = shuffle([0,1,2]);
+  if (primerGrupo[2] === segundoGrupo[0])
+    [segundoGrupo[0], segundoGrupo[1]] = [segundoGrupo[1], segundoGrupo[0]];
+  const comun = 15 + Math.floor(Math.random()*16);
+  const animaciones = [...primerGrupo,...segundoGrupo].map((state,i)=>({
+    state, temp:i<3 ? comun : comun+(Math.random()<0.5?-1:1)*(12+Math.floor(Math.random()*22))
+  }));
+  ronda=[];
+  // Distribuye todas las preguntas, con dos o tres de propiedades tras cada muestra.
+  const base=Math.floor(preguntas.length/animaciones.length);
+  const cantidades=shuffle(animaciones.map((_,i)=>base+Number(i<preguntas.length%animaciones.length)));
+  animaciones.forEach((muestra,i)=>ronda.push(muestra,...preguntas.splice(0,cantidades[i])));
+  current=0;
+  score=0;
+  el('meter').max=ronda.length;
+  mostrarPregunta();
+}
+function mostrarPregunta() {
+  const item=ronda[current];
+  el('counter').textContent='Pregunta '+(current+1)+' de '+ronda.length;
+  if(item.modo) mostrarConcepto(item);
+  else showSample();
 }
 function showSample() {
-  const {state,temp} = samples[current];
+  const {state,temp} = ronda[current];
   particles = [];
   const cols = state === 0 ? 8 : 24;
   for (let i = 0; i < 72; i++) {
@@ -51,11 +61,8 @@ function showSample() {
     particles.push({x,y,x0:x,y0:y,vx:speed*Math.cos(angle),vy:speed*Math.sin(angle),phase:angle});
   }
   answered = false;
-  paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   elapsed = 0;
   if (state === 1) for (let i=0;i<100;i++) step(0.016);
-  el('pause').textContent = paused ? 'Reproducir' : 'Pausar';
-  el('counter').textContent = 'Muestra '+(current+1)+' de '+samples.length;
   el('temp').textContent = temp+' °C';
   el('motion').textContent = descriptions[state];
   el('description').open = false;
@@ -67,7 +74,7 @@ function showSample() {
   draw();
 }
 function step(dt) {
-  const {state,temp} = samples[current];
+  const {state,temp} = ronda[current];
   elapsed += dt;
   const amplitude = 1.6*Math.sqrt((temp+273.15)/293.15);
   for (const p of particles) {
@@ -118,6 +125,7 @@ function draw() {
   ctx.stroke();
 }
 function preparar(titulo, ayuda) {
+  const teoria=Boolean(ronda[current].modo);
   answered=false;
   el('simulador').hidden=teoria;
   el('layout').classList.toggle('teoria',teoria);
@@ -139,8 +147,7 @@ function opcionesUnicas(opciones, comprobar) {
     el('choices').append(boton);
   }
 }
-function mostrarConcepto() {
-  const q=banco[current];
+function mostrarConcepto(q) {
   const instrucciones={una:'Elige una respuesta.', varias:'Marca todas las respuestas correctas.', orden:'Elige un valor distinto en cada posición.', grupos:'Elige una separación para cada estado. Puedes repetir una categoría.'};
   preparar(q.texto,instrucciones[q.modo]);
   const opciones=shuffle([...q.opciones]);
@@ -182,9 +189,10 @@ function mostrarConcepto() {
   };
 }
 function updateScore() {
-  const count=2*current+Number(teoria)+Number(answered);
-  el('score').textContent=count?'Aciertos: '+score+' de '+count:'Aún no has respondido.';
-  el('meter').value=count;
+  const nota=10*score/ronda.length;
+  el('nota').textContent=nota.toLocaleString('es-ES',{maximumFractionDigits:2});
+  el('nota').classList.toggle('aprobado',nota>=5);
+  el('meter').value=current+Number(answered);
 }
 function corregir(ok,explicacion) {
   if(answered) return;
@@ -192,23 +200,23 @@ function corregir(ok,explicacion) {
   if(ok) score++;
   el('choices').querySelectorAll('input,select,button').forEach(c=>c.disabled=true);
   el('comprobar').hidden=true;
-  const final=teoria && current===samples.length-1;
+  const final=current===ronda.length-1;
   el('result').className='edu-feedback '+(ok?'edu-ok':'edu-error');
-  el('result').textContent=(ok?'Correcto. ':'Incorrecto. ')+explicacion+(final?' Ronda terminada.':'');
-  el('next').textContent=final?'Iniciar otra ronda':teoria?'Siguiente muestra':'Pregunta sobre propiedades';
-  el('next').hidden=false;
-  el('next').focus();
+  el('result').textContent=(ok?'Correcto. ':'Incorrecto. ')+explicacion+(final?' Cuestionario terminado. Aciertos: '+score+' de '+ronda.length+'.':'');
+  el('next').textContent='Siguiente pregunta';
+  el('next').hidden=final;
+  if(final) el('result').focus();
+  else el('next').focus();
   updateScore();
 }
 el('next').onclick=()=>{
-  if(!teoria){teoria=true;mostrarConcepto()}
-  else if(current+1===samples.length) start();
-  else {teoria=false;current++;showSample()}
+  if(!answered || current>=ronda.length-1) return;
+  current++;
+  mostrarPregunta();
   el('question').focus();
 };
-el('pause').onclick=()=>{paused=!paused;el('pause').textContent=paused?'Reproducir':'Pausar'};
 function frame(now) {
-  if(!teoria && !paused){step(Math.min((now-(last??now))/1000,.033));draw()}
+  if(!ronda[current].modo){step(Math.min((now-(last??now))/1000,.033));draw()}
   last=now;
   requestAnimationFrame(frame);
 }
