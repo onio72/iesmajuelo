@@ -43,7 +43,7 @@
     </div><p class="muted small" style="margin:8px 0 0">Fácil: frases cortas (3–6 palabras). Intermedia: frases de longitud media. Avanzada: frases largas con varias ideas. Cada nivel lleva su velocidad automática.</p></section>
     <section class="block"><div class="controlrow">
       <div><label for="count" class="fieldlabel">Número de ejercicios</label><select id="count" class="field"><option>5</option><option selected>10</option><option>20</option><option>30</option><option>40</option></select></div>
-      <div><div class="fieldlabel">Velocidad automática por dificultad</div><p class="muted small" style="margin:5px 0 0">Fácil → 🐌 Muy lenta (0,50×)<br>Intermedia → 🐢 Lenta (0,68×)<br>Avanzada → ▶ Normal (0,90×)</p></div>
+      <div><div class="fieldlabel">Velocidad automática por dificultad</div><p class="muted small" style="margin:5px 0 0">Fácil → 🐌 Muy lenta (0,78×)<br>Intermedia → 🐢 Lenta (0,85×)<br>Avanzada → ▶ Normal (0,95×)</p></div>
     </div></section>
     <section class="block"><label for="voice" class="fieldlabel">Voz francesa disponible</label><select class="field" id="voice"><option value="">Detectando voces…</option></select><div id="voiceNote" class="notice small" style="margin-top:9px" role="status">La pronunciación se genera con la voz francesa del dispositivo.</div></section>
     <div><button class="btn primary full" id="newSet">↻ &nbsp;Generar nueva tanda</button><button class="btn secondary full" id="retry" style="margin-top:8px" disabled>Practicar solo los errores</button><div id="configError" class="small" style="color:var(--red);margin-top:7px" aria-live="polite"></div></div>
@@ -119,7 +119,7 @@ function updateSelectionSummary(){
 
 function metrics(){const done=state.status.filter(x=>x&&x.done).length,correct=state.status.filter(x=>x&&x.done&&x.correct).length;$('total').textContent=state.questions.length;$('finished').textContent=done;$('right').textContent=correct;$('retry').disabled=state.status.filter(x=>x&&x.done&&!x.correct).length===0;return {done,correct}}
 function newSet(mode='fresh'){
- if('speechSynthesis'in window)window.speechSynthesis.cancel();
+ if('speechSynthesis'in window)stopSpeech();
  let qs=[],notice='';
  if(mode==='errors')qs=state.questions.filter((_,i)=>state.status[i]?.done&&!state.status[i]?.correct);
  else{
@@ -136,7 +136,7 @@ function newSet(mode='fresh'){
  $('finalScreen').classList.add('hidden');$('exercise').classList.remove('hidden');metrics();draw();return true;
 }
 function draw(){if(!state.questions.length)return;const q=state.questions[state.at];const s=state.status[state.at];
- if('speechSynthesis'in window)window.speechSynthesis.cancel();
+ if('speechSynthesis'in window)stopSpeech();
  $('taskMeta').textContent=`Tema ${q.u} · ${TOPICS.find(t=>t.u===q.u&&t.t===q.t)?.name||'Vocabulario'} · ${['','Fácil','Intermedia','Avanzada'][q.l]}`;
  recommendSpeed(q.l);
  $('taskNumber').textContent=`Pregunta ${state.at+1} de ${state.questions.length}`;
@@ -147,16 +147,119 @@ function draw(){if(!state.questions.length)return;const q=state.questions[state.
  $('feedback').classList.add('hidden');$('nextArea').style.display='none';$('check').parentElement.style.display='flex';
  if(s.done)showCorrection();
 }
-function getFrenchVoices(){return 'speechSynthesis'in window?speechSynthesis.getVoices().filter(v=>/^fr(?:-|$)/i.test(v.lang)):[]}
-function voicesReady(){
- const select=$('voice');const old=select.value;const voices=getFrenchVoices();state.voices=voices;
- if(!('speechSynthesis'in window)){select.innerHTML='<option>Sin síntesis de voz</option>';$('voiceNote').className='notice warning small';$('voiceNote').textContent='Este navegador no permite reproducir voz. Puedes usar el boletín con frases escritas.';return}
- select.innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${html(v.name)} (${html(v.lang)})</option>`).join(''):'<option value="">Voz automática del navegador</option>';
- if(voices.length){select.value=old!==''&&Number(old)<voices.length?old:'0';$('voiceNote').className='notice small';$('voiceNote').textContent='Voz francesa detectada. Escucha una frase para comprobar la pronunciación.'}
- else {$('voiceNote').className='notice warning small';$('voiceNote').textContent='No se ha detectado una voz francesa instalada. Se intentará usar la voz automática; si suena en otro idioma, instala una voz francesa en el dispositivo.'}
+/* ---------- 1. VOCES: elegir la mejor, recordar la elección ---------- */
+function voiceScore(v){
+  const n=v.name.toLowerCase();let s=0;
+  if(/natural|neural|online/.test(n))s+=50;          // Edge / Windows neuronales
+  if(/premium|enhanced|mejorada|améliorée/.test(n))s+=40; // Apple
+  if(/google/.test(n))s+=30;                          // Chrome / Android
+  if(/compact/.test(n))s-=40;                         // Apple "compact": las peores
+  if(/^fr[-_]fr$/i.test(v.lang))s+=15;                // preferir Francia
+  return s;
 }
-// La velocidad se aplica exclusivamente por nivel: el alumno no puede cambiarla.
-const SPEEDS={1:0.50,2:0.68,3:0.90};
+function getFrenchVoices(){
+  if(!('speechSynthesis'in window))return [];
+  // OJO: Android Chrome devuelve "fr_FR" con guion bajo; el filtro original lo perdía.
+  return speechSynthesis.getVoices()
+    .filter(v=>/^fr(?:[-_]|$)/i.test(v.lang))
+    .sort((a,b)=>voiceScore(b)-voiceScore(a));
+}
+function saveVoice(){
+  try{localStorage.setItem('frVoice',state.voices[Number($('voice').value)]?.name||'')}catch(e){}
+}
+function voicesReady(){
+  const select=$('voice'),voices=getFrenchVoices();state.voices=voices;
+  if(!('speechSynthesis'in window)){
+    select.innerHTML='<option>Sin síntesis de voz</option>';
+    $('voiceNote').className='notice warning small';
+    $('voiceNote').textContent='Este navegador no permite reproducir voz. Puedes usar el boletín con frases escritas.';
+    return;
+  }
+  select.innerHTML=voices.length
+    ?voices.map((v,i)=>`<option value="${i}">${html(v.name)} (${html(v.lang)})</option>`).join('')
+    :'<option value="">Voz automática del navegador</option>';
+  if(voices.length){
+    let saved='';try{saved=localStorage.getItem('frVoice')||''}catch(e){}
+    const idx=voices.findIndex(v=>v.name===saved);
+    select.value=String(idx>=0?idx:0);
+    const good=voiceScore(voices[Number(select.value)])>=30;
+    $('voiceNote').className='notice small'+(good?'':' warning');
+    $('voiceNote').textContent=good
+      ?'Voz francesa de buena calidad detectada. Escucha una frase para comprobar la pronunciación.'
+      :'Solo hay voces francesas básicas. Para mejorar el sonido, instala una voz «premium/mejorada» en el dispositivo o prueba con Chrome o Edge.';
+  }else{
+    $('voiceNote').className='notice warning small';
+    $('voiceNote').textContent='No se ha detectado una voz francesa instalada. Se intentará usar la voz automática; si suena en otro idioma, instala una voz francesa en el dispositivo.';
+  }
+}
+
+/* ---------- 2. VELOCIDAD: menos extrema + pausas entre grupos ---------- */
+// Por debajo de ~0,7 las voces suenan robóticas; es mejor hablar a ritmo
+// casi normal y dejar silencios entre grupos de sentido.
+const SPEEDS={1:0.78,2:0.85,3:0.95};
+const PAUSES={1:0,2:400,3:500};   // ms entre fragmentos
+
+/* ---------- 3. PRONUNCIACIÓN: solo para el audio, no cambia el texto ---------- */
+// Ajusta "a oído": son aproximaciones fonéticas para voces francesas.
+const PRON=[
+  ['tee-shirt','tichèrte'],['sweat','souette'],['jeans','djines'],['jean','djine'],
+  ['leggings','léguingnes'],['short','chorte'],['jazz','djaze'],['vintage','vinntadje'],
+  ['Jens','Yennce'],['Marieke','Mariéké']
+];
+function prepareText(t){
+  let s=String(t).replace(/[’‘]/g,"'");
+  for(const [w,p] of PRON)s=s.replace(new RegExp(`(^|[^\\p{L}-])${w}(?![\\p{L}-])`,'giu'),`$1${p}`);
+  return s;
+}
+
+/* ---------- 4. TROCEADO EN GRUPOS DE SENTIDO ---------- */
+function splitChunks(text,level){
+  if(level===1)return [text];                       // frases cortas: de una vez
+  let s=text.replace(/([,;:.?!])\s+/g,'$1|').replace(/\s+(mais|parce que)\s/gi,'|$1 ');
+  if(level===3)s=s.replace(/\s+(et|ou|pour|avec|qui)\s/gi,'|$1 ');
+  const parts=s.split('|').map(x=>x.trim()).filter(Boolean),out=[];
+  for(const p of parts){                            // no dejar fragmentos de <3 palabras
+    if(out.length&&(p.split(/\s+/).length<3||out[out.length-1].split(/\s+/).length<3))out[out.length-1]+=' '+p;
+    else out.push(p);
+  }
+  return out;
+}
+
+/* ---------- 5. REPRODUCCIÓN ---------- */
+let playId=0,speakTimer=null;const keepAlive=[];
+function stopSpeech(){
+  playId++;clearTimeout(speakTimer);
+  if('speechSynthesis'in window)speechSynthesis.cancel();
+}
+function speak(){
+  if(!('speechSynthesis'in window))return;
+  const q=state.questions[state.at];if(!q)return;
+  stopSpeech();const id=playId;state.heard++;
+  const chunks=splitChunks(prepareText(q.fr),q.l);
+  const voice=state.voices[Number($('voice').value)];
+  const label=(SPEED_LABELS[q.l]||'normal').toLowerCase();
+  let i=0;
+  const next=()=>{
+    if(id!==playId)return;
+    const u=new SpeechSynthesisUtterance(chunks[i]);
+    u.lang=(voice?.lang||'fr-FR').replace('_','-');
+    u.rate=SPEEDS[q.l]??0.95;u.pitch=1;u.volume=1;
+    if(voice)u.voice=voice;
+    u.onstart=()=>{if(i===0&&id===playId)$('heardNote').textContent=`Reproduciendo a velocidad ${label}…`};
+    u.onend=()=>{
+      if(id!==playId)return;
+      if(++i<chunks.length)speakTimer=setTimeout(next,PAUSES[q.l]||0);
+      else $('heardNote').textContent='Puedes escuchar de nuevo la misma frase manteniendo la velocidad del nivel.';
+    };
+    u.onerror=e=>{
+      if(id!==playId)return;
+      if(e.error!=='interrupted'&&e.error!=='canceled')$('heardNote').textContent='No se pudo reproducir. Comprueba la voz francesa del sistema.';
+    };
+    keepAlive.push(u);if(keepAlive.length>20)keepAlive.shift(); // evita que Chrome recoja el objeto y no dispare onend
+    speechSynthesis.speak(u);
+  };
+  speakTimer=setTimeout(next,80); // pequeño margen tras cancel(): evita que Chrome se "coma" el inicio
+}
 const SPEED_LABELS={1:'Muy lenta',2:'Lenta',3:'Normal'};
 const SPEED_ICONS={1:'🐌',2:'🐢',3:'▶'};
 function recommendSpeed(level){
@@ -164,21 +267,6 @@ function recommendSpeed(level){
  $('listen').textContent=`${SPEED_ICONS[level]||'▶'} Escuchar · ${label}`;
  $('listen').title=`Escuchar con velocidad ${label.toLowerCase()}`;
  $('speedTip').textContent=`Velocidad ${label.toLowerCase()} automática para el nivel ${['','fácil','intermedio','avanzado'][level]}.`;
-}
-function speak(){
- if(!('speechSynthesis'in window))return;
- const q=state.questions[state.at];if(!q)return;
- try{
-  speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(q.fr);
-  utterance.lang='fr-FR';utterance.rate=SPEEDS[q.l]??0.90;utterance.pitch=1;utterance.volume=1;
-  const voice=state.voices[Number($('voice').value)];
-  if(voice)utterance.voice=voice;
-  utterance.onstart=()=>{$('heardNote').textContent=`Reproduciendo a velocidad ${(SPEED_LABELS[q.l]||'normal').toLowerCase()}…`};
-  utterance.onend=()=>{$('heardNote').textContent='Puedes escuchar de nuevo la misma frase manteniendo la velocidad del nivel.'};
-  utterance.onerror=e=>{$('heardNote').textContent=e.error==='interrupted'?'Audio detenido.':'No se pudo reproducir. Comprueba la voz francesa del sistema.'};
-  speechSynthesis.speak(utterance);state.heard++;
- }catch(e){$('heardNote').textContent='No se pudo iniciar el audio. Revisa la voz del navegador.'}
 }
 function frenchScore(expected,answer){
  const tokens=s=>String(s).normalize('NFC').toLowerCase().replace(/[’‘]/g,"'").match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu)||[];
@@ -206,7 +294,7 @@ function showCorrection(){
 }
 function setResult(correct){const s=state.status[state.at];s.esCorrect=correct;s.correct=correct&&s.frScore===100;s.reviewed=true;metrics();showCorrection()}
 function advance(){if(!state.status[state.at].done)return;if(state.at<state.questions.length-1){state.at++;state.heard=0;draw()}else finish()}
-function finish(){if('speechSynthesis'in window)window.speechSynthesis.cancel();$('exercise').classList.add('hidden');$('finalScreen').classList.remove('hidden');const m=metrics();$('finalCount').textContent=`${m.correct} / ${state.questions.length}`;
+function finish(){if('speechSynthesis'in window)stopSpeech();$('exercise').classList.add('hidden');$('finalScreen').classList.remove('hidden');const m=metrics();$('finalCount').textContent=`${m.correct} / ${state.questions.length}`;
  const fr=Math.round(state.status.reduce((a,s)=>a+s.frScore,0)/state.questions.length),es=Math.round(state.status.filter(s=>s.esCorrect).length/state.questions.length*100);$('finalMessage').textContent=`Dictado: ${fr}% · Traducción: ${es}% · Nota global: ${((fr+es)/20).toFixed(1)}/10. Las traducciones equivalentes pueden validarse manualmente.`;
  const errors=state.questions.map((q,i)=>({q,i,s:state.status[i]})).filter(x=>!x.s.correct);
  $('review').innerHTML=errors.length?errors.map(({q,i,s})=>`<div class="review-row"><div class="fr">${i+1}. ${html(q.fr)}</div><div class="es">${html(q.es[0])}</div><div class="muted small">Tu dictado (${s.frScore}%): ${html(s.dictation||'(Sin responder)')}</div>${s.answer?`<div class="muted small">Tu traducción: ${html(s.answer)}</div>`:''}</div>`).join(''):'<p>¡Muy bien! No quedan errores en esta tanda.</p>';
@@ -222,6 +310,7 @@ function printHTML(){if(!state.questions.length)return;
  $('printOnly').innerHTML=markup;
 }
 $('listen').addEventListener('click',speak);
+$('voice').addEventListener('change',saveVoice);
 $('check').addEventListener('click',()=>correct(false));$('skip').addEventListener('click',()=>correct(true));$('next').addEventListener('click',advance);
 $('translation').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();correct(false)}});
 $('newSet').addEventListener('click',()=>newSet());$('retry').addEventListener('click',()=>newSet('errors'));
