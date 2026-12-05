@@ -37,7 +37,7 @@ main{padding:24px 0 45px}.panel{border:1px solid var(--line);background:white;bo
 <p class="error hidden" id="configError" role="alert"></p>
 <div class="notice">En los ejercicios de escritura se comprueban las tildes, los acentos franceses y los artículos. Si el único error son los acentos, conservas el 80% de la puntuación del campo. Solo se flexibilizan las mayúsculas, los espacios y algunos signos de puntuación. Las variantes de género y los sinónimos del listado son válidos.</div></section>
 <section class="panel" id="speechPanel"><div class="sectionhead"><h2>2. Audio en francés</h2><span class="sub">Pronunciación mediante la voz del navegador</span></div>
-<div class="voicebox"><label for="voiceSelect">Voz francesa</label><select id="voiceSelect"><option value="">Buscando voces...</option></select><label for="rate">Velocidad</label><input id="rate" type="range" min="0.6" max="1.1" step="0.1" value="0.8"><span id="rateValue">0,8×</span><button class="btn quiet" id="testVoice">🔊 Probar voz</button></div><p id="audioNotice" class="smallcaps" aria-live="polite">Buscando una voz en francés…</p>
+<div class="voicebox"><label for="voiceSelect">Voz francesa</label><select id="voiceSelect"><option value="">Buscando voces...</option></select><label for="rate">Velocidad</label><input id="rate" type="range" min="0.78" max="1.10" step="0.01" value="0.85"><span id="rateValue">0,85×</span><button class="btn quiet" id="testVoice">🔊 Probar voz</button></div><p id="audioNotice" class="smallcaps" aria-live="polite">Buscando una voz en francés…</p>
 </section>
 <details class="panel lexiconPanel screenonly" id="lexicon"><summary>📖 Vocabulario sonoro · Escucha las 194 entradas</summary>
 <div class="lexiconControls"><input type="search" id="lexiconSearch" aria-label="Buscar palabra" placeholder="Buscar en francés o español…"><label class="checklabel"><input type="checkbox" id="lexiconTranslations" checked> Mostrar traducción</label></div>
@@ -91,12 +91,101 @@ function generateQuestions(c,printable=false,exclusiveItems=null){const pool=VOC
  }
  return shuffle(out)}
 function speakable(fr){let s=fr.split(/\s+\/\s+/)[0].replace(/\(e\)/g,'').replace(/\.\.\./g,'').replace(/[!?]+$/g,'').trim();return s}
-function getFrenchVoices(){if(!('speechSynthesis' in window))return [];return speechSynthesis.getVoices().filter(v=>String(v.lang).toLowerCase().startsWith('fr'))}
-function refreshVoices(){if(!('speechSynthesis' in window)){$('voiceSelect').innerHTML='<option>Audio no disponible</option>';$('audioNotice').textContent='Este navegador no admite síntesis de voz. Puedes utilizar el resto de los ejercicios.';return}
- const v=getFrenchVoices();state.voices=v;const prev=$('voiceSelect').value;$('voiceSelect').innerHTML=v.length?v.map((x,i)=>`<option value="${i}">${escapeHtml(x.name)} (${escapeHtml(x.lang)})</option>`).join(''):'<option value="">Voz francesa no detectada</option>';
- if(v.length){let j=v.findIndex(x=>x.name===prev);if(j>=0)$('voiceSelect').value=String(j);state.voice=v[Number($('voiceSelect').value)||0];$('audioNotice').textContent='El audio se sintetiza en francés al pulsar reproducir. Las voces dependen del dispositivo y del navegador.';}
- else{$('audioNotice').textContent='No aparece ninguna voz francesa instalada. Se solicitará pronunciación fr-FR, pero podría sonar con otro acento. Recomendamos instalar una voz francesa en el sistema.';}}
-function speak(text){if(!('speechSynthesis' in window)){alert('Este navegador no admite audio por síntesis de voz.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(speakable(text));u.lang='fr-FR';u.rate=Number($('rate').value);u.pitch=1;let voices=getFrenchVoices();if(voices.length){state.voice=voices[Number($('voiceSelect').value)]||voices[0];u.voice=state.voice;}speechSynthesis.speak(u)}
+function voiceScore(v){
+  const n=v.name.toLowerCase();let s=0;
+  if(/natural|neural|online/.test(n))s+=50;          // Edge / Windows neuronales
+  if(/premium|enhanced|mejorada|améliorée/.test(n))s+=40; // Apple
+  if(/google/.test(n))s+=30;                          // Chrome / Android
+  if(/compact/.test(n))s-=40;                         // Apple "compact": las peores
+  if(/^fr[-_]fr$/i.test(v.lang))s+=15;                // preferir Francia
+  return s;
+}
+function getFrenchVoices(){
+  if(!('speechSynthesis'in window))return [];
+  // OJO: Android Chrome devuelve "fr_FR" con guion bajo; el filtro original lo perdía.
+  return speechSynthesis.getVoices()
+    .filter(v=>/^fr(?:[-_]|$)/i.test(v.lang))
+    .sort((a,b)=>voiceScore(b)-voiceScore(a));
+}
+
+function saveVoice(){
+  state.voice=state.voices[Number($('voiceSelect').value)]||null;
+  try{localStorage.setItem('frVoice',state.voice?.name||'')}catch(e){}
+}
+function refreshVoices(){
+  const select=$('voiceSelect'),voices=getFrenchVoices();state.voices=voices;
+  if(!('speechSynthesis' in window)){
+    select.innerHTML='<option>Audio no disponible</option>';
+    $('audioNotice').textContent='Este navegador no admite síntesis de voz. Puedes utilizar el resto de los ejercicios.';
+    state.voice=null;return;
+  }
+  select.innerHTML=voices.length?voices.map((v,i)=>`<option value="${i}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join(''):'<option value="">Voz automática del navegador</option>';
+  if(voices.length){
+    let saved='';try{saved=localStorage.getItem('frVoice')||''}catch(e){}
+    const idx=voices.findIndex(v=>v.name===saved);
+    select.value=String(idx>=0?idx:0);state.voice=voices[Number(select.value)];
+    $('audioNotice').textContent=voiceScore(state.voice)>=30
+      ?'Voz francesa de buena calidad detectada. Escucha una palabra para comprobar la pronunciación.'
+      :'Solo hay voces francesas básicas. Para mejorar el sonido, instala una voz «premium/mejorada» en el dispositivo o prueba con Chrome o Edge.';
+  }else{
+    state.voice=null;
+    $('audioNotice').textContent='No se ha detectado una voz francesa instalada. Se intentará usar fr-FR. Si suena en otro idioma, instala una voz francesa en el dispositivo.';
+  }
+}
+const PRON=[
+  ['tee-shirt','tichèrte'],['sweat','souette'],['jeans','djines'],['jean','djine'],
+  ['leggings','léguingnes'],['short','chorte'],['jazz','djaze'],['vintage','vinntadje'],
+  ['Jens','Yennce'],['Marieke','Mariéké']
+];
+function prepareText(t){
+  let s=String(t).replace(/[’‘]/g,"'");
+  for(const [w,p] of PRON)s=s.replace(new RegExp(`(^|[^\\p{L}-])${w}(?![\\p{L}-])`,'giu'),`$1${p}`);
+  return s;
+}
+
+/* ---------- 4. TROCEADO EN GRUPOS DE SENTIDO ---------- */
+function splitChunks(text,level){
+  if(level===1)return [text];                       // frases cortas: de una vez
+  let s=text.replace(/([,;:.?!])\s+/g,'$1|').replace(/\s+(mais|parce que)\s/gi,'|$1 ');
+  if(level===3)s=s.replace(/\s+(et|ou|pour|avec|qui)\s/gi,'|$1 ');
+  const parts=s.split('|').map(x=>x.trim()).filter(Boolean),out=[];
+  for(const p of parts){                            // no dejar fragmentos de <3 palabras
+    if(out.length&&(p.split(/\s+/).length<3||out[out.length-1].split(/\s+/).length<3))out[out.length-1]+=' '+p;
+    else out.push(p);
+  }
+  return out;
+}
+
+
+let playId=0,speakTimer=null;const keepAlive=[];
+function stopSpeech(){
+  playId++;clearTimeout(speakTimer);
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){alert('Este navegador no admite audio por síntesis de voz.');return;}
+  const prepared=prepareText(speakable(text));if(!prepared)return;
+  stopSpeech();const id=playId;
+  // El vocabulario conserva el ritmo manual. Solo las expresiones largas se fragmentan.
+  const length=prepared.split(/\s+/).length,level=length<=6?1:length<=10?2:3;
+  const chunks=splitChunks(prepared,level),pause=level===3?500:400;
+  const voice=state.voices[Number($('voiceSelect').value)]||null;
+  const rate=Number($('rate').value)||0.85;
+  let i=0;
+  const next=()=>{
+    if(id!==playId||i>=chunks.length)return;
+    try{
+      const u=new SpeechSynthesisUtterance(chunks[i]);
+      u.lang=(voice?.lang||'fr-FR').replace('_','-');
+      u.rate=rate;u.pitch=1;u.volume=1;if(voice)u.voice=voice;
+      u.onend=()=>{if(id===playId&&++i<chunks.length)speakTimer=setTimeout(next,pause);};
+      u.onerror=e=>{if(id===playId&&e.error!=='interrupted'&&e.error!=='canceled')$('audioNotice').textContent='No se pudo reproducir. Comprueba la voz francesa del sistema.';};
+      keepAlive.push(u);if(keepAlive.length>20)keepAlive.shift();
+      speechSynthesis.speak(u);
+    }catch(e){if(id===playId)$('audioNotice').textContent='No se pudo iniciar el audio. Revisa la voz del navegador.';}
+  };
+  speakTimer=setTimeout(next,80);
+}
 function updateSourceCount(){const c=config(),n=VOCAB.filter(x=>c.units.includes(x.u)&&matchesTopic(x,c)).length;$('sourceCount').textContent=`${n} entradas disponibles en el vocabulario`;renderLexicon()}
 function renderLexicon(){const c=config(),term=canonical($('lexiconSearch').value),show=$('lexiconTranslations').checked;
  const items=VOCAB.filter(x=>c.units.includes(x.u)&&matchesTopic(x,c)&&(!term||canonical(x.fr).includes(term)||canonical(x.es).includes(term)||String(x.id)===term));
@@ -110,7 +199,7 @@ function startQuiz(fromFailures=false){let c=config();let msg=validate(c);if(msg
  else state.questions=generateQuestions(c);
  state.position=0;state.answers=[];state.results=[];state.finished=false;$('results').classList.add('hidden');$('quiz').classList.remove('hidden');renderQuestion();$('quiz').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function renderQuestion(){const q=state.questions[state.position];if(!q){finishQuiz();return}const p=q.item,mode=q.mode;
+function renderQuestion(){stopSpeech();const q=state.questions[state.position];if(!q){finishQuiz();return}const p=q.item,mode=q.mode;
  $('difficultyTag').textContent=LEVELS[q.meta.level];$('unitTag').textContent=`Tema ${p.u}`;$('questionTitle').textContent=q.meta.title;
  $('progressText').textContent=`Ejercicio ${state.position+1} de ${state.questions.length}`;$('progressBar').style.width=`${(state.position)/state.questions.length*100}%`;
  $('instruction').textContent=q.meta.instruction;$('feedback').classList.add('hidden');$('feedback').textContent='';
@@ -141,7 +230,7 @@ function grade(){const q=state.questions[state.position];if(!q||$('checkAnswer')
  document.querySelectorAll('.choice input').forEach(el=>el.disabled=true);$('scoreStatus').textContent=`Aciertos: ${state.results.filter(r=>r.all).length} de ${state.results.length}`;
 }
 function goNext(){if(!$('checkAnswer').classList.contains('hidden')||state.finished)return;if(state.position+1===state.questions.length)finishQuiz();else{state.position++;renderQuestion();$('quiz').scrollIntoView({behavior:'smooth',block:'start'})}}
-function finishQuiz(){if(state.finished)return;state.finished=true;if('speechSynthesis' in window)speechSynthesis.cancel();$('quiz').classList.add('hidden');$('results').classList.remove('hidden');const total=state.results.length,correct=state.results.filter(x=>x.all).length;const percent=total?Math.round(state.results.reduce((sum,r)=>sum+r.credit,0)/total*100):0;
+function finishQuiz(){if(state.finished)return;state.finished=true;stopSpeech();$('quiz').classList.add('hidden');$('results').classList.remove('hidden');const total=state.results.length,correct=state.results.filter(x=>x.all).length;const percent=total?Math.round(state.results.reduce((sum,r)=>sum+r.credit,0)/total*100):0;
  $('finalScore').textContent=`${correct} / ${total} · ${percent}%`;$('scoreText').textContent='La nota pondera los dos campos del dictado por igual; un error exclusivamente de acentos conserva el 80% del campo. Los aciertos indican ejercicios perfectos.';
  $('resultStats').innerHTML=`<span>✓ Correctos: <strong>${correct}</strong></span><span>✕ Para repasar: <strong>${total-correct}</strong></span><span>Campos correctos: <strong>${state.results.reduce((sum,r)=>sum+r.partial,0)}/${state.results.reduce((sum,r)=>sum+r.total,0)}</strong></span>`;
  $('retryMistakes').disabled=total===correct;
@@ -161,7 +250,7 @@ function buildPrint(){const qs=state.printQuestions,solution=$('withSolutions').
 }
 $('newQuiz').addEventListener('click',()=>startQuiz());$('newAfterResult').addEventListener('click',()=>startQuiz());$('retryMistakes').addEventListener('click',()=>startQuiz(true));$('checkAnswer').addEventListener('click',grade);$('nextQuestion').addEventListener('click',goNext);$('stopQuiz').addEventListener('click',finishQuiz);
 $('newPrint').addEventListener('click',()=>{if(makePrintSet())$('printSettings').scrollIntoView({behavior:'smooth'})});$('printFromResults').addEventListener('click',()=>{if(makePrintSet())$('printSettings').scrollIntoView({behavior:'smooth'})});$('regenPrint').addEventListener('click',()=>makePrintSet());$('printNow').addEventListener('click',()=>{if(!state.printQuestions.length&&!makePrintSet())return;buildPrint();window.print();});
-document.querySelectorAll('.unit,.level,#vocabTopic').forEach(el=>el.addEventListener('change',updateSourceCount));$('testVoice').addEventListener('click',()=>speak('Bonjour ! Très joli, ce pull !'));$('lexiconSearch').addEventListener('input',renderLexicon);$('lexiconTranslations').addEventListener('change',renderLexicon);$('vocabList').addEventListener('click',e=>{const btn=e.target.closest('button[data-say]');if(btn){const entry=VOCAB.find(x=>x.id===Number(btn.dataset.say));if(entry)speak(entry.fr)}});$('voiceSelect').addEventListener('change',()=>{const v=getFrenchVoices();state.voice=v[Number($('voiceSelect').value)]||null;});$('rate').addEventListener('input',()=>{$('rateValue').textContent=Number($('rate').value).toFixed(1).replace('.',',')+'×'});
+document.querySelectorAll('.unit,.level,#vocabTopic').forEach(el=>el.addEventListener('change',updateSourceCount));$('testVoice').addEventListener('click',()=>speak('Bonjour ! Très joli, ce pull !'));$('lexiconSearch').addEventListener('input',renderLexicon);$('lexiconTranslations').addEventListener('change',renderLexicon);$('vocabList').addEventListener('click',e=>{const btn=e.target.closest('button[data-say]');if(btn){const entry=VOCAB.find(x=>x.id===Number(btn.dataset.say));if(entry)speak(entry.fr)}});$('voiceSelect').addEventListener('change',saveVoice);$('rate').addEventListener('input',()=>{$('rateValue').textContent=Number($('rate').value).toFixed(2).replace('.',',')+'×'});
 if('speechSynthesis' in window){speechSynthesis.addEventListener?.('voiceschanged',refreshVoices);refreshVoices();setTimeout(refreshVoices,400);}else refreshVoices();updateSourceCount();
 window.__vocabTest={VOCAB,MODES,state,evaluation,variants,canonical,generateQuestions,config,grade,makePrintSet,buildPrint};
 </script>
