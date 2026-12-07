@@ -2,15 +2,13 @@
 const el = id => document.getElementById(id);
 let ronda;
 const ayudaMuestra = el('ayuda').textContent;
-const canvas = el('scene');
-const ctx = canvas.getContext('2d');
-const W = canvas.width, H = canvas.height, radius = 7;
+let escenas = [];
 const descriptions = [
   'Las partículas están juntas. Cada una vibra alrededor de una posición y conserva sus vecinas.',
   'Las partículas están juntas en el fondo del recipiente. Se deslizan unas entre otras y cambian de vecinas.',
   'Las partículas están muy separadas. Atraviesan el recipiente en todas direcciones y rebotan al chocar.'
 ];
-let current, score, answered, particles, elapsed, last;
+let current, score, answered, last;
 function shuffle(list) {
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -29,10 +27,17 @@ function start() {
     state, temp:i<3 ? comun : comun+(Math.random()<0.5?-1:1)*(12+Math.floor(Math.random()*22))
   }));
   ronda=[];
-  // Distribuye todas las preguntas, con dos o tres de propiedades tras cada muestra.
-  const base=Math.floor(preguntas.length/animaciones.length);
-  const cantidades=shuffle(animaciones.map((_,i)=>base+Number(i<preguntas.length%animaciones.length)));
-  animaciones.forEach((muestra,i)=>ronda.push(muestra,...preguntas.splice(0,cantidades[i])));
+  const estadosComparados = shuffle([0,1,2]);
+  const buscarMayor = shuffle([true,false,Math.random()<0.5]);
+  const calientes = shuffle([0,1,Math.floor(Math.random()*2)]);
+  // Intercala una comparación entre cada par de identificaciones.
+  const bloques = [];
+  for (let i=0; i<3; i++) {
+    const par = {modo:'par', state:estadosComparados[i], mayor:buscarMayor[i], caliente:calientes[i]};
+    bloques.push(animaciones[2*i], par, animaciones[2*i+1]);
+  }
+  const cantidades = shuffle(bloques.map((_,i)=>i<preguntas.length-bloques.length ? 2 : 1));
+  bloques.forEach((item,i)=>ronda.push(item,...preguntas.splice(0,cantidades[i])));
   current=0;
   score=0;
   el('meter').max=ronda.length;
@@ -41,28 +46,15 @@ function start() {
 function mostrarPregunta() {
   const item=ronda[current];
   el('counter').textContent='Pregunta '+(current+1)+' de '+ronda.length;
-  if(item.modo) mostrarConcepto(item);
+  escenas=[];
+  el('pares').hidden=item.modo!=='par';
+  el('layout').classList.toggle('comparar',item.modo==='par');
+  if(item.modo==='par') comparar(item);
+  else if(item.modo) mostrarConcepto(item);
   else showSample();
 }
 function showSample() {
   const {state,temp} = ronda[current];
-  particles = [];
-  const cols = state === 0 ? 8 : 24;
-  for (let i = 0; i < 72; i++) {
-    const row = Math.floor(i / cols), col = i % cols;
-    let x = state === 0 ? W/2 + (col-3.5)*16 + (row%2)*8 : 14 + col*(W-28)/23;
-    let y = H-radius-2-row*(state === 0 ? 14 : 16);
-    if (state === 2) {
-      x = 12 + (i%12 + Math.random()*0.5)*(W-32)/12;
-      y = 12 + (Math.floor(i/12) + Math.random()*0.5)*(H-28)/6;
-    }
-    const angle = Math.random()*2*Math.PI;
-    const speed = (state === 2 ? 80 : 39)*Math.sqrt((temp+273.15)/293.15)*(0.7+Math.random()*0.6);
-    particles.push({x,y,x0:x,y0:y,vx:speed*Math.cos(angle),vy:speed*Math.sin(angle),phase:angle});
-  }
-  answered = false;
-  elapsed = 0;
-  if (state === 1) for (let i=0;i<100;i++) step(0.016);
   el('temp').textContent = temp+' °C';
   el('motion').textContent = descriptions[state];
   el('description').open = false;
@@ -71,58 +63,100 @@ function showSample() {
     const correcto = respuesta === estados[state];
     corregir(correcto, (correcto ? '' : 'Es '+estados[state].toLowerCase()+'. ')+descriptions[state]);
   });
-  draw();
+  escenas=[crearEscena(el('scene'),state,Math.sqrt((temp+273.15)/293.15),false)];
 }
-function step(dt) {
-  const {state,temp} = ronda[current];
-  elapsed += dt;
-  const amplitude = 1.6*Math.sqrt((temp+273.15)/293.15);
-  for (const p of particles) {
-    if (state === 0) {
-      p.x = p.x0 + amplitude*Math.sin(elapsed*12+p.phase);
-      p.y = p.y0 + amplitude*Math.cos(elapsed*10+p.phase);
-    } else {
-      p.x += p.vx*dt;
-      p.y += p.vy*dt;
+function comparar({state,mayor,caliente}) {
+  const tipo=['sólido','líquido','gaseoso'][state];
+  const criterio=mayor?'mayor':'menor';
+  preparar('','Las dos muestras son de la misma sustancia en estado '+tipo+'. Observa el movimiento del conjunto de partículas.');
+  const destacado=document.createElement('em');
+  destacado.textContent=criterio;
+  el('question').append('¿Qué muestra está a ',destacado,' temperatura?');
+  const nombres=['Muestra A','Muestra B'];
+  const correcta=mayor ? caliente : 1-caliente;
+  escenas=['a','b'].map((id,i)=>crearEscena(el(id),state,i===caliente ? 1.85 : 0.48,true));
+  opcionesUnicas(nombres,respuesta=>{
+    const pista=state===0
+      ? 'Sus partículas vibran con mayor amplitud alrededor de posiciones fijas.'
+      : 'Sus partículas se desplazan más deprisa por término medio.';
+    corregir(respuesta===nombres[correcta], 'La muestra '+(caliente===0?'A':'B')+' está más caliente y la '+(caliente===0?'B':'A')+' está más fría. '+(caliente===0?'En A, ':'En B, ')+pista[0].toLowerCase()+pista.slice(1));
+  });
+}
+function crearEscena(canvas,state,factor,par) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, radius = 7;
+  const particles = [];
+  const cols = state === 0 ? 8 : (par ? 18 : 24);
+  for (let i = 0; i < 72; i++) {
+    const row = Math.floor(i / cols), col = i % cols;
+    let x = state === 0 ? W/2 + (col-3.5)*(par ? 21 : 16) + (row%2)*8 : 14 + col*(W-28)/(cols-1);
+    let y = H-radius-(par ? 5 : 2)-row*(state === 0 && !par ? 14 : 17);
+    if (state === 2) {
+      x = 12 + (i%12 + Math.random()*0.5)*(W-32)/12;
+      y = 12 + (Math.floor(i/12) + Math.random()*0.5)*(H-28)/6;
     }
+    const angle = Math.random()*2*Math.PI;
+    const speed = (state === 2 ? 80 : 39)*factor*(0.7+Math.random()*0.6);
+    particles.push({x,y,x0:x,y0:y,vx:speed*Math.cos(angle),vy:speed*Math.sin(angle),phase:angle});
   }
-  if (state === 0) return;
-  for (let i=0;i<particles.length;i++) {
-    const a=particles[i];
-    for (let j=i+1;j<particles.length;j++) {
-      const b=particles[j], dx=b.x-a.x, dy=b.y-a.y;
-      const d=Math.hypot(dx,dy);
-      if (d>=2*radius || d===0) continue;
-      const nx=dx/d, ny=dy/d, overlap=(2*radius-d)/2;
-      a.x-=overlap*nx; a.y-=overlap*ny; b.x+=overlap*nx; b.y+=overlap*ny;
-      const closing=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
-      if (closing>0) {
-        a.vx-=closing*nx; a.vy-=closing*ny; b.vx+=closing*nx; b.vy+=closing*ny;
+
+  let elapsed = 0;
+  if (state === 1) for (let i=0;i<100;i++) step(0.016);
+  draw();
+  return dt => {
+    step(dt);
+    draw();
+  };
+  function step(dt) {
+    elapsed += dt;
+    const amplitude = (par ? 2.2 : 1.6)*factor;
+    for (const p of particles) {
+      if (state === 0) {
+        p.x = p.x0 + amplitude*Math.sin(elapsed*12+p.phase);
+        p.y = p.y0 + amplitude*Math.cos(elapsed*10+p.phase);
+      } else {
+        p.x += p.vx*dt;
+        p.y += p.vy*dt;
       }
     }
+    if (state === 0) return;
+    for (let i=0;i<particles.length;i++) {
+      const a=particles[i];
+      for (let j=i+1;j<particles.length;j++) {
+        const b=particles[j], dx=b.x-a.x, dy=b.y-a.y;
+        const d=Math.hypot(dx,dy);
+        if (d>=2*radius || d===0) continue;
+        const nx=dx/d, ny=dy/d, overlap=(2*radius-d)/2;
+        a.x-=overlap*nx; a.y-=overlap*ny; b.x+=overlap*nx; b.y+=overlap*ny;
+        const closing=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+        if (closing>0) {
+          a.vx-=closing*nx; a.vy-=closing*ny; b.vx+=closing*nx; b.vy+=closing*ny;
+        }
+      }
+    }
+    // Capa condensada con superficie libre ligeramente ondulada, en un modelo 2D.
+    for (const p of particles) {
+      const top = state === 2 ? radius : H-(par ? 56 : 37)+3*Math.sin(p.x/75+elapsed);
+      if(p.x<radius){p.x=radius;p.vx=Math.abs(p.vx)}
+      if(p.x>W-radius){p.x=W-radius;p.vx=-Math.abs(p.vx)}
+      if(p.y<top){p.y=top;p.vy=Math.abs(p.vy)}
+      if(p.y>H-radius){p.y=H-radius;p.vy=-Math.abs(p.vy)}
+    }
   }
-  // Capa condensada con superficie libre ligeramente ondulada, en un modelo 2D.
-  for (const p of particles) {
-    const top = state === 2 ? radius : H-37+3*Math.sin(p.x/75+elapsed);
-    if(p.x<radius){p.x=radius;p.vx=Math.abs(p.vx)}
-    if(p.x>W-radius){p.x=W-radius;p.vx=-Math.abs(p.vx)}
-    if(p.y<top){p.y=top;p.vy=Math.abs(p.vy)}
-    if(p.y>H-radius){p.y=H-radius;p.vy=-Math.abs(p.vy)}
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#8de2dc';
+    ctx.beginPath();
+    for(const p of particles){ctx.moveTo(p.x+radius,p.y);ctx.arc(p.x,p.y,radius,0,2*Math.PI)}
+    ctx.fill();
+    const tracked = particles[37];
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#245163';
+    ctx.beginPath();
+    ctx.arc(tracked.x,tracked.y,3,0,2*Math.PI);
+    ctx.fill();
+    ctx.stroke();
   }
-}
-function draw() {
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle='#8de2dc';
-  ctx.beginPath();
-  for(const p of particles){ctx.moveTo(p.x+radius,p.y);ctx.arc(p.x,p.y,radius,0,2*Math.PI)}
-  ctx.fill();
-  const tracked = particles[37];
-  ctx.fillStyle = '#fff';
-  ctx.strokeStyle = '#245163';
-  ctx.beginPath();
-  ctx.arc(tracked.x,tracked.y,3,0,2*Math.PI);
-  ctx.fill();
-  ctx.stroke();
 }
 function preparar(titulo, ayuda) {
   const teoria=Boolean(ronda[current].modo);
@@ -216,7 +250,8 @@ el('next').onclick=()=>{
   el('question').focus();
 };
 function frame(now) {
-  if(!ronda[current].modo){step(Math.min((now-(last??now))/1000,.033));draw()}
+  const dt=Math.min((now-(last??now))/1000,.033);
+  for(const actualizar of escenas) actualizar(dt);
   last=now;
   requestAnimationFrame(frame);
 }

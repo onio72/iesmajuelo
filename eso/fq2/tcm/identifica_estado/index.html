@@ -11,6 +11,11 @@ canvas{display:block;width:100%;height:auto;background:#122d40;border:3px solid 
 summary{cursor:pointer}details{margin-top:14px}
 #layout.teoria{display:block;max-width:760px;margin:auto}#comprobar{margin-top:16px}#choices label{display:flex;align-items:center;gap:12px}#choices select{font:inherit;padding:8px;max-width:100%}#choices label span{flex:1}
 #nota{color:var(--error)}#nota.aprobado{color:var(--ok)}
+#pares,.comparar #choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#pares figure{margin:0;text-align:center;font-weight:650}
+.comparar #choices button{text-align:center}
+.comparar h2 em{color:var(--accent);font-style:normal;text-decoration:underline}
+@media(max-width:500px){.edu-app .comparar .edu-panel{padding:12px}#pares{gap:6px}}
 </style></head>
 <body class="edu-app"><main class="edu-shell"><header class="edu-header">
 <nav><a href="../../">← Física y Química · 2.º ESO</a></nav>
@@ -23,10 +28,14 @@ summary{cursor:pointer}details{margin-top:14px}
 <details id="description"><summary>Descripción del movimiento</summary><p id="motion"></p></details>
 </section><section class="edu-panel"><h2 id="question" tabindex="-1">¿En qué estado está esta muestra?</h2>
 <p id="ayuda" class="edu-note">Sigue la partícula con el punto blanco. Cada muestra puede ser de una sustancia diferente. Todas se observan a la misma presión.</p>
+<div id="pares" hidden>
+<figure><figcaption>Muestra A</figcaption><canvas id="a" width="360" height="208" role="img" aria-label="Partículas de la muestra A"></canvas></figure>
+<figure><figcaption>Muestra B</figcaption><canvas id="b" width="360" height="208" role="img" aria-label="Partículas de la muestra B"></canvas></figure>
+</div>
 <div id="choices" aria-labelledby="question" role="group">
 </div><button hidden id="comprobar" class="edu-button">Comprobar respuesta</button>
 <div role="status" aria-live="polite" id="result" tabindex="-1"></div><div class="edu-actions"><button class="edu-button" id="next" hidden>Siguiente muestra</button></div>
 
 </section></div></main>
-<script src="preguntas.js"></script><script src="actividad.js"></script>
+<script src="preguntas.js"></script><script src="actividad.js?v=pares1"></script>
 </body></html>
