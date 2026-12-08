@@ -7,3 +7,6 @@ No modifica aplicaciones, SCORM, catálogos, AGENTS.md ni el índice principal. 
 Pendiente de validación visual en navegadores y dispositivos reales.
 
 Ajuste de organización aprobado por Antonio: FP Básica pasa a Otros recursos solo en C.2. Se preserva su catálogo y emblema, y su miga de pan y retorno pasan por Otros recursos. Sus resultados se incluyen al activar «Incluir otros recursos y gestión». Las propuestas A, B y C y la web original mantienen su organización anterior.
+
+
+Revisión visual aprobada: los emblemas agrupados de baja resolución se sustituyen en la interfaz por archivos WebP independientes. Marca, ESO, Bachillerato, Herramientas y Otros reproducen exactamente los cinco archivos de la maqueta local aprobada (384 × 288 px). FPB usa su símbolo corregido a 192 × 144 px, suficiente para su papel secundario. Se conserva la relación 4:3 y se aplican fondos blancos y líneas superiores identificativas en los dos bloques principales. La imagen antigua queda en el repositorio como referencia, sin utilizarse en C.2. Se preserva el motor del catálogo y los enlaces existentes.
