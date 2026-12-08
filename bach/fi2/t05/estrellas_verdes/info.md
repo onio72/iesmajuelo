@@ -12,3 +12,8 @@ Esta simulación está destinada a Física de 2.º de Bachillerato, en el aparta
 
 ## Interpretación y límites
 La curva representa la emitancia espectral del cuerpo negro según Planck. Su integral sobre todas las longitudes de onda es σT⁴. En escala normalizada cada curva tiene altura máxima unitaria; no compares sus áreas como potencias absolutas. Las flechas muestran relaciones cualitativas entre regiones visibles y primarios de pantalla; los valores RGB se obtienen del espectro completo mediante colorimetría CIE, no sumando tres bandas independientes. Las temperaturas de las estrellas son aproximadas. El tamaño, el brillo y la textura superficial son ilustrativos; una estrella real no es un cuerpo negro perfecto.
+
+## Fuente de inspiración
+Recreación didáctica interactiva inspirada en el vídeo publicado en X por Cosmos Archive (@cosmosarcive). El código y los controles interactivos se han desarrollado de forma independiente a partir de esa referencia visual.
+
+Vídeo de referencia: https://x.com/cosmosarcive/status/2129952823039398391
