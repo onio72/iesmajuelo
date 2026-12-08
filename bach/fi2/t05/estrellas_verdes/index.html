@@ -28,24 +28,29 @@ function text(s,x,y,size=17,align='center',color='#e5e9f1'){g.font=size+'px syst
 function arrow(points,c,alpha=1){g.save();g.globalAlpha=alpha;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=1.65;g.lineJoin='round';g.lineCap='round';g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();let [x,y]=points[points.length-1],[u,v]=points[points.length-2],a=Math.atan2(y-v,x-u),s=8;g.beginPath();g.moveTo(x,y);g.lineTo(x-s*Math.cos(a-.43),y-s*Math.sin(a-.43));g.lineTo(x-s*Math.cos(a+.43),y-s*Math.sin(a+.43));g.closePath();g.fill();g.restore()}
 function drawStar(v){const x=230,y=210,r=139;let halo=g.createRadialGradient(x,y,r*.75,x,y,r*1.65);halo.addColorStop(0,'rgba('+v.join(',')+',.75)');halo.addColorStop(.42,'rgba('+v.join(',')+',.23)');halo.addColorStop(1,'rgba('+v.join(',')+',0)');g.fillStyle=halo;g.fillRect(0,0,490,450);g.save();g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.clip();let d=g.createRadialGradient(x-22,y-25,5,x,y,r);d.addColorStop(0,rgb(v));d.addColorStop(.8,rgb(v.map(a=>Math.round(a*.94))));d.addColorStop(1,rgb(v.map(a=>Math.round(a*.72))));g.fillStyle=d;g.fillRect(x-r,y-r,2*r,2*r);for(const [a,b,c,e] of patches){let rr=Math.sqrt(a)*r,theta=b*2*Math.PI,xx=x+rr*Math.cos(theta),yy=y+rr*Math.sin(theta),s=4+c*19;let grad=g.createRadialGradient(xx,yy,0,xx,yy,s);grad.addColorStop(0,'rgba(75,75,75,'+(.10+e*.29)+')');grad.addColorStop(1,'rgba(75,75,75,0)');g.fillStyle=grad;g.fillRect(xx-s,yy-s,2*s,2*s)}for(const [a,b,c,e] of granules){let rr=Math.sqrt(a)*r,theta=b*2*Math.PI;g.fillStyle=c>.48?'rgba(255,255,255,.09)':'rgba(55,55,55,.10)';g.beginPath();g.arc(x+rr*Math.cos(theta),y+rr*Math.sin(theta),.5+e*2.7,0,2*Math.PI);g.fill()}g.restore()}
 function thermometer(t,v){const x=775,y=105,base=355,top=105;g.fillStyle='#252c37';g.strokeStyle='#cbd3df';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.arcTo(x+9,y,x+9,y+9,9);g.lineTo(x+9,base);g.arcTo(x+9,base+8,x,base+8,8);g.arcTo(x-9,base+8,x-9,base,8);g.lineTo(x-9,y+9);g.arcTo(x-9,y,x,y,9);g.closePath();g.fill();g.stroke();let level=base-(base-top)*t/10000;g.strokeStyle='#ff8a75';g.lineWidth=1;g.beginPath();g.moveTo(x+10,level);g.lineTo(x+19,level);g.stroke();text(fmt(t)+' K',x+23,level+5,16,'left','#e5e9f1');g.fillStyle='#ff5944';g.fillRect(x-5,level,10,base-level+5);g.beginPath();g.arc(x,base+12,17,0,2*Math.PI);g.fill();g.strokeStyle='#cbd3df';g.stroke();for(let n=0;n<=10000;n+=1000){let yy=base-(base-top)*n/10000;g.strokeStyle='#adb7c6';g.beginPath();g.moveTo(x-12,yy);g.lineTo(x-(n%2000===0?23:17),yy);g.stroke();if(n%2000===0)text(fmt(n),x-30,yy+5,16,'right')}text('K',x,base+48,17)}
-function drawMix(v){g.save();g.globalCompositeOperation='lighter';const centers=[[535,377],[498,435],[461,377]];centers.forEach(([x,y],i)=>{let a=[0,0,0];a[i]=v[i];let d=g.createRadialGradient(x,y,39,x,y,53);d.addColorStop(0,rgb(a));d.addColorStop(1,'rgba('+a.join(',')+','+(v[i]<70?0:1)+')');g.fillStyle=d;g.beginPath();g.arc(x,y,53,0,2*Math.PI);g.fill()});g.restore()}
+const spectrumX=l=>95+l*730/1500;
+const mixCenters=[[spectrumX(650),377],[spectrumX(550),425],[spectrumX(450),377]],mixRadius=53;
+function drawMix(v){g.save();g.globalCompositeOperation='lighter';mixCenters.forEach(([x,y],i)=>{let a=[0,0,0];a[i]=v[i];let d=g.createRadialGradient(x,y,39,x,y,mixRadius);d.addColorStop(0,rgb(a));d.addColorStop(1,'rgba('+a.join(',')+','+(v[i]<70?0:1)+')');g.fillStyle=d;g.beginPath();g.arc(x,y,mixRadius,0,2*Math.PI);g.fill()});g.restore()}
 function scene(t,p,v){g.globalCompositeOperation='source-over';g.fillStyle='#080b14';g.fillRect(0,0,900,780);for(const [x,y,a,s] of sky){g.fillStyle='rgba(215,230,255,'+(.08+a*.38)+')';g.beginPath();g.arc(x,y,.25+s*.85,0,2*Math.PI);g.fill()}drawStar(v);thermometer(t,v);
 const x0=95,y0=701,w=730,ht=207,lo=0,hi=1500,X=l=>x0+(l-lo)/(hi-lo)*w;const fixed=$('fixed').checked,max=planck(fixed?b/10000:p,fixed?10000:t),Y=q=>y0-q/max*ht;
 g.save();g.beginPath();g.moveTo(x0,y0-7);for(let l=lo;l<=hi;l+=2)g.lineTo(X(l),Math.min(y0-7,Y(planck(l,t))));g.lineTo(x0+w,y0-7);g.closePath();g.clip();for(let l=380;l<780;l++){g.fillStyle=spectrum(l);g.fillRect(X(l),y0-ht,X(l+1)-X(l)+.5,ht-7)}g.restore();
 g.strokeStyle='#f6f7fb';g.lineWidth=2;g.beginPath();for(let l=lo;l<=hi;l+=2){let xx=X(l),yy=Y(planck(l,t));l===lo?g.moveTo(xx,yy):g.lineTo(xx,yy)}g.stroke();g.strokeStyle='#a1aab8';g.lineWidth=1;g.beginPath();g.moveTo(x0,y0-ht-10);g.lineTo(x0,y0);g.lineTo(x0+w,y0);g.stroke();for(let l=0;l<=1400;l+=200){let xx=X(l);g.beginPath();g.moveTo(xx,y0);g.lineTo(xx,y0+5);g.stroke();text(l,xx,y0+23,15)}text('Longitud de onda (nm)',x0+w/2,754,19);g.save();g.translate(30,y0-ht/2);g.rotate(-Math.PI/2);text(fixed?'Emisión (W/m²/nm)':'Intensidad relativa',0,0,17);g.restore();if(fixed){for(let i=1;i<=4;i++)text((max*i/4).toExponential(1),x0-6,y0-i*ht/4+5,12,'right')}
 text('UV',X(260),y0-12,16);text('Visible',X(575),y0-12,16,'center','#f4f4f4');text('IR',X(1050),y0-12,16);
-// Three clear routes: at most one bend; never reverse vertically.
+// Each primary is positioned directly above its spectral region.
 const cols=['#ff5145','#43f36b','#36aaff'];
-const sources=[650,535,460].map(l=>[X(l),Math.min(y0-8,Y(planck(l,t)))]);
-const routes=[
- [sources[0],[590,Math.max(505,sources[0][1]-22)],[574,413]],
- [sources[1],[478,484]],
- [sources[2],[430,420]]
-];
-// The outgoing arrow has one right-angle bend, outside the disks.
-const outgoing=[[498,397],[230,397],[230,356]];
+const sources=[645,550,455].map(l=>[X(l),Math.min(y0-8,Y(planck(l,t)))]);
+const routes=sources.map((source,i)=>{
+ const [cx,cy]=mixCenters[i],lane=X([660,550,440][i]);
+ const tip=[lane,cy+Math.sqrt(mixRadius**2-(lane-cx)**2)+2];
+ if(i===1)return [source,tip];
+ // A fixed, short offset avoids the neighbouring green disk.
+ const elbow=484;
+ return [source,[source[0],elbow],[lane,elbow],tip];
+});
+const [mx]=mixCenters[1];
+const outgoing=[[mx,395],[230,395],[230,356]];
 routes.forEach((route,i)=>arrow(route,cols[i],.18+.82*v[i]/255));
-drawMix(v);arrow(outgoing,rgb(v),.95);text('Síntesis aditiva',498,325,15);
+drawMix(v);arrow(outgoing,rgb(v),.95);text('Síntesis aditiva',mx,313,15);
 // Mark the maximum after the arrows. Choose a label position clear of their paths.
 const px=X(p),py=Y(planck(p,t));
 g.save();g.strokeStyle='#eee';g.setLineDash([4,5]);g.beginPath();g.moveTo(px,py);g.lineTo(px,y0);g.stroke();g.restore();
@@ -53,7 +58,7 @@ g.fillStyle='#fff';g.beginPath();g.arc(px,py,4,0,Math.PI*2);g.fill();
 const allRoutes=routes.concat([outgoing]);
 function dist(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],s=dx*dx+dy*dy,k=s?clamp(((x-a[0])*dx+(y-a[1])*dy)/s):0;return Math.hypot(x-a[0]-k*dx,y-a[1]-k*dy)}
 const candidates=[[px,py-18],[px-49,py-18],[px+49,py-18],[px-74,py+20],[px+74,py+20],[px,py-37],[px-95,py-24],[px+95,py-24]];
-function clearance(x,y){let min=Infinity;for(const route of allRoutes)for(let j=1;j<route.length;j++)for(const dx of [-28,0,28])for(const dy of [-10,0,10])min=Math.min(min,dist(x+dx,y+dy,route[j-1],route[j]));for(const [cx,cy] of [[535,377],[498,435],[461,377]])min=Math.min(min,Math.hypot(Math.max(0,Math.abs(x-cx)-30),Math.max(0,Math.abs(y-cy)-12))-53);return min}
+function clearance(x,y){let min=Infinity;for(const route of allRoutes)for(let j=1;j<route.length;j++)for(const dx of [-28,0,28])for(const dy of [-10,0,10])min=Math.min(min,dist(x+dx,y+dy,route[j-1],route[j]));for(const [cx,cy] of mixCenters)min=Math.min(min,Math.hypot(Math.max(0,Math.abs(x-cx)-30),Math.max(0,Math.abs(y-cy)-12))-mixRadius);return min}
 const valid=candidates.filter(([x,y])=>x>=x0+32&&x<=x0+w-32&&y>=465&&y<=y0-23);
 const chosen=valid.find(([x,y])=>clearance(x,y)>12)||valid.sort((a,b)=>clearance(...b)-clearance(...a))[0]||[Math.max(x0+32,Math.min(x0+w-32,px)),Math.max(465,Math.min(y0-23,py-18))];
 const [lx,ly]=chosen;g.fillStyle='rgba(8,11,20,.92)';g.fillRect(lx-30,ly-11,60,22);text('λ máx',lx,ly+5,15);
