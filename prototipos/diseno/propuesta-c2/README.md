@@ -13,3 +13,6 @@ Revisión visual aprobada: los emblemas agrupados de baja resolución se sustitu
 
 
 Piloto FI2: símbolos SVG y colores por tema, aplicados solo en C.2. Véase `fi2/GUIA.md`. Las aplicaciones y los catálogos permanecen intactos.
+
+
+Piloto de aplicación T02: copia independiente en `pilotos/modos-vibracion/`, con cabecera común, navegación y ayuda. T05 vuelve al símbolo del átomo. Sin cambios en la aplicación original.

@@ -13,6 +13,13 @@ function decorate(){
 const p=new URLSearchParams(location.search),s=p.get("s");if(p.get("q"))return;
 if(s==="bach"){for(const a of main.querySelectorAll(".year .resource[data-route]")){if(new URL(a.href,location.href).searchParams.get("s")==="fi2")paint(a,"fi2")}return}
 if(s!=="fi2")return;
+for(const a of main.querySelectorAll("a.resource:not([data-route])")){
+const u=new URL(a.href,location.href);
+if(u.origin===location.origin&&u.pathname.replace(/\/?(?:index\.html)?$/,"/")==="/iesmajuelo/bach/fi2/t02/modos_vibracion_cuerda/"){
+a.href=new URL("pilotos/modos-vibracion/",script.src).href;
+const meta=a.querySelector(".rmeta");if(meta)meta.textContent="Simulación · piloto C.2";
+}}
+
 const h=main.querySelector("h1");if(!h)return;
 const id=p.has("g")?themeId(h.textContent):null;
 const mark=id||"fi2";const stage=h.querySelector(".emblema");if(stage)stage.remove();h.classList.add("fi2-heading");paint(h,mark);
