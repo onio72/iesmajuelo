@@ -9,6 +9,7 @@ function areaOf(a){try{return areas[new URL(a.href,location.href).searchParams.g
 function decorate(){
 const p=new URLSearchParams(location.search), area=p.has("q")?null:areas[p.get("s")];document.body.dataset.area=area||"root";
 for(const a of main.querySelectorAll(".stages .stage, .secondary a")){const id=areaOf(a);if(id&&!a.querySelector(".emblema"))a.prepend(symbol(id))}
+if(p.get("s")==="otros"&&!p.has("q"))for(const a of main.querySelectorAll(".rows a[data-route]")){if(areaOf(a)==="fpb2"&&!a.querySelector(".emblema")){a.classList.add("fpb-entry");a.prepend(symbol("fpb2"))}}
 const heading=main.querySelector("h1");if(heading&&area&&!heading.querySelector(".emblema")){heading.classList.add("with-emblema");heading.prepend(symbol(area))}
 }
 new MutationObserver(decorate).observe(main,{childList:true});

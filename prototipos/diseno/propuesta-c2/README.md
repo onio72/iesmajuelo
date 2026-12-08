@@ -5,3 +5,5 @@ Los seis símbolos proceden de los logotipos aprobados el 8 de diciembre de 2026
 Paleta: azul marino #07345B, turquesa #008F92, dorado #F5AA00, coral #FF624D. Los fondos claros y el texto oscuro mantienen la legibilidad. Los emblemas son ornamentales redundantes con texto HTML visible.
 No modifica aplicaciones, SCORM, catálogos, AGENTS.md ni el índice principal. Las páginas interiores del prototipo reutilizan el emblema de su etapa. Los enlaces a aplicaciones reales conservan sus URL; todavía no se integra la identidad en las propias aplicaciones.
 Pendiente de validación visual en navegadores y dispositivos reales.
+
+Ajuste de organización aprobado por Antonio: FP Básica pasa a Otros recursos solo en C.2. Se preserva su catálogo y emblema, y su miga de pan y retorno pasan por Otros recursos. Sus resultados se incluyen al activar «Incluir otros recursos y gestión». Las propuestas A, B y C y la web original mantienen su organización anterior.
