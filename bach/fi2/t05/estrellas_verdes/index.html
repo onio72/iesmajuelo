@@ -34,8 +34,32 @@ const x0=95,y0=701,w=730,ht=207,lo=0,hi=1500,X=l=>x0+(l-lo)/(hi-lo)*w;const fixe
 g.save();g.beginPath();g.moveTo(x0,y0-7);for(let l=lo;l<=hi;l+=2)g.lineTo(X(l),Math.min(y0-7,Y(planck(l,t))));g.lineTo(x0+w,y0-7);g.closePath();g.clip();for(let l=380;l<780;l++){g.fillStyle=spectrum(l);g.fillRect(X(l),y0-ht,X(l+1)-X(l)+.5,ht-7)}g.restore();
 g.strokeStyle='#f6f7fb';g.lineWidth=2;g.beginPath();for(let l=lo;l<=hi;l+=2){let xx=X(l),yy=Y(planck(l,t));l===lo?g.moveTo(xx,yy):g.lineTo(xx,yy)}g.stroke();g.strokeStyle='#a1aab8';g.lineWidth=1;g.beginPath();g.moveTo(x0,y0-ht-10);g.lineTo(x0,y0);g.lineTo(x0+w,y0);g.stroke();for(let l=0;l<=1400;l+=200){let xx=X(l);g.beginPath();g.moveTo(xx,y0);g.lineTo(xx,y0+5);g.stroke();text(l,xx,y0+23,15)}text('Longitud de onda (nm)',x0+w/2,754,19);g.save();g.translate(30,y0-ht/2);g.rotate(-Math.PI/2);text(fixed?'Emisión (W/m²/nm)':'Intensidad relativa',0,0,17);g.restore();if(fixed){for(let i=1;i<=4;i++)text((max*i/4).toExponential(1),x0-6,y0-i*ht/4+5,12,'right')}
 text('UV',X(260),y0-12,16);text('Visible',X(575),y0-12,16,'center','#f4f4f4');text('IR',X(1050),y0-12,16);
-g.save();g.strokeStyle='#eee';g.setLineDash([4,5]);g.beginPath();g.moveTo(X(p),Y(planck(p,t)));g.lineTo(X(p),y0);g.stroke();g.restore();g.fillStyle='#fff';g.beginPath();g.arc(X(p),Y(planck(p,t)),4,0,Math.PI*2);g.fill();text('λ máx',X(p),Math.max(474,Y(planck(p,t))-10),15);
-const cols=['#ff5145','#43f36b','#36aaff'];const dest=[[570,415],[498,489],[435,416]];[650,535,460].forEach((l,i)=>{const xx=X(l),yy=Math.min(y0-8,Y(planck(l,t))),[dx,dy]=dest[i],mid=yy-15;arrow([[xx,yy],[xx,mid],[dx,mid],[dx,dy]],cols[i],.18+.82*v[i]/255)});drawMix(v);arrow([[498,397],[405,397],[230,397],[230,356]],rgb(v),.95);text('Síntesis aditiva',498,325,15); }
+// Three clear routes: at most one bend; never reverse vertically.
+const cols=['#ff5145','#43f36b','#36aaff'];
+const sources=[650,535,460].map(l=>[X(l),Math.min(y0-8,Y(planck(l,t)))]);
+const routes=[
+ [sources[0],[590,Math.max(505,sources[0][1]-22)],[574,413]],
+ [sources[1],[478,484]],
+ [sources[2],[430,420]]
+];
+// The outgoing arrow has one right-angle bend, outside the disks.
+const outgoing=[[498,397],[230,397],[230,356]];
+routes.forEach((route,i)=>arrow(route,cols[i],.18+.82*v[i]/255));
+drawMix(v);arrow(outgoing,rgb(v),.95);text('Síntesis aditiva',498,325,15);
+// Mark the maximum after the arrows. Choose a label position clear of their paths.
+const px=X(p),py=Y(planck(p,t));
+g.save();g.strokeStyle='#eee';g.setLineDash([4,5]);g.beginPath();g.moveTo(px,py);g.lineTo(px,y0);g.stroke();g.restore();
+g.fillStyle='#fff';g.beginPath();g.arc(px,py,4,0,Math.PI*2);g.fill();
+const allRoutes=routes.concat([outgoing]);
+function dist(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],s=dx*dx+dy*dy,k=s?clamp(((x-a[0])*dx+(y-a[1])*dy)/s):0;return Math.hypot(x-a[0]-k*dx,y-a[1]-k*dy)}
+const candidates=[[px,py-18],[px-49,py-18],[px+49,py-18],[px-74,py+20],[px+74,py+20],[px,py-37],[px-95,py-24],[px+95,py-24]];
+function clearance(x,y){let min=Infinity;for(const route of allRoutes)for(let j=1;j<route.length;j++)for(const dx of [-28,0,28])for(const dy of [-10,0,10])min=Math.min(min,dist(x+dx,y+dy,route[j-1],route[j]));for(const [cx,cy] of [[535,377],[498,435],[461,377]])min=Math.min(min,Math.hypot(Math.max(0,Math.abs(x-cx)-30),Math.max(0,Math.abs(y-cy)-12))-53);return min}
+const valid=candidates.filter(([x,y])=>x>=x0+32&&x<=x0+w-32&&y>=465&&y<=y0-23);
+const chosen=valid.find(([x,y])=>clearance(x,y)>12)||valid.sort((a,b)=>clearance(...b)-clearance(...a))[0]||[Math.max(x0+32,Math.min(x0+w-32,px)),Math.max(465,Math.min(y0-23,py-18))];
+const [lx,ly]=chosen;g.fillStyle='rgba(8,11,20,.92)';g.fillRect(lx-30,ly-11,60,22);text('λ máx',lx,ly+5,15);
+if(Math.hypot(lx-px,ly-py)>33){g.save();g.strokeStyle='rgba(230,235,245,.65)';g.lineWidth=.8;g.beginPath();g.moveTo(px,py);g.lineTo(lx+(lx>px?-30:30),ly);g.stroke();g.restore()}
+}
+
 function render(){let t=+temp.value,p=b/t,v=color(t);$('temperature').textContent=fmt(t)+' K';$('peak').textContent=fmt(p)+' nm';let power=sigma*t**4,exp=Math.floor(Math.log10(power));$('power').innerHTML=(power/10**exp).toLocaleString('es-ES',{maximumFractionDigits:2})+' · 10<sup>'+exp+'</sup> W/m²';let region=p<380?'Ultravioleta':p<450?'Violeta':p<495?'Azul':p<570?'Verde':p<590?'Amarillo':p<620?'Naranja':p<=780?'Rojo':'Infrarrojo';$('region').textContent=region;const examples={3042:'Próxima Centauri',4286:'Arturo',5772:'Sol',9600:'Vega'};const tone=t<3500?'Rojiza':t<5000?'Anaranjada':t<6500?'Blanca cálida':t<9000?'Blanca':'Blanca azulada';$('type').textContent=examples[t]?examples[t]+' · '+tone.toLowerCase():tone;document.querySelectorAll('[data-t]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.t===t)));$('bars').innerHTML=['Rojo','Verde','Azul'].map((n,i)=>'<div><span>'+n+'</span><progress aria-label="'+n+'" max="255" value="'+v[i]+'" style="--channel:'+['#ff5555','#42df68','#6699ff'][i]+'"></progress><span>'+Math.round(v[i]/255*100)+' %</span></div>').join('');$('explain').textContent=region==='Verde'?'El máximo está en el verde, pero la superposición de rojo, verde y azul produce una estrella aproximadamente blanca.':region==='Infrarrojo'||region==='Ultravioleta'?'El máximo está fuera del visible, pero la estrella emite también luz visible.':'El color percibido resulta de la combinación de todo el espectro visible.';scene(t,p,v)}
 let frame=0,running=false,last=0,position=5772;function stop(){running=false;cancelAnimationFrame(frame);$('play').textContent='Reproducir';$('play').setAttribute('aria-pressed','false')}function tick(now){if(!running)return;if(!last)last=now;position+=Math.min(now-last,100)*.42;last=now;temp.value=Math.min(10000,Math.round(position));render();if(position>=10000){stop();return}frame=requestAnimationFrame(tick)}$('play').addEventListener('click',()=>{if(running){stop();return}if(+temp.value>=10000||+temp.value===5772)temp.value=2500;position=+temp.value;last=0;running=true;$('play').textContent='Pausar';$('play').setAttribute('aria-pressed','true');frame=requestAnimationFrame(tick)});temp.addEventListener('input',()=>{stop();render()});$('fixed').addEventListener('change',render);$('reset').addEventListener('click',()=>{stop();temp.value=5772;render()});document.querySelectorAll('[data-t]').forEach(el=>el.addEventListener('click',()=>{stop();temp.value=el.dataset.t;render()}));render();
-</script></body></html>
+</script><script src="/iesmajuelo/shared/recurso-ayuda.js?v=1" data-info="info.md" data-prompt="prompt.md"></script></body></html>
