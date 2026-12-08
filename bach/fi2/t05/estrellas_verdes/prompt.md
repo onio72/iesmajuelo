@@ -20,3 +20,8 @@ Crea una aplicación web interactiva en español para Física de 2.º de Bachill
 
 ## Validación
 Comprueba los cuatro ejemplos y todos los valores de T: curva y máximo correctos, sin solapamiento entre etiqueta y flechas, flechas sin zigzags, colores estelares físicamente plausibles, controles accesibles y funcionamiento de Info/IA. Prueba en escritorio y móvil; no afirmes haber hecho pruebas que no hayas realizado.
+
+## Fuente de inspiración
+Recreación didáctica interactiva inspirada en el vídeo publicado en X por Cosmos Archive (@cosmosarcive). El código y los controles interactivos se han desarrollado de forma independiente a partir de esa referencia visual.
+
+Vídeo de referencia: https://x.com/cosmosarcive/status/2129952823039398391
