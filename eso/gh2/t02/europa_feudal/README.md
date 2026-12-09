@@ -1,0 +1,2 @@
+# La Europa feudal
+Práctica de identificación de elementos con tres imágenes incorporadas en el HTML. Hoja `practica.css` v1 por tratarse de una representación con respuestas y corrección. La nota se limita a [0,10], con penalización simétrica por error. Se ha comprobado la sintaxis con Node; la prueba de navegador mediante archivo local fue bloqueada por el entorno. Los colores verde y rojo indican acierto y error.
