@@ -28,7 +28,7 @@
       --shadow: 0 1px 2px rgba(31,38,50,.05), 0 8px 26px rgba(31,38,50,.07);
       width: 100%; min-height: 520px; margin: 0; padding: 0;
       font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--ink);
-      background: radial-pendiente(120% 80% at 0% 0%, #fbfaf7 0%, #f3f1ec 60%, #eceae4 100%);
+      background: radial-gradient(120% 80% at 0% 0%, #fbfaf7 0%, #f3f1ec 60%, #eceae4 100%);
       -webkit-font-smoothing: antialiased; line-height: 1.5;
     }
     #sw-sim-root .sw-wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 20px; }
@@ -62,7 +62,7 @@
 
     #sw-sim-root .sw-stage {
       position: relative; width: 100%; height: clamp(170px, 23vw, 212px);
-      background: linear-pendiente(180deg, #fdfdfc 0%, #f7f6f2 100%);
+      background: linear-gradient(180deg, #fdfdfc 0%, #f7f6f2 100%);
     }
     #sw-sim-root.sw-narrow .sw-stage { height: clamp(190px, 52vw, 250px); }
     #sw-sim-root .sw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -197,6 +197,14 @@
       display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 12px;
       padding: 2px 8px; border-radius: 7px; background: var(--wave-soft); color: var(--wave); font-weight: 500;
     }
+    #sw-sim-root .sw-fine { display:flex; align-items:center; gap:6px; margin-top:5px; }
+    #sw-sim-root .sw-fine .sw-btn { min-width:36px; padding:3px 8px; }
+    #sw-sim-root .sw-fine input { flex:1; min-width:0; }
+    #sw-sim-root .sw-bounds { font-size:11px; color:var(--ink-soft); margin-top:3px; }
+    #sw-sim-root .sw-harmonics { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+    #sw-sim-root .sw-harmonics .sw-pick { padding:4px 9px; }
+    #sw-sim-root .sw-harmonics .sw-pick:disabled { opacity:.4; cursor:not-allowed; }
+    #sw-sim-root .sw-harmonics .sw-pick[aria-pressed="true"] { background:var(--wave); }
     #sw-sim-root sub { font-size: .72em; }
   </style>
 
@@ -220,7 +228,8 @@
       <div class="sw-console">
         <div class="sw-toolrow">
           <div class="sw-modes" id="sw-modes" role="group" aria-label="Experimento">
-            <button class="sw-pick" data-mode="length" aria-pressed="true">Variar longitud</button>
+            <button class="sw-pick" data-mode="frequency" aria-pressed="true">Variar frecuencia</button>
+            <button class="sw-pick" data-mode="length" aria-pressed="false">Variar longitud</button>
             <button class="sw-pick" data-mode="tension" aria-pressed="false">Variar tensión</button>
           </div>
           <span class="sw-sep"></span>
@@ -229,9 +238,10 @@
         </div>
 
         <div class="sw-sliderrow">
-          <div class="sw-control">
-            <div class="sw-lab"><span>Frecuencia del generador</span><span class="sw-val sw-val-f" id="sw-v-f">0,0 Hz</span></div>
-            <input type="range" id="sw-r-f" min="0" max="60" step="0.1" value="0">
+          <div class="sw-control" id="sw-ctrl-f">
+            <div class="sw-lab"><span>Frecuencia <span class="sw-lock" id="sw-lock-f"></span></span><span class="sw-val sw-val-f" id="sw-v-f">30,000 Hz</span></div>
+            <div class="sw-fine"><button class="sw-btn sw-btn-sm" id="sw-f-minus" aria-label="Disminuir frecuencia 0,1 Hz">−</button><input type="range" id="sw-r-f" aria-label="Frecuencia del generador" min="0" max="100" step="any" value="30"><button class="sw-btn sw-btn-sm" id="sw-f-plus" aria-label="Aumentar frecuencia 0,1 Hz">+</button></div>
+            <div class="sw-bounds" id="sw-f-bounds"></div>
           </div>
           <div class="sw-control" id="sw-ctrl-l">
             <div class="sw-lab"><span>Longitud, l <span class="sw-lock" id="sw-lock-l"></span></span><span class="sw-val" id="sw-v-l">1,000 m</span></div>
@@ -239,10 +249,18 @@
           </div>
           <div class="sw-control" id="sw-ctrl-m">
             <div class="sw-lab"><span>Tensión <span class="sw-lock" id="sw-lock-m"></span></span><span class="sw-val" id="sw-v-m">100 g &middot; 0,981 N</span></div>
-            <input type="range" id="sw-r-m" min="50" max="500" step="50" value="100">
+            <div class="sw-fine"><button class="sw-btn sw-btn-sm" id="sw-m-minus" aria-label="Disminuir tensión">−</button><input type="range" id="sw-r-m" min="0" max="10000" step="any" aria-label="Tensión, escala logarítmica"><button class="sw-btn sw-btn-sm" id="sw-m-plus" aria-label="Aumentar tensión">+</button></div>
+            <div class="sw-bounds" id="sw-m-bounds"></div>
           </div>
         </div>
 
+        <div class="sw-harmonics" role="group" aria-label="Saltar a un armónico">
+          <span class="sw-bounds">Armónicos permitidos:</span>
+          <button class="sw-btn sw-btn-sm" id="sw-prev" aria-label="Armónico anterior">‹</button>
+          <span id="sw-harmonic-buttons" class="sw-harmonics"></span>
+          <button class="sw-btn sw-btn-sm" id="sw-next" aria-label="Armónico siguiente">›</button>
+          <span class="sw-bounds" id="sw-harmonic-info"></span>
+        </div>
         <div class="sw-resrow">
           <div class="sw-resbar-wrap">
             <div class="sw-resbar"><i id="sw-resfill"></i></div>
@@ -309,12 +327,13 @@
 
     var state = {
       stringIdx: 1,
-      mode: "length",          // 'length' | 'tension'
+      mode: "frequency",
       l: 1.000,                // m
       massG: 100,              // g
-      f: 0,                    // Hz drive
+      f: 30,                   // Hz drive
       t: 0,
       muMeasured: null,
+      dataFrequency: [],
       dataLength: [],          // {x:l, y:1/f, f, l, T}
       dataTension: [],         // {x:T, y:f^2, f, l, T}
       canvas: $("sw-canvas"),
@@ -327,8 +346,51 @@
     function waveSpeed() { return Math.sqrt(tension() / str().mu); }
     function fundamental() { return waveSpeed() / (2 * state.l); }
 
+    var HMAX = 8, massMin = 1, massMax = 1500, freqMax = 100;
+    function massFor(n) { return 1000 * str().mu * Math.pow(2 * state.l * state.f / n, 2) / GACC; }
+    function clamp(v,lo,hi) { return Math.max(lo,Math.min(hi,v)); }
+    function massToSlider(m) { return 10000 * Math.log(m / massMin) / Math.log(massMax / massMin); }
+    function sliderToMass(v) { return massMin * Math.pow(massMax / massMin, v / 10000); }
+    function tensionStep() { return Math.min(0.001, tension() * 0.001); }
+    function updateRanges() {
+      if (state.mode === "tension") {
+        massMin = massFor(HMAX) * 0.98;
+        massMax = massFor(1) * 1.05;
+        state.massG = clamp(state.massG,massMin,massMax);
+      } else {
+        massMin = Math.min(1,state.massG);
+        massMax = Math.max(1500,state.massG);
+      }
+      freqMax = Math.ceil(HMAX * fundamental() * 10) / 10;
+      if(state.mode !== "tension") state.f=clamp(state.f,0,freqMax);
+      else freqMax=Math.max(freqMax,state.f);
+      $("sw-r-f").max = freqMax;
+      $("sw-r-f").value = state.f;
+      $("sw-r-m").value = massToSlider(state.massG);
+      $("sw-f-bounds").textContent = state.mode === "tension" ? "Frecuencia fija" : "0–" + fmt(freqMax,1) + " Hz · ±0,1 Hz";
+      $("sw-m-bounds").textContent = state.mode === "tension" ?
+        fmt(massMin*GACC/1000,4)+"–"+fmt(massMax*GACC/1000,4)+" N · escala logarítmica" : "Tensión fija";
+      updateMassLabel();
+    }
+    function setFrequency(f) {
+      if(state.mode === "tension") return;
+      state.f = clamp(f,0,freqMax);
+      $("sw-r-f").value=state.f;
+      refresh();
+    }
+    function setMass(m) {
+      if(state.mode !== "tension") return;
+      state.massG=clamp(m,massMin,massMax);
+      $("sw-r-m").value=massToSlider(state.massG);
+      updateMassLabel(); refresh();
+    }
+    function jumpHarmonic(n) {
+      if(n<1||n>HMAX) return;
+      if(state.mode === "tension") setMass(massFor(n));
+      else setFrequency(n*fundamental());
+    }
     function response(f) {
-      if (f < 0.5) return { n: 0, R: 0, fn: 0, f0: fundamental() };
+      if (f <= 0) return { n: 0, R: 0, fn: 0, f0: fundamental() };
       var f0 = fundamental();
       var n = Math.max(1, Math.round(f / f0));
       var fn = n * f0;
@@ -395,8 +457,8 @@
       ctx.fillText("generador", vgx + vgW / 2, vgy + vgH + 12);
       ctx.fillText("de vibraciones", vgx + vgW / 2, vgy + vgH + 23);
       // driver arm tip oscillates a touch
-      var driveAmp = (state.resp.R > 0.05 ? 2 + state.resp.R * 3 : 1.5);
-      var tip = stringY - Math.sin(TWO_PI * Math.max(state.f, 1) * state.t) * driveAmp;
+      var driveAmp = state.f > 0 ? 2 : 0;
+      var tip = stringY - Math.sin(TWO_PI * state.f * state.t) * driveAmp;
       ctx.strokeStyle = "#3a4250"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(vgx + vgW, stringY); ctx.lineTo(xGen, tip); ctx.stroke();
       ctx.fillStyle = "#b5651d"; ctx.beginPath(); ctx.arc(xGen, tip, 4, 0, TWO_PI); ctx.fill();
@@ -422,21 +484,21 @@
       ctx.strokeStyle = "#b5651d"; ctx.lineWidth = 2.4; ctx.lineJoin = "round"; ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(tip < stringY ? xGen : xGen, tip);
-      var baseWiggle = (n >= 1 ? 0 : 1.2);
+      var baseWiggle = 0;
       for (var k = 0; k <= 120; k++) {
         var xf = k / 120;
         var px = xGen + xf * segLen;
         var disp = (n >= 1)
           ? amp * Math.sin(n * Math.PI * xf) * phase
           : baseWiggle * Math.sin(8 * Math.PI * xf) * Math.sin(TWO_PI * Math.max(state.f, 1) * state.t);
-        ctx.lineTo(px, stringY - disp);
+        ctx.lineTo(px, stringY - disp + (tip-stringY)*(1-xf));
       }
       ctx.stroke();
 
       // nodes (resonating)
-      if (amp > 3 && n >= 1) {
+      if (R >= 0.95 && n >= 1) {
         ctx.fillStyle = "#0f766e";
-        for (var nn = 0; nn <= n; nn++) {
+        for (var nn = 1; nn <= n; nn++) {
           var nx = xGen + (nn / n) * segLen;
           ctx.beginPath(); ctx.arc(nx, stringY, 3, 0, TWO_PI); ctx.fill();
         }
@@ -461,7 +523,7 @@
       ctx.fillText("polea", xPulley, stringY - 16);
       // string down to mass holder
       var mhx = xPulley + 11, mhTop = stringY;
-      var nDiscs = Math.round(state.massG / 50);
+      var nDiscs = Math.max(1,Math.min(5,Math.round(state.massG / 50)));
       var discH = 7, holderTop = mhTop + 32;
       ctx.strokeStyle = "#b5651d"; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(mhx, mhTop); ctx.lineTo(mhx, holderTop); ctx.stroke();
@@ -474,7 +536,7 @@
         roundRect(ctx, mhx - 16, dy, 32, discH, 2); ctx.fill(); ctx.stroke();
       }
       ctx.fillStyle = "#8a93a3"; ctx.font = "9px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
-      ctx.fillText(state.massG + " g", mhx, holderTop + 6 + nDiscs * (discH + 1) + 12);
+      ctx.fillText(fmt(state.massG,2) + " g", mhx, holderTop + 6 + nDiscs * (discH + 1) + 12);
 
       // ---- ruler under the resonating segment ----
       var ry = stringY + Amax + 8, rh = 14;
@@ -502,7 +564,7 @@
       var m = (n * sxy - sx * sy) / denom;
       return { m: m, c: (sy - m * sx) / n };
     }
-    function curData() { return state.mode === "length" ? state.dataLength : state.dataTension; }
+    function curData() { return state.mode === "length" ? state.dataLength : state.mode === "frequency" ? state.dataFrequency : state.dataTension; }
 
     function drawGraph() {
       var fit = fitCanvas(state.graph), ctx = fit.ctx, w = fit.w, h = fit.h;
@@ -510,16 +572,17 @@
       var data = curData();
       var isLen = state.mode === "length";
       var colour = "#1d4e89";
-      var xLabel = isLen ? "l / m" : "T / N";
-      var yLabel = isLen ? "1/f / s" : "f\u00B2 / Hz\u00B2";
+      var isFreq = state.mode === "frequency";
+      var xLabel = isLen ? "l / m" : isFreq ? "n" : "1/n²";
+      var yLabel = isLen ? "1/f / s" : isFreq ? "f / Hz" : "T / N";
 
       var padL = 58, padR = 16, padT = 16, padB = 38;
       var gx0 = padL, gy0 = h - padB, gx1 = w - padR, gy1 = padT;
 
       var xs = data.map(function (d) { return d.x; });
       var ys = data.map(function (d) { return d.y; });
-      var xMax = Math.max.apply(null, xs.concat([isLen ? 1.1 : 1.0])) * 1.1;
-      var yMax = Math.max.apply(null, ys.concat([isLen ? 0.1 : 100])) * 1.12;
+      var xMax = Math.max.apply(null, xs.concat([isLen ? 1.1 : isFreq ? HMAX : 1.0])) * 1.1;
+      var yMax = Math.max.apply(null, ys.concat([isLen ? 0.1 : isFreq ? freqMax : massMax*GACC/1000])) * 1.12;
 
       function X(v) { return gx0 + (v / xMax) * (gx1 - gx0); }
       function Y(v) { return gy0 - (v / yMax) * (gy0 - gy1); }
@@ -531,13 +594,13 @@
         ctx.strokeStyle = "#eef1f6"; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(gx0, yy); ctx.lineTo(gx1, yy); ctx.stroke();
         ctx.fillStyle = "#9aa3b2"; ctx.textAlign = "right";
-        ctx.fillText(isLen ? fmt(gv, 3) : fmt(gv, 0), gx0 - 6, yy + 3);
+        ctx.fillText(isLen ? fmt(gv, 3) : fmt(gv, isFreq ? 1 : 3), gx0 - 6, yy + 3);
       }
       for (i = 0; i <= 5; i++) {
         var xv = (xMax / 5) * i, xx = X(xv);
         ctx.strokeStyle = "#f4f6fa";
         ctx.beginPath(); ctx.moveTo(xx, gy0); ctx.lineTo(xx, gy1); ctx.stroke();
-        ctx.fillStyle = "#9aa3b2"; ctx.textAlign = "center"; ctx.fillText(fmt(xv, isLen ? 2 : 1), xx, gy0 + 14);
+        ctx.fillStyle = "#9aa3b2"; ctx.textAlign = "center"; ctx.fillText(fmt(xv, isFreq ? 1 : 2), xx, gy0 + 14);
       }
       ctx.strokeStyle = "#c4ccd8"; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(gx0, gy1); ctx.lineTo(gx0, gy0); ctx.lineTo(gx1, gy0); ctx.stroke();
@@ -561,85 +624,42 @@
       });
       if (data.length === 0) {
         ctx.fillStyle = "#b6bdc9"; ctx.font = "12px 'IBM Plex Sans', sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("Aquí aparecerá la gráfica de " + (isLen ? "1/f frente a l" : "f² frente a T"), (gx0 + gx1) / 2, (gy0 + gy1) / 2);
+        ctx.fillText("Aquí aparecerá la gráfica de " + (isLen ? "1/f frente a l" : isFreq ? "f frente a n" : "T frente a 1/n²"), (gx0 + gx1) / 2, (gy0 + gy1) / 2);
       }
       updateAnalysis(fitLine);
     }
 
     function updateAnalysis(fitLine) {
-      var el = $("sw-analysis"), isLen = state.mode === "length";
-      var muMeasTxt = state.muMeasured != null ? fmt(state.muMeasured * 1000, 2) + " g m<sup>-1</sup>" : "&mdash;";
-      if (!fitLine || curData().length < 2) {
-        el.innerHTML = isLen
-          ? "Representa al menos dos puntos. La gráfica de <b>1/f frente a l</b> es una recta que pasa por el origen y cuya pendiente es <b>2&radic;(&mu;/T)</b>, de donde se obtiene &mu; = T&times;(pendiente/2)&sup2;."
-          : "Representa al menos dos puntos. La gráfica de <b>f&sup2; frente a T</b> es una recta que pasa por el origen y cuya pendiente es <b>1/(4l&sup2;&mu;)</b>, de donde se obtiene &mu; = 1/(4l&sup2;&times;pendiente).";
-        return;
-      }
-      var grad = fitLine.m;
-      if (grad <= 0) { el.innerHTML = "Registra medidas en un intervalo más amplio para obtener una recta bien definida que pase por el origen."; return; }
-      var html, muDerived;
-      if (isLen) {
-        var T = curData()[0].T;
-        muDerived = T * Math.pow(grad / 2, 2);   // kg/m
-        html = "Pendiente de la recta de ajuste = <b class='sw-mono'>" + fmt(grad, 4) + " s m<sup>-1</sup></b> &nbsp;(= 2&radic;(&mu;/T), con T = " + fmt(T, 3) + " N).<br>" +
-          "&rArr; <b>&mu; = T(pendiente/2)&sup2; = <span class='sw-mono'>" + fmt(muDerived * 1000, 2) + " g m<sup>-1</sup></span></b>.";
-      } else {
-        var l = curData()[0].l;
-        muDerived = 1 / (4 * l * l * grad);       // kg/m
-        html = "Pendiente de la recta de ajuste = <b class='sw-mono'>" + fmt(grad, 1) + " Hz&sup2; N<sup>-1</sup></b> &nbsp;(= 1/(4l&sup2;&mu;), con l = " + fmt(l, 3) + " m).<br>" +
-          "&rArr; <b>&mu; = 1/(4l&sup2;&times;pendiente) = <span class='sw-mono'>" + fmt(muDerived * 1000, 2) + " g m<sup>-1</sup></span></b>.";
-      }
-      if (state.muMeasured != null) {
-        var pct = Math.abs(muDerived - state.muMeasured) / state.muMeasured * 100;
-        html += "<br>El valor medido con la balanza es <span class='sw-mono'>" + muMeasTxt + "</span> &mdash; una diferencia de aproximadamente <b>" + fmt(pct, 1) + "%</b>.";
-      } else {
-        html += "<br>Pesa la cuerda en la balanza para comparar este resultado con el valor de &mu; medido directamente.";
-      }
-      el.innerHTML = html;
+      var el=$("sw-analysis"), m=state.mode, data=curData();
+      var desc=m==="length" ? "1/f frente a l: pendiente = 2√(μ/T)." : m==="frequency" ? "f frente a n: pendiente = f₁ = √(T/μ)/(2L)." : "T frente a 1/n²: pendiente = 4μL²f².";
+      if(!fitLine || data.length<2) { el.textContent="Registra al menos dos puntos distintos. "+desc; return; }
+      var p=fitLine.m;
+      if(p<=0) {el.textContent="Registra puntos distintos y próximos a la resonancia.";return;}
+      var mu=m==="length" ? data[0].T*Math.pow(p/2,2) : m==="frequency" ? data[0].T/Math.pow(2*data[0].l*p,2) : p/Math.pow(2*data[0].l*data[0].f,2);
+      el.innerHTML=desc+"<br>Pendiente del ajuste = <b>"+fmt(p,5)+"</b>. Densidad lineal estimada: <b>"+fmt(mu*1000,3)+" g/m</b>.";
+      if(state.muMeasured!=null && state.muMeasured>0) el.innerHTML+=" Diferencia respecto a la balanza: "+fmt(Math.abs(mu-state.muMeasured)/state.muMeasured*100,1)+" %.";
     }
-
-    /* =================================================================
-       TABLE
-       ================================================================= */
     function renderTable() {
-      var isLen = state.mode === "length";
-      $("sw-thead").innerHTML = isLen
-        ? "<tr><th>#</th><th>l / m</th><th>f / Hz</th><th>1/f / s</th><th></th></tr>"
-        : "<tr><th>#</th><th>T / N</th><th>f / Hz</th><th>f&sup2; / Hz&sup2;</th><th></th></tr>";
-      var data = curData(), tbody = $("sw-tbody");
-      if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="sw-empty">' +
-          (isLen ? "Ajusta la frecuencia al modo fundamental para cada longitud y registra la medida. Repite para l = 1,000; 0,900; &hellip; 0,500 m."
-                 : "Ajusta la frecuencia al modo fundamental para cada tensión y registra la medida. Repite con varias masas suspendidas.") + "</td></tr>";
-        return;
-      }
-      var rows = "";
-      data.forEach(function (d, idx) {
-        var col2 = isLen ? fmt(d.l, 3) : fmt(d.T, 3);
-        var col4 = isLen ? fmt(d.y, 4) : fmt(d.y, 1);
-        rows += "<tr><td>" + (idx + 1) + "</td><td>" + col2 + "</td><td>" + fmt(d.f, 2) + "</td><td>" + col4 +
-          '</td><td><button class="sw-del" data-idx="' + idx + '" aria-label="Eliminar fila">\u00D7</button></td></tr>';
-      });
-      tbody.innerHTML = rows;
-      Array.prototype.forEach.call(tbody.querySelectorAll(".sw-del"), function (b) {
-        b.addEventListener("click", function () { data.splice(parseInt(b.dataset.idx, 10), 1); renderTable(); drawGraph(); });
-      });
+      var m=state.mode, data=curData(), tbody=$("sw-tbody");
+      $("sw-thead").innerHTML=m==="length" ? "<tr><th>#</th><th>L / m</th><th>f / Hz</th><th>1/f / s</th><th></th></tr>" : m==="frequency" ? "<tr><th>#</th><th>n</th><th>f / Hz</th><th></th></tr>" : "<tr><th>#</th><th>n</th><th>T / N</th><th>1/n²</th><th></th></tr>";
+      if(!data.length){tbody.innerHTML='<tr><td colspan="5" class="sw-empty">Busca una resonancia y registra la medida.</td></tr>';return;}
+      tbody.innerHTML=data.map(function(d,i){
+        var cols=m==="length" ? [fmt(d.l,3),fmt(d.f,3),fmt(d.y,5)] : m==="frequency" ? [d.n,fmt(d.f,3)] : [d.n,fmt(d.T,5),fmt(d.x,5)];
+        return "<tr><td>"+(i+1)+"</td>"+cols.map(function(c){return "<td>"+c+"</td>";}).join("")+'<td><button class="sw-del" data-idx="'+i+'" aria-label="Eliminar fila">×</button></td></tr>';
+      }).join("");
+      Array.prototype.forEach.call(tbody.querySelectorAll(".sw-del"),function(b){b.addEventListener("click",function(){data.splice(+b.dataset.idx,1);renderTable();drawGraph();});});
     }
-
     function recordReading() {
-      var r = state.resp;
-      if (r.R < 0.5 || r.n < 1) return;
-      // tune-to-peak: record the true resonant frequency of this harmonic + small dial error
-      var fMeas = r.fn + gaussian() * 0.10;
-      var T = tension(), l = state.l;
-      if (state.mode === "length") {
-        state.dataLength.push({ x: l, y: 1 / fMeas, f: fMeas, l: l, T: T });
-        state.dataLength.sort(function (a, b) { return a.x - b.x; });
-      } else {
-        state.dataTension.push({ x: T, y: fMeas * fMeas, f: fMeas, l: l, T: T });
-        state.dataTension.sort(function (a, b) { return a.x - b.x; });
-      }
-      renderTable(); drawGraph();
+      var r=state.resp,m=state.mode;
+      if(r.R<0.95 || r.n<1 || (m==="length"&&r.n!==1)) return;
+      var data=curData(),T=tension(),l=state.l,f=state.f,n=r.n;
+      var x=m==="length"?l:m==="frequency"?n:1/(n*n);
+      var y=m==="length"?1/f:m==="frequency"?f:T;
+      var d={x:x,y:y,f:f,l:l,T:T,n:n};
+      var i=data.findIndex(function(p){return Math.abs(p.x-x)<1e-10;});
+      if(i<0)data.push(d);else data[i]=d;
+      data.sort(function(a,b){return a.x-b.x;});
+      renderTable();drawGraph();
     }
 
     /* =================================================================
@@ -648,19 +668,19 @@
     function refresh() {
       state.resp = response(state.f);
       var r = state.resp;
-      $("sw-ro-f").textContent = fmt(state.f, 1);
-      $("sw-v-f").textContent = fmt(state.f, 1) + " Hz";
+      $("sw-ro-f").textContent = fmt(state.f, 3);
+      $("sw-v-f").textContent = fmt(state.f, 3) + " Hz";
       $("sw-ro-l").textContent = fmt(state.l, 3);
-      $("sw-ro-T").textContent = fmt(tension(), 3);
+      $("sw-ro-T").textContent = fmt(tension(), 5);
 
       $("sw-resfill").style.width = fmt(r.R * 100, 0) + "%";
-      var onRes = r.R >= 0.5 && r.n >= 1;
+      var onRes = r.R >= 0.95 && r.n >= 1;
       var label;
-      if (r.n < 1 || state.f < 1) label = "fuera de resonancia";
+      if (r.n < 1 || state.f <= 0) label = "fuera de resonancia";
       else if (r.R < 0.3) label = "fuera de resonancia";
       else {
         var name = r.n === 1 ? "fundamental" : ("armónico " + r.n);
-        label = (r.R >= 0.85 ? "RESONANCIA \u2014 " : "cerca de ") + name + " (" + r.n + " vientre" + (r.n > 1 ? "s" : "") + ")";
+        label = (r.R >= 0.95 ? "RESONANCIA \u2014 " : "cerca de ") + name + " (" + r.n + " vientre" + (r.n > 1 ? "s" : "") + ")";
       }
       $("sw-resbadge").textContent = label;
       $("sw-resbadge").classList.toggle("sw-on", onRes);
@@ -669,7 +689,20 @@
       $("sw-ro-res").textContent = onRes ? (r.n === 1 ? "fundamental" : "armónico " + r.n) : "\u2014";
       chip.classList.toggle("sw-chip-res", onRes);
 
-      $("sw-record").disabled = !onRes;
+      $("sw-record").disabled = !onRes || (state.mode==="length" && r.n!==1);
+      $("sw-record").title = state.mode==="length" && r.n!==1 ? "Para esta gráfica registra únicamente el modo fundamental" : "";
+      var fine=tensionStep();
+      $("sw-m-bounds").textContent=state.mode==="tension" ?
+        fmt(massMin*GACC/1000,5)+"–"+fmt(massMax*GACC/1000,5)+" N · ±"+fmt(fine,6)+" N" : "Tensión fija";
+      Array.prototype.forEach.call($("sw-harmonic-buttons").querySelectorAll("button"),function(b){
+        var n=+b.dataset.n;
+        b.setAttribute("aria-pressed",onRes&&r.n===n?"true":"false");
+        b.title=state.mode==="tension" ? "T = "+fmt(massFor(n)*GACC/1000,5)+" N" : "f = "+fmt(n*fundamental(),3)+" Hz";
+      });
+      var k=state.f/fundamental(), rounded=Math.round(k), exact=Math.abs(k-rounded)<1e-8;
+      $("sw-prev").disabled=(exact?rounded-1:Math.floor(k))<1;
+      $("sw-next").disabled=(exact?rounded+1:Math.ceil(k))>HMAX;
+      $("sw-harmonic-info").textContent="1–"+HMAX+" · "+(state.mode==="tension"?"f fija":"T fija");
     }
 
     /* =================================================================
@@ -701,11 +734,10 @@
         b.setAttribute("aria-pressed", i === idx ? "true" : "false");
       });
       // new string => fresh experiment + re-measure mu
-      state.dataLength = []; state.dataTension = [];
+      state.dataLength = []; state.dataTension = []; state.dataFrequency = [];
       state.muMeasured = null;
       $("sw-balance").style.display = "none"; $("sw-balance-btn").textContent = "Pesar la cuerda";
-      state.f = 0; $("sw-r-f").value = 0;
-      updateTag(); renderTable(); refresh(); drawGraph();
+      updateRanges(); updateTag(); renderTable(); refresh(); drawGraph();
     }
 
     var modesHost = $("sw-modes");
@@ -713,48 +745,60 @@
       b.addEventListener("click", function () { setMode(b.dataset.mode); });
     });
     function setMode(mode) {
-      state.mode = mode;
-      Array.prototype.forEach.call(modesHost.querySelectorAll(".sw-pick"), function (b) {
-        b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false");
-      });
-      var isLen = mode === "length";
-      // length investigation: vary l, fix T at 100 g; tension investigation: vary T, fix l at 1.000
-      $("sw-ctrl-l").classList.toggle("sw-locked", !isLen);
-      $("sw-ctrl-m").classList.toggle("sw-locked", isLen);
-      $("sw-lock-l").textContent = isLen ? "" : "(constante)";
-      $("sw-lock-m").textContent = isLen ? "(constante)" : "";
-      if (isLen) { state.massG = 100; $("sw-r-m").value = 100; updateMassLabel(); }
-      else { state.l = 1.000; $("sw-r-l").value = 1.000; $("sw-v-l").textContent = "1,000 m"; }
-      $("sw-eq-sub").innerHTML = isLen
-        ? "variar l &rarr; representar 1/f frente a l &nbsp;(pendiente = 2&radic;(&mu;/T))"
-        : "variar T &rarr; representar f&sup2; frente a T &nbsp;(pendiente = 1/(4l&sup2;&mu;))";
-      $("sw-note").textContent = isLen
-        ? "Método: mantén constante la tensión (masa de 100 g), ajusta la longitud con el puente, busca el modo fundamental y mide f. Representa 1/f frente a l."
-        : "Método: mantén constante la longitud (1,000 m), cuelga cada masa, busca el modo fundamental y mide f. Representa f² frente a T.";
-      state.f = 0; $("sw-r-f").value = 0;
+      var previous=state.mode;
+      if(mode==="length") state.massG=100;
+      else state.l=1;
+      if(mode==="tension" && state.f<1) state.f=30;
+      state.mode=mode;
+      Array.prototype.forEach.call(modesHost.querySelectorAll(".sw-pick"),function(b){b.setAttribute("aria-pressed",b.dataset.mode===mode?"true":"false");});
+      function lock(key,locked,ids) {
+        $("sw-ctrl-"+key).classList.toggle("sw-locked",locked);
+        $("sw-lock-"+key).textContent=locked?"(fija)":"";
+        ids.forEach(function(id){$(id).disabled=locked;});
+      }
+      lock("f",mode==="tension",["sw-r-f","sw-f-minus","sw-f-plus"]);
+      lock("m",mode!=="tension",["sw-r-m","sw-m-minus","sw-m-plus"]);
+      lock("l",mode!=="length",["sw-r-l"]);
+      $("sw-r-l").value=state.l; $("sw-v-l").textContent=fmt(state.l,3)+" m";
+      updateRanges();
+      var data=curData(),first=data[0];
+      if(first && ((mode==="frequency"&&(Math.abs(first.T-tension())>1e-10||first.l!==state.l))||(mode==="tension"&&(first.f!==state.f||first.l!==state.l))||(mode==="length"&&Math.abs(first.T-tension())>1e-10))) data.length=0;
+      $("sw-eq-sub").innerHTML=mode==="length"?"1/f frente a L · solo fundamental":mode==="frequency"?"f frente a n · T y L constantes":"T frente a 1/n² · f y L constantes";
+      $("sw-note").textContent=mode==="length"?"Varía L y ajusta f al modo fundamental. La tensión es constante.":mode==="frequency"?"Mantén T y L constantes. Ajusta f o salta a un armónico. Para cambiar la tensión fija, utiliza el modo Variar tensión y vuelve.":"Mantén f y L constantes. Ajusta T o salta a un armónico. Para elegir otra frecuencia fija, ajústala en Variar frecuencia y vuelve. El intervalo se adapta para incluir n = 1–8.";
       updateTag(); renderTable(); refresh(); drawGraph();
     }
-
     function updateTag() {
-      $("sw-tag").textContent = (state.mode === "length" ? "Variar longitud" : "Variar tensión") + " \u00B7 " + str().name;
+      $("sw-tag").textContent=(state.mode==="length"?"Variar longitud":state.mode==="frequency"?"Variar frecuencia":"Variar tensión")+" · "+str().name;
     }
     function updateMassLabel() {
-      $("sw-v-m").textContent = state.massG + " g \u00B7 " + fmt(tension(), 3) + " N";
+      $("sw-v-m").textContent=fmt(state.massG,2)+" g · "+fmt(tension(),5)+" N";
     }
-
-    $("sw-r-l").addEventListener("input", function () {
-      state.l = parseFloat(this.value); $("sw-v-l").textContent = fmt(state.l, 3) + " m"; refresh();
+    $("sw-r-l").addEventListener("input",function(){
+      if(state.mode!=="length")return;
+      state.l=+this.value;$("sw-v-l").textContent=fmt(state.l,3)+" m";updateRanges();refresh();
     });
-    $("sw-r-m").addEventListener("input", function () {
-      state.massG = parseInt(this.value, 10); updateMassLabel(); refresh();
-    });
-    $("sw-r-f").addEventListener("input", function () {
-      state.f = parseFloat(this.value); refresh();
-    });
+    $("sw-r-m").addEventListener("input",function(){setMass(sliderToMass(+this.value));});
+    $("sw-r-f").addEventListener("input",function(){setFrequency(+this.value);});
+    $("sw-f-minus").addEventListener("click",function(){setFrequency(state.f-0.1);});
+    $("sw-f-plus").addEventListener("click",function(){setFrequency(state.f+0.1);});
+    $("sw-m-minus").addEventListener("click",function(){setMass(state.massG-tensionStep()*1000/GACC);});
+    $("sw-m-plus").addEventListener("click",function(){setMass(state.massG+tensionStep()*1000/GACC);});
+    for(var h=1;h<=HMAX;h++){
+      var hb=document.createElement("button");hb.className="sw-pick";hb.dataset.n=h;hb.textContent=h===1?"1 · fundamental":String(h);hb.setAttribute("aria-pressed","false");
+      hb.addEventListener("click",function(){jumpHarmonic(+this.dataset.n);});
+      $("sw-harmonic-buttons").appendChild(hb);
+    }
+    function adjacent(dir){
+      var k=state.f/fundamental(),r=Math.round(k);
+      var n=Math.abs(k-r)<1e-8?r+dir:dir<0?Math.floor(k):Math.ceil(k);
+      jumpHarmonic(n);
+    }
+    $("sw-prev").addEventListener("click",function(){adjacent(-1);});
+    $("sw-next").addEventListener("click",function(){adjacent(1);});
     $("sw-balance-btn").addEventListener("click", measureMu);
     $("sw-record").addEventListener("click", recordReading);
     $("sw-clear").addEventListener("click", function () {
-      if (state.mode === "length") state.dataLength = []; else state.dataTension = [];
+      curData().length=0;
       renderTable(); drawGraph();
     });
 
@@ -767,7 +811,7 @@
     new ResizeObserver(function () { drawGraph(); }).observe($("sw-graph-stage"));
 
     /* init */
-    setMode("length");
+    setMode("frequency");
     updateMassLabel();
     updateTag();
     renderTable();
@@ -777,7 +821,7 @@
   })();
   </script>
 </div>
-<footer>Simulador original: <a href="https://www.drjonesphysics.com/stationary-waves">Dr Jones Physics</a>. Traducción al castellano para uso educativo. Derechos reservados al autor original.</footer>
+<footer>Simulador original: <a href="https://www.drjonesphysics.com/stationary-waves">Dr Jones Physics</a>. Traducción y adaptación al castellano para uso educativo. Derechos reservados al autor original.</footer>
 
 <script src="/iesmajuelo/shared/recurso-ayuda.js?v=1" data-info="info.md" data-prompt="prompt.md"></script>
 </body>
