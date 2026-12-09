@@ -5,6 +5,7 @@ Simulación para Física de 2.º de Bachillerato. El objetivo es interpretar y(x
 ## Cómo utilizarla
 
 - Observa el perfil azul fijo, el multiplicador naranja y la cuerda verde resultante. Ambas gráficas espaciales tienen la misma escala.
+- En el panel 2, la línea gris fina representa el perfil espacial fijo superpuesto a la cuerda verde. Compara ambos perfiles: coinciden para +1, se invierten entre sí para −1 y la cuerda verde se aplana para 0. En los instantes intermedios se aprecia la reducción de escala.
 - Pulsa Reproducir o modifica el instante mediante el deslizador. Puedes avanzar o retroceder un octavo del periodo.
 - Usa los nueve botones de 0 a T, separados por T/8, para comparar los instantes característicos.
 - Compara las ordenadas de los puntos P, R, Q y S: todas se multiplican por el mismo número. Sus valores se expresan en unidades de A.

@@ -13,6 +13,7 @@ Crea una aplicación web didáctica en español para Física de 2.º de Bachille
 ## Diseño e interacción
 
 - Disposición principal: gráfica espacial fija azul × recuadro naranja con valor numérico grande de sin(ωt) = gráfica resultante verde.
+- Superpón en el panel resultante el perfil espacial fijo 2A cos(kx), en gris, con línea continua fina de 1,6 y detrás de la curva verde de 3,3, usando idénticos ejes y escala. Conserva la referencia gris incluso cuando la cuerda queda horizontal; añade una leyenda discreta que distinga ambas curvas.
 - Reserva espacio suficiente al multiplicador para sus signos y decimales; adapta la disposición en móviles. No permitas desbordamientos.
 - Mantén una gráfica temporal secundaria pequeña con un único punto marcado y proyección sobre el eje vertical.
 - Cuatro operaciones numéricas sincronizadas en unidades de A. Explica la inversión del perfil, la reducción de escala y la anulación total.
