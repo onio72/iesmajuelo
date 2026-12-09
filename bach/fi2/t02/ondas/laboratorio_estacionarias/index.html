@@ -309,7 +309,7 @@
 
     var TWO_PI = Math.PI * 2;
     var GACC = 9.81;
-    var Q = 9;                  // resonance sharpness
+    var Q = 9;                  // modal linewidth approximately constant relative to harmonic spacing
     function $(id) { return document.getElementById(id); }
     function fmt(x, d) { return (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace(".", ","); }
     function gaussian() {
@@ -361,7 +361,7 @@
         massMin = Math.min(1,state.massG);
         massMax = Math.max(1500,state.massG);
       }
-      freqMax = Math.ceil(HMAX * fundamental() * 10) / 10;
+      freqMax = HMAX * fundamental();
       if(state.mode !== "tension") state.f=clamp(state.f,0,freqMax);
       else freqMax=Math.max(freqMax,state.f);
       $("sw-r-f").max = freqMax;
@@ -395,7 +395,7 @@
       var n = Math.max(1, Math.round(f / f0));
       var fn = n * f0;
       var ratio = f / fn;
-      var R = 1 / Math.sqrt(1 + Math.pow(Q * (ratio - 1 / ratio), 2));
+      var R = 1 / Math.sqrt(1 + Math.pow(Q * n * (ratio - 1 / ratio), 2));
       return { n: n, R: R, fn: fn, f0: f0 };
     }
 
