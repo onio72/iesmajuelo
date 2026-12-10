@@ -2,3 +2,6 @@
 Recurso independiente basado en la plantilla del MAS v10, enunciados del listado de 18 preguntas y capturas facilitadas por Antonio. Categorías y criterios en info.txt. Se utiliza cuestiones.css y base.css v1.0.0 locales por predominar la evaluación mediante preguntas. Azul/rojo identifican ondas comparadas, con línea continua/discontinua. Corrección con soluciones al final por petición expresa. Nuevo identificador SCORM y sesión independiente del MAS. Se recrean gráficos/animaciones mediante SVG sin dependencias GeoGebra. No se replica literalmente la interfaz antigua.
 
 Pruebas: 8000 preguntas generadas; 400 bloques de 20 categorías; {"choice":3366,"number":3622,"drag":200,"match":760,"multi":52}; SVG sin valores inválidos; syntax JS. Comprobación real en navegador y Moodle pendiente.
+
+Versión 1.1: elección gráfica de P y Q como en captura, variación de frecuencia en problemas directos, distinción de relaciones en emparejamientos y datos de comparación en corrección. Se mantienen los intentos previos con versión 2 interna; los nuevos usan versión 3.
+Pruebas v1.1: 7200 preguntas, 360 bloques, 60 gráficos P/Q, 1800 preguntas anteriores idénticas. Pendiente navegador y Moodle.
