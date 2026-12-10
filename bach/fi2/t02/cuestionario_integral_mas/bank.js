@@ -38,7 +38,7 @@ case 15:{let v=int(1,7),phase=pick([0,pi/2,pi,3*pi/2]);if(r()<.5){let degree=pic
 }
 }
 function key(q){return q.stem+"|"+JSON.stringify(q.visual)+"|"+(q.type==="match"?q.rows.join("|"):"")}
-function make(seed,index,previous){let q;for(let i=0;i<60;i++){q=gen(seed,index,i);if(!previous.has(key(q)))break}previous.add(key(q));return q}
+function make(seed,index,previous){let q;for(let i=0;i<60;i++){q=gen(seed,index,i);if(!previous.has(key(q)))break}previous.add(key(q));if(q.cat===3){let asked=q.stem.split("Calcula ")[1];let wording=({"la elongación inicial.":"Calcula la elongación inicial.","el valor de amplitud.":"Calcula el valor de la amplitud.","el valor de período.":"Calcula el valor del período.","el valor de frecuencia.":"Calcula el valor de la frecuencia.","el valor de frecuencia angular.":"Calcula el valor de la frecuencia angular."})[asked];q={...q,stem:"En la gráfica se representa la elongación de un movimiento armónico simple en función del tiempo. "+(wording||asked)}}if(q.cat===2)q={...q,stem:q.stem.replace("Observa las dos gráficas de elongación frente al tiempo.","En la gráfica se representa la elongación de dos movimientos armónicos simples en función del tiempo.")};return q}
 function judge(q,a){if(q.type==="number"){const raw=String(a).trim().replace(/,/g,".").replace(/−/g,"-");return raw!==""&&Number.isFinite(Number(raw))&&Math.abs(Number(raw)-q.correct)<0.005000001}return String(q.correct)===String(a)}
 function answer(q,a){if(q.type==="number")return String(a)+(q.unit?" "+q.unit:"");if(q.type==="match")return q.rows.map((v,i)=>v+" → "+(q.opts[Number(String(a)[i])]||"Sin responder")).join("\n");return q.opts[Number(a)]||"Sin responder"}
 return {cats,rng,gen,make,key,judge,answer,fmt}
