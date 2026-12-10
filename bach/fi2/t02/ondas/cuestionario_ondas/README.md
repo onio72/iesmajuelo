@@ -5,3 +5,6 @@ Pruebas: 8000 preguntas generadas; 400 bloques de 20 categorías; {"choice":3366
 
 Versión 1.1: elección gráfica de P y Q como en captura, variación de frecuencia en problemas directos, distinción de relaciones en emparejamientos y datos de comparación en corrección. Se mantienen los intentos previos con versión 2 interna; los nuevos usan versión 3.
 Pruebas v1.1: 7200 preguntas, 360 bloques, 60 gráficos P/Q, 1800 preguntas anteriores idénticas. Pendiente navegador y Moodle.
+
+Versión 1.2: reemplaza la categoría 8 por 18 familias de identificación de magnitudes sobre expresiones completas. Fracciones, radicales y líneas vectoriales; arrastre y alternativa táctil/teclado mediante selección y pulsación. Permite recolocar o restablecer etiquetas antes de comprobar. Todas correctas = +1; cualquier error = −1. PDF reproduce el esquema y las correspondencias. En pantallas estrechas se puede desplazar horizontalmente el esquema. Nuevos intentos internos v4; anteriores v2/v3 conservan su generador y denominación de categoría. No cambia la puntuación ni las otras 19 categorías.
+Pruebas v1.2: 4320 preguntas, 216 bloques completos, 216 ejercicios de fórmulas con las 18 familias y 960 preguntas antiguas reconstruidas idénticamente. Comprobación estructural de SVG y de claves. Pendiente navegador real y Moodle.
