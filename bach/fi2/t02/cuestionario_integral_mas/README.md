@@ -15,3 +15,5 @@ Versión 3: energías instantáneas y máximas diferenciadas; emparejamiento con
 
 Versión 4: cuatro combinaciones de funciones por rotación aleatoria de cuatro ciclos; diferencias de fase no reducidas módulo 2π, distractores de fase/amplitud/frecuencia; corrección numérica por valor con redondeo a centésimas solo cuando necesario. Generador de versiones anteriores preservado. HTML identifica v4 y carga archivos versionados nuevos.
 Pruebas v4: 8000 preguntas generadas; 500 equivalencias verificadas por evaluación independiente de las ecuaciones en cinco instantes; 3929 respuestas numéricas verificadas (incluidos 1725 resultados enteros). 8000 comparaciones de reconstrucción de v3 idénticas. Pendiente prueba visual y Moodle.
+
+Versión 4.1: raíces en pantalla e informe HTML representadas con gancho SVG, barra horizontal y fracción apilada; el PDF dibuja el radical y su barra mediante Canvas. No modifica banco, semillas ni puntuación; conserva el intento v4.
