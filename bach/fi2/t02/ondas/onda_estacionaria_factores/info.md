@@ -5,7 +5,7 @@ Simulación para Física de 2.º de Bachillerato. El objetivo es interpretar y(x
 ## Orientación de la interfaz
 
 - Las preguntas se resaltan en naranja y las opciones pulsan brevemente hasta contestar. Puedes saltar la introducción en cualquier momento para explorar la ecuación.
-- Al entrar en el simulador, una guía contextual de seis pasos explica el selector, el factor espacial, el temporal, la cuerda, los instantes y Más info. Puedes avanzar, retroceder, cerrar y volver a abrir la guía.
+- Al entrar en el simulador, una guía contextual de siete pasos explica el selector, el factor espacial, el temporal, la cuerda, los instantes, Más info y la autoevaluación. Puedes avanzar, retroceder, cerrar y volver a abrir la guía.
 - El selector de expresiones comienza plegado. Los controles de tiempo están inmediatamente debajo de las gráficas. Pulsa Más info para desplegar las operaciones de los cuatro puntos y la gráfica temporal.
 - La cuerda instantánea se dibuja en verde con mayor grosor; el perfil de referencia sigue siendo gris fino discontinuo.
 
@@ -36,3 +36,9 @@ Los nodos permanecen inmóviles. Los vientres consecutivos vibran en oposición 
 Modelo ideal del simulador matemático: cuerda de longitud 2λ, con extremos fijos en −λ/4 y 7λ/4 para coseno espacial, o en 0 y 2λ para seno espacial.
 
 Autor: Antonio González García · Física y Química · IES El Majuelo.
+
+## Autoevaluación final
+
+- Pulsa Comprueba lo que has aprendido después de explorar la ecuación. Ocho preguntas, una por pantalla, con opciones barajadas y feedback inmediato.
+- Distingue la amplitud local (valor absoluto del factor espacial), la frecuencia y el periodo comunes, los nodos permanentes y la anulación temporal de la elongación de toda la cuerda.
+- Al finalizar, consulta los aciertos sobre ocho y los conceptos que conviene repasar. Puedes repetir o volver al simulador en cualquier momento, conservando la expresión y el instante seleccionados.
