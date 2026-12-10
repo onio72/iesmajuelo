@@ -12,7 +12,7 @@ Simulación para Física de 2.º de Bachillerato. El objetivo es interpretar y(x
 ## Introducción guiada
 
 - Observa cómo una perturbación comienza a propagarse desde el foco izquierdo. En la primera experiencia la cuerda continúa fuera de la zona visible; en la segunda, la onda se refleja en un extremo fijo.
-- Responde a las siete preguntas y lee la explicación de cada respuesta. Puedes pausar y repetir las experiencias. La introducción usa un modelo ideal de onda incidente y reflejada con inversión en el extremo fijo; el foco ideal mantiene la onda incidente y no se modelan reflexiones adicionales a la izquierda.
+- Responde a las siete preguntas y lee la explicación de cada respuesta. Las opciones de todas las preguntas se barajan cada vez que se presentan, tanto en la introducción como en la autoevaluación final. Puedes pausar y repetir las experiencias. La introducción usa un modelo ideal de onda incidente y reflejada con inversión en el extremo fijo; el foco ideal mantiene la onda incidente y no se modelan reflexiones adicionales a la izquierda.
 - Al terminar, accede al simulador matemático. El selector permite elegir las cuatro combinaciones de seno o coseno espacial y temporal. El origen se sitúa en un nodo para seno espacial y en un vientre para coseno espacial.
 
 ## Cómo utilizarla

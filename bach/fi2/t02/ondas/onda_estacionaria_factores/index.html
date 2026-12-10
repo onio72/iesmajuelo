@@ -149,7 +149,7 @@ function showQuestion(){
  $('introWaiting').hidden=true;$('introQuestion').hidden=false;
  $('questionCount').textContent='Pregunta '+(qIndex+1)+' de '+questions.length;
  $('questionText').textContent=item.q;$('introFeedback').hidden=true;$('introNext').hidden=true;$('introBridge').hidden=true;
- const options=item.a.map((label,index)=>({label,index}));if(qIndex===5){for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}}
+ const options=shuffleAnswers(item);
  $('introAnswers').replaceChildren();options.forEach(({label,index})=>{const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.dataset.answer=String(index);btn.classList.add('attention');btn.addEventListener('click',()=>answerQuestion(index));$('introAnswers').append(btn)});
 }
 function answerQuestion(index){
@@ -218,12 +218,12 @@ const finalBank=[
  {q:'¿Cada cuánto tiempo vuelve toda la cuerda a la posición de equilibrio?',a:['Cada periodo T.','Cada cuarto de periodo T/4.','Cada medio periodo T/2.'],correct:2,why:'El seno o coseno temporal tiene dos ceros por periodo. Los instantes de equilibrio simultáneo están separados por T/2, independientemente de la fase inicial.',topic:'Periodicidad del equilibrio simultáneo.'}
 ];
 let finalIndex=0,finalScore=0,finalAnswered=false,finalMissed=[];
-function finalShuffle(item){const a=item.a.map((label,index)=>({label,index}));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function shuffleAnswers(item){const a=item.a.map((label,index)=>({label,index}));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function showFinalQuestion(){
  finalAnswered=false;const item=finalBank[finalIndex];$('finalCount').textContent='Pregunta '+(finalIndex+1)+' de '+finalBank.length;
  $('finalProgress').replaceChildren();for(let i=0;i<finalBank.length;i++){const span=document.createElement('span');span.className=i<finalIndex?'done':i===finalIndex?'current':'';$('finalProgress').append(span)}
  $('finalQuestion').textContent=item.q;$('finalAnswers').replaceChildren();$('finalFeedback').hidden=true;$('finalNext').hidden=true;
- finalShuffle(item).forEach(({label,index})=>{const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.dataset.answer=String(index);btn.classList.add('attention');btn.addEventListener('click',()=>answerFinal(index));$('finalAnswers').append(btn)});
+ shuffleAnswers(item).forEach(({label,index})=>{const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.dataset.answer=String(index);btn.classList.add('attention');btn.addEventListener('click',()=>answerFinal(index));$('finalAnswers').append(btn)});
 }
 function answerFinal(index){
  if(finalAnswered||$('finalQuiz').hidden)return;finalAnswered=true;const item=finalBank[finalIndex],ok=index===item.correct;
