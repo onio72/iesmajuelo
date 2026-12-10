@@ -1,0 +1,4 @@
+# Movimiento ondulatorio · Cuestionario (SCORM 1.2)
+Recurso independiente basado en la plantilla del MAS v10, enunciados del listado de 18 preguntas y capturas facilitadas por Antonio. Categorías y criterios en info.txt. Se utiliza cuestiones.css y base.css v1.0.0 locales por predominar la evaluación mediante preguntas. Azul/rojo identifican ondas comparadas, con línea continua/discontinua. Corrección con soluciones al final por petición expresa. Nuevo identificador SCORM y sesión independiente del MAS. Se recrean gráficos/animaciones mediante SVG sin dependencias GeoGebra. No se replica literalmente la interfaz antigua.
+
+Pruebas: 8000 preguntas generadas; 400 bloques de 20 categorías; {"choice":3366,"number":3622,"drag":200,"match":760,"multi":52}; SVG sin valores inválidos; syntax JS. Comprobación real en navegador y Moodle pendiente.
