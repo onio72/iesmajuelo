@@ -2,18 +2,24 @@
 
 Crea una aplicación web didáctica en español para Física de 2.º de Bachillerato que permita visualizar la ecuación y(x,t) = 2A cos(kx) · sin(ωt). Utiliza HTML, CSS, JavaScript y SVG, sin bibliotecas de gráficos externas.
 
+## Introducción guiada obligatoria
+
+- Empieza con la cuerda horizontal, foco izquierdo oscilante y una onda armónica causal que se propaga hacia la derecha. En la primera experiencia no hay reflexión; en la segunda hay un extremo derecho fijo y reflexión con inversión de fase. Usa L = 2,25λ en la introducción, con onda incidente A sin[2π(t/T − x/λ)] solo tras su llegada y onda reflejada −A sin[2π(t/T − (2L − x)/λ)] solo tras su llegada. El foco ideal no produce reflexiones adicionales a la izquierda.
+- Presenta tres preguntas de la onda viajera una vez que la perturbación recorra la región visible (tipo de onda, puntos inmóviles, diferencias de frecuencia). Después de la reflexión completa, cuatro preguntas sobre la onda estacionaria (si es viajera, puntos inmóviles, nombre de los nodos y equilibrio simultáneo). Feedback explicativo tanto si aciertan como si fallan. Pausa y repetición. Tras la séptima pregunta, muestra la transición a la ecuación.
+- Añade un selector de cuatro variantes: seno/coseno espacial combinado con seno/coseno temporal. Actualiza fórmulas, curvas, posiciones de nodos, ejes y ejemplos; para seno espacial desplaza el intervalo y los puntos λ/4. Conserva la longitud 2λ y extremos fijos. Con coseno temporal los extremos y ceros están intercambiados respecto al seno temporal.
+
 ## Modelo físico
 
 - Define k = 2π/λ y ω = 2π/T. Usa x/λ como coordenada y t/T como fase temporal.
 - Cuerda ideal con extremos fijos en x/λ = −0,25 y 1,75, longitud 2λ, cuatro vientres y cinco nodos. El origen coincide con un vientre.
 - Perfil fijo 2A cos(kx); perfil instantáneo 2A cos(kx) sin(ωt). Las ordenadas de ambas gráficas espaciales deben compartir exactamente la misma escala.
-- El seno temporal es un único escalar en cada instante, no una segunda gráfica espacial. Su valor multiplica simultáneamente todas las ordenadas.
+- La función temporal, seno o coseno, es un único escalar en cada instante, no una segunda gráfica espacial. Su valor multiplica simultáneamente todas las ordenadas.
 - Muestra ejemplos en P, R, Q y S, con x/λ = 0, 1/6, 1/2 y 2/3 y ordenadas espaciales +2A, +A, −2A y −A.
 
 ## Diseño e interacción
 
-- Disposición principal: gráfica espacial fija azul × recuadro naranja con valor numérico grande de sin(ωt) = gráfica resultante verde.
-- Superpón en el panel resultante el perfil espacial fijo 2A cos(kx), en gris, con línea discontinua fina de 1,6 (trazos de 6 y espacios de 4) y detrás de la curva verde de 3,3, usando idénticos ejes y escala. Conserva la referencia gris incluso cuando la cuerda queda horizontal; añade una leyenda discreta que distinga ambas curvas.
+- Disposición principal: gráfica espacial fija azul × recuadro naranja con valor numérico grande de la función temporal = gráfica resultante verde.
+- Superpón en el panel resultante el perfil espacial fijo 2A cos(kx) o 2A sin(kx), en gris, con línea discontinua fina de 1,6 (trazos de 6 y espacios de 4) y detrás de la curva verde de 3,3, usando idénticos ejes y escala. Conserva la referencia gris incluso cuando la cuerda queda horizontal; añade una leyenda discreta que distinga ambas curvas.
 - Reserva espacio suficiente al multiplicador para sus signos y decimales; adapta la disposición en móviles. No permitas desbordamientos.
 - Mantén una gráfica temporal secundaria pequeña con un único punto marcado y proyección sobre el eje vertical.
 - Cuatro operaciones numéricas sincronizadas en unidades de A. Explica la inversión del perfil, la reducción de escala y la anulación total.
@@ -24,4 +30,4 @@ Crea una aplicación web didáctica en español para Física de 2.º de Bachille
 
 ## Comprobaciones
 
-En 0, T/2 y T toda la cuerda debe estar horizontal; en T/4 coincide con el perfil espacial y en 3T/4 se invierte. En los cuatro octavos restantes la escala vertical es √2/2, positiva durante la primera mitad del ciclo y negativa durante la segunda. Los nodos nunca se desplazan. Comprueba los controles, el ajuste del multiplicador y la accesibilidad de los botones en escritorio y móvil.
+Para seno temporal, en 0, T/2 y T toda la cuerda debe estar horizontal; en T/4 coincide con el perfil espacial y en 3T/4 se invierte. En los cuatro octavos restantes la escala vertical es √2/2, positiva durante la primera mitad del ciclo y negativa durante la segunda. Los nodos nunca se desplazan. Comprueba los controles, el ajuste del multiplicador y la accesibilidad de los botones en escritorio y móvil.
