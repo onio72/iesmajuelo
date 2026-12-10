@@ -189,7 +189,7 @@ case 14:{if(version>=8){
    // Cálculo inverso con una sola variable; los objetivos T, f, ω son apropiados para despejar.
    const inv=pick([["el período",.5,-.5],["la frecuencia",-.5,.5],["la frecuencia angular",-.5,.5]]);
    const j=pick([0,1]),desired=pick([.5,2,3]),exp=inv[j+1],answer=Math.pow(desired,1/exp),fixed=names.filter((_,i)=>i!==j);
-   return {...num("En un oscilador masa-muelle ideal se quiere que "+inv[0]+" "+readable(desired)+", manteniendo constantes "+join(fixed)+". ¿Por qué factor debe multiplicarse "+names[j]+"?",answer,"","T = 2π√(m/k); f = 1/T; ω = √(k/m). Se despeja la magnitud que se desea modificar."),subfamily:"inverse",controlTarget:inv[0],controlFactors:null};
+   return {...num("En un oscilador masa-muelle ideal se quiere "+(desired===.5?"reducir a la mitad":desired===2?"duplicar":"triplicar")+" "+inv[0]+", manteniendo constantes "+join(fixed)+". ¿Por qué factor debe multiplicarse "+names[j]+"?",answer,"","T = 2π√(m/k); f = 1/T; ω = √(k/m). Se despeja la magnitud que se desea modificar."),subfamily:"inverse",controlTarget:inv[0],controlFactors:null};
  }
  let count=mode==="single"?1:mode==="double"?2:mode==="triple"?3:pick([1,2,3]);
  for(let j of changeIds.slice(0,count))f[j]=pick(factors);
@@ -204,7 +204,7 @@ case 14:{if(version>=8){
  }
  if(atX)stem+=" Compara ambos estados para la misma elongación no nula, de módulo igual a la cuarta parte de la amplitud "+(mode==="comparison"?"del oscilador 1":"inicial")+".";
  if(["Em","Epmax","Ep"].includes(id))stem+=" Toma como referencia de energía potencial nula la posición de equilibrio.";
- stem+=mode==="comparison"?" ¿Qué cociente se obtiene al dividir el valor de "+label.replace(/^el /,"").replace(/^la /,"")+" del oscilador 2 entre el del oscilador 1?":" ¿Por qué factor se multiplica "+label+"?";
+ stem+=mode==="comparison"?" ¿Qué cociente se obtiene al dividir "+label+" del oscilador 2 entre su valor en el oscilador 1?":" ¿Por qué factor se multiplica "+label+"?";
  let why=formula+". Factores de cambio: m₂/m₁ = "+fmt(f[0])+", k₂/k₁ = "+fmt(f[1])+", A₂/A₁ = "+fmt(f[2])+"."+(atX?" La elongación permanece fija: |x| = A₁/4.":"")+" Cociente final/inicial = "+fmt(answer)+".";
  return {...num(stem,answer,"",why),subfamily:actualMode,controlTarget:id,controlFactors:f};
 }if(version>=7){
