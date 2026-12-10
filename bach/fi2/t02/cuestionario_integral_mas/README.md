@@ -10,3 +10,5 @@ Estilos: cuestiones.css y base.css v1, copiados del repositorio por tratarse de 
 Ajuste de interfaz: el campo numérico y su unidad comparten un contenedor flex sin salto de línea; el campo se reduce en pantallas estrechas y la unidad mantiene su texto unido. Pendiente de comprobación visual en navegador.
 
 Actualización: reglas de aprobado por cobertura, diálogo de puntuación, enunciados de lectura de gráficas revisados y calculadora común v1.0.0 copiada sin cambios. Los intentos SCORM previos conservan su regla original por compatibilidad. La vista web usa una nueva clave de sesión para empezar con las reglas nuevas.
+
+Versión 3: energías instantáneas y máximas diferenciadas; emparejamiento con referencia seno/coseno y sin energías máximas como distractores de energía mecánica; argumentos decimales o múltiplos de π simplificados; redacción completa de enunciados, incluidas condiciones iniciales; versiones anteriores preservadas. Archivos activos bank-v3.js y app-v3.js para evitar caché.
