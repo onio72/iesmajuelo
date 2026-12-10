@@ -1,11 +1,12 @@
-# ¿Qué muelle es?
+# ¿Qué muelle es? · Entrenamiento
 
 Asocia cada muelle con su ecuación o gráfica correspondiente.
 
 ## Experimenta paso a paso
 
-- Observa los dos muelles. Los seis tipos de reto (ecuaciones y gráficas de elongación, velocidad y aceleración) aparecen mezclados automáticamente, en orden aleatorio. Usa pausa y pasos para comparar.
+- Elige el tipo de reto o la opción aleatoria. Observa los dos muelles y usa pausa y pasos para comparar.
 - Selecciona un muelle y su representación (o al revés); la otra asociación es automática. Pulsa Comprobar y pasa a otro ejercicio.
+- Puedes reiniciar la puntuación. No se envía ninguna nota a Moodle.
 
 ## Qué debes comprender
 
