@@ -1,4 +1,4 @@
-# Nodos y vientres de una onda estacionaria
+# Nodos y vientres · Entrenamiento
 
 Actividad de Física de 2.º de Bachillerato para aprender a calcular las posiciones de los nodos y los vientres y practicar con ecuaciones aleatorias.
 
@@ -25,8 +25,8 @@ Actividad de Física de 2.º de Bachillerato para aprender a calcular las posici
 - Dos respuestas correctas con dos pistas: +0,50 puntos.
 - Una o ambas respuestas incorrectas: −1 punto.
 - La nota se mantiene entre 0 y 10. Se muestra en rojo por debajo de 5 y en verde a partir de 5.
-- El reto se completa con 10 puntos. Si necesitas terminar antes, pulsa Abandonar cuestionario y confirma. Se conserva la puntuación final; puedes consultar de nuevo la explicación. En modo web puedes empezar un nuevo cuestionario; en Moodle, un nuevo intento depende de su configuración.
-- En Moodle, el paquete SCORM 1.2 comunica la calificación en una escala de 0 a 100 y conserva el progreso. El aprobado corresponde a 50/100.
+- El reto se completa con 10 puntos. Si necesitas terminar antes, pulsa Abandonar cuestionario y confirma. Se conserva la puntuación final; puedes consultar de nuevo la explicación. Puedes empezar un nuevo entrenamiento.
+- Esta versión es exclusivamente de entrenamiento: no comunica notas a Moodle. Para evaluar, utiliza la versión Cuestionario (SCORM 1.2).
 
 ## Autoría
 

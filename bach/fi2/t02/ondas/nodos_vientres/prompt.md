@@ -1,4 +1,4 @@
-# Prompt de reconstrucción — Nodos y vientres de una onda estacionaria
+# Prompt de reconstrucción — Nodos y vientres · Entrenamiento
 
 Crea una aplicación web didáctica en español para Física de 2.º de Bachillerato, con HTML, CSS, JavaScript y SVG, adaptable a pantallas de ordenador y móvil. El objetivo es aprender y practicar el cálculo de las posiciones de nodos y vientres de una onda estacionaria. Conserva la atribución: Antonio González García, profesor de Física y Química, IES El Majuelo, Gines (Sevilla).
 
@@ -25,13 +25,9 @@ Crea una aplicación web didáctica en español para Física de 2.º de Bachille
 
 - Nota acumulada de 0 a 10, roja por debajo de 5 y verde desde 5. Dos respuestas correctas: +1. Si alguna falla: −1. Limita la nota al intervalo [0,10].
 - Pista 1: identificar el factor espacial y las condiciones 0 y ±1; reduce la recompensa a 0,75. Pista 2: proporcionar las fórmulas generales; reduce la recompensa a 0,50. Confirma la penalización antes de cada pista.
-- Durante el cuestionario oculta la explicación inicial y los botones Info e IA para impedir que el estudiante consulte las fórmulas sin penalización. Solo vuelven al alcanzar 10 o abandonar el intento con confirmación. Al abandonar, conserva la nota y no permitas reanudar ese intento. En modo web permite iniciar un nuevo cuestionario desde cero; en Moodle respeta la gestión de intentos del LMS.
+- Durante el cuestionario oculta la explicación inicial y los botones Info e IA para impedir que el estudiante consulte las fórmulas sin penalización. Solo vuelven al alcanzar 10 o abandonar el intento con confirmación. Al abandonar, conserva la nota y no permitas reanudar ese intento. Permite iniciar un nuevo entrenamiento desde cero.
 - Mantén visible el progreso y el número de ejercicios correctos y realizados.
 
-## Integración y SCORM
+## Integración
 
-- En GitHub Pages integra los botones comunes ⓘ Info y ✦ IA con /iesmajuelo/shared/recurso-ayuda.js, data-info="info.md" y data-prompt="prompt.md". Info abre instrucciones; IA permite consultar, copiar y descargar el prompt reconstruido de la versión actual. No presentes este texto como el prompt original literal.
-- No muestres ningún enlace ni botón de descarga del SCORM en la aplicación. Mantén el ZIP en el repositorio para el profesorado.
-- Empaqueta una versión autónoma SCORM 1.2 con imsmanifest.xml en la raíz, index.html, info.md, prompt.md y copia local del componente recurso-ayuda.js; declara los recursos en el manifiesto.
-- Detecta la API SCORM 1.2 en ventanas padre o opener, inicializa, comunica score.raw de 0 a 100 con mínimo 0 y máximo 100, aprobado desde 50, conserva el estado en suspend_data y realiza commit y finish. Si se abandona sin aprobar marca failed. La versión web debe funcionar sin Moodle.
-- Comprueba que las cuatro fórmulas son correctas para los primeros cinco índices, la transición entre fases, el límite de nota, la ocultación de ayudas externas durante el intento y la coherencia entre la versión web y la versión empaquetada.
+- Incluye los botones Info e IA con los recursos locales. El entrenamiento es exclusivamente web y no envía notas a Moodle. Mantén la explicación y los ejercicios de práctica.
