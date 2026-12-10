@@ -31,3 +31,7 @@ Crea una aplicación web didáctica en español para Física de 2.º de Bachille
 ## Comprobaciones
 
 Para seno temporal, en 0, T/2 y T toda la cuerda debe estar horizontal; en T/4 coincide con el perfil espacial y en 3T/4 se invierte. En los cuatro octavos restantes la escala vertical es √2/2, positiva durante la primera mitad del ciclo y negativa durante la segunda. Los nodos nunca se desplazan. Comprueba los controles, el ajuste del multiplicador y la accesibilidad de los botones en escritorio y móvil.
+
+## Orientación y presentación
+
+Destaca las preguntas con fondo cálido y una pulsación suave y temporal de sus opciones, desactivada tras responder y con respeto a preferencias de movimiento reducido. Permite saltar ambas experiencias directamente al simulador en cualquier momento. Baraja Vientres, Nodos y Crestas en cada intento, conservando la identidad de la respuesta correcta. Selector de ecuaciones inicialmente plegado, con llamada de atención breve, sin abrirlo ni enfocarlo automáticamente. Guía contextual no modal de seis pasos: selector, factor espacial, factor temporal, cuerda, instantes, Más info; controles anterior, siguiente, cerrar y reabrir. Dibuja la cuerda verde con grosor 5,5, conserva el perfil gris discontinuo de 1,6. Sitúa los controles inmediatamente tras las gráficas, destaca los nueve instantes y oculta inicialmente los ejemplos y la gráfica temporal, accesibles mediante Más info.

@@ -2,6 +2,13 @@
 
 Simulación para Física de 2.º de Bachillerato. El objetivo es interpretar y(x,t) = 2A cos(kx) · sin(ωt) como el producto de un perfil espacial por un único número que cambia con el tiempo.
 
+## Orientación de la interfaz
+
+- Las preguntas se resaltan en naranja y las opciones pulsan brevemente hasta contestar. Puedes saltar la introducción en cualquier momento para explorar la ecuación.
+- Al entrar en el simulador, una guía contextual de seis pasos explica el selector, el factor espacial, el temporal, la cuerda, los instantes y Más info. Puedes avanzar, retroceder, cerrar y volver a abrir la guía.
+- El selector de expresiones comienza plegado. Los controles de tiempo están inmediatamente debajo de las gráficas. Pulsa Más info para desplegar las operaciones de los cuatro puntos y la gráfica temporal.
+- La cuerda instantánea se dibuja en verde con mayor grosor; el perfil de referencia sigue siendo gris fino discontinuo.
+
 ## Introducción guiada
 
 - Observa cómo una perturbación comienza a propagarse desde el foco izquierdo. En la primera experiencia la cuerda continúa fuera de la zona visible; en la segunda, la onda se refleja en un extremo fijo.
