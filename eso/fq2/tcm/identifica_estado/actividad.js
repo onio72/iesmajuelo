@@ -1,6 +1,6 @@
 'use strict';
 const el = id => document.getElementById(id);
-let ronda;
+let ronda, historial, fin;
 const ayudaMuestra = el('ayuda').textContent;
 let escenas = [];
 const descriptions = [
@@ -27,6 +27,9 @@ function start() {
     state, temp:i<3 ? comun : comun+(Math.random()<0.5?-1:1)*(12+Math.floor(Math.random()*22))
   }));
   ronda=[];
+  historial=[];
+  fin=null;
+  el('pdf').hidden=el('detallePdf').hidden=el('errorPdf').hidden=true;
   const estadosComparados = shuffle([0,1,2]);
   const buscarMayor = shuffle([true,false,Math.random()<0.5]);
   const calientes = shuffle([0,1,Math.floor(Math.random()*2)]);
@@ -61,14 +64,16 @@ function showSample() {
   preparar('¿En qué estado está esta muestra?', ayudaMuestra);
   opcionesUnicas(estados, respuesta => {
     const correcto = respuesta === estados[state];
-    corregir(correcto, (correcto ? '' : 'Es '+estados[state].toLowerCase()+'. ')+descriptions[state]);
+    corregir(correcto, (correcto ? '' : 'Es '+estados[state].toLowerCase()+'. ')+descriptions[state], respuesta, estados[state],
+      'Temperatura de la muestra: '+temp+' °C.');
   });
   escenas=[crearEscena(el('scene'),state,Math.sqrt((temp+273.15)/293.15),false)];
 }
 function comparar({state,mayor,caliente}) {
   const tipo=['sólido','líquido','gaseoso'][state];
   const criterio=mayor?'mayor':'menor';
-  preparar('','Las dos muestras son de la misma sustancia en estado '+tipo+'. Observa el movimiento del conjunto de partículas.');
+  const contexto='Las dos muestras son de la misma sustancia en estado '+tipo+'.';
+  preparar('',contexto+' Observa el movimiento del conjunto de partículas.');
   const destacado=document.createElement('em');
   destacado.textContent=criterio;
   el('question').append('¿Qué muestra está a ',destacado,' temperatura?');
@@ -79,7 +84,7 @@ function comparar({state,mayor,caliente}) {
     const pista=state===0
       ? 'Sus partículas vibran con mayor amplitud alrededor de posiciones fijas.'
       : 'Sus partículas se desplazan más deprisa por término medio.';
-    corregir(respuesta===nombres[correcta], 'La muestra '+(caliente===0?'A':'B')+' está más caliente y la '+(caliente===0?'B':'A')+' está más fría. '+(caliente===0?'En A, ':'En B, ')+pista[0].toLowerCase()+pista.slice(1));
+    corregir(respuesta===nombres[correcta], 'La muestra '+(caliente===0?'A':'B')+' está más caliente y la '+(caliente===0?'B':'A')+' está más fría. '+(caliente===0?'En A, ':'En B, ')+pista[0].toLowerCase()+pista.slice(1), respuesta, nombres[correcta], contexto);
   });
 }
 function crearEscena(canvas,state,factor,par) {
@@ -186,7 +191,7 @@ function mostrarConcepto(q) {
   preparar(q.texto,instrucciones[q.modo]);
   const opciones=shuffle([...q.opciones]);
   if(q.modo==='una'){
-    opcionesUnicas(opciones,v=>corregir(v===q.solucion[0],q.exp));
+    opcionesUnicas(opciones,v=>corregir(v===q.solucion[0],q.exp,v,q.solucion[0]));
     return;
   }
   const multiple=q.modo==='varias', grupos=q.modo==='grupos';
@@ -217,9 +222,16 @@ function mostrarConcepto(q) {
   });
   revisar.onclick=()=>{
     const v=valores();
-    const correcto=multiple ? v.length===q.solucion.length && v.every(x=>q.solucion.includes(x)) :
-      v.every((x,i)=>x===q.solucion[grupos?q.opciones.indexOf(etiquetas[i]):i]);
-    corregir(correcto,q.exp);
+    // Las etiquetas de los grupos se barajan en cada intento.
+    const solucion=grupos ? etiquetas.map(t=>q.solucion[q.opciones.indexOf(t)]) : q.solucion;
+    const correcto=multiple ? v.length===solucion.length && v.every(x=>solucion.includes(x)) :
+      v.every((x,i)=>x===solucion[i]);
+    function formatear(lista) {
+      if(grupos) return lista.map((valor,i)=>etiquetas[i]+': '+valor.toLowerCase()).join(' · ');
+      if(multiple) return etiquetas.filter(t=>lista.includes(t)).join(' · ');
+      return lista.join(' < ');
+    }
+    corregir(correcto,q.exp,formatear(v),formatear(solucion));
   };
 }
 function updateScore() {
@@ -228,10 +240,23 @@ function updateScore() {
   el('nota').classList.toggle('aprobado',nota>=5);
   el('meter').value=current+Number(answered);
 }
-function corregir(ok,explicacion) {
+function corregir(ok,explicacion,respuesta,solucion,contexto='') {
   if(answered) return;
   answered=true;
   if(ok) score++;
+  const item=ronda[current];
+  const lienzos=item.modo==='par' ? ['a','b'] : item.modo ? [] : ['scene'];
+  historial.push({
+    pregunta:el('question').textContent, contexto, respuesta, solucion, ok, explicacion,
+    imagenes:lienzos.map(id=>{
+      const original=el(id), copia=original.cloneNode(false);
+      const ctx=copia.getContext('2d');
+      ctx.fillStyle='#122d40';
+      ctx.fillRect(0,0,copia.width,copia.height);
+      ctx.drawImage(original,0,0);
+      return copia;
+    })
+  });
   el('choices').querySelectorAll('input,select,button').forEach(c=>c.disabled=true);
   el('comprobar').hidden=true;
   const final=current===ronda.length-1;
@@ -239,10 +264,25 @@ function corregir(ok,explicacion) {
   el('result').textContent=(ok?'Correcto. ':'Incorrecto. ')+explicacion+(final?' Cuestionario terminado. Aciertos: '+score+' de '+ronda.length+'.':'');
   el('next').textContent='Siguiente pregunta';
   el('next').hidden=final;
-  if(final) el('result').focus();
+  if(final) {
+    fin=new Date();
+    el('pdf').hidden=el('detallePdf').hidden=false;
+    el('result').focus();
+  }
   else el('next').focus();
   updateScore();
 }
+el('pdf').onclick=()=>{
+  if(!fin || historial.length!==ronda.length) return;
+  el('errorPdf').hidden=true;
+  try {
+    descargarInforme(historial,score,el('nota').textContent,fin);
+  } catch(error) {
+    console.error(error);
+    el('errorPdf').textContent='No se ha podido generar el PDF. Vuelve a intentarlo sin recargar la página.';
+    el('errorPdf').hidden=false;
+  }
+};
 el('next').onclick=()=>{
   if(!answered || current>=ronda.length-1) return;
   current++;
