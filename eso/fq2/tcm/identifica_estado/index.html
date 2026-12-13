@@ -4,7 +4,10 @@
 <link rel="stylesheet" href="../../../../herramientas/estilos/v1/practica.css">
 <style>
 header nav,.sample{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header nav{margin-bottom:20px}.sample strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
+header nav{margin-bottom:20px}
+.edu-app .recurso-ayuda-btn{min-height:44px}
+.edu-app .recurso-ayuda-tools .recurso-ayuda-btn{min-width:52px}
+.sample strong{font-size:1.55rem;font-variant-numeric:tabular-nums}
 canvas{display:block;width:100%;height:auto;background:#122d40;border:3px solid #698895;border-radius:6px;margin:12px 0}
 #choices{display:grid;gap:8px}#choices button{padding:10px 14px}
 .edu-app #meter{width:100%;accent-color:var(--accent)}
@@ -18,7 +21,7 @@ summary{cursor:pointer}details{margin-top:14px}
 @media(max-width:500px){.edu-app .comparar .edu-panel{padding:12px}#pares{gap:6px}}
 </style></head>
 <body class="edu-app"><main class="edu-shell"><header class="edu-header">
-<nav><a href="../../">← Física y Química · 2.º ESO</a></nav>
+<nav class="wave-guide-titlebar"><a href="../../">← Física y Química · 2.º ESO</a></nav>
 <h1>¿Sólido, líquido o gas?</h1><p>Cada acierto suma la misma parte de la nota final.</p>
 <div class="sample"><strong id="counter"></strong><span>Calificación <strong id="nota">0</strong> / 10</span></div>
 <progress id="meter" aria-label="Preguntas resueltas" value="0"></progress></header>
@@ -42,4 +45,9 @@ summary{cursor:pointer}details{margin-top:14px}
 
 </section></div></main>
 <script src="preguntas.js"></script><script src="informe.js?v=1"></script><script src="actividad.js?v=informe1"></script>
+<script src="../../../../shared/recurso-ayuda.js?v=1" data-info="identifica_estado-info.md" data-prompt="identifica_estado-prompt.md"></script>
+<script>
+  const botonInfo = document.querySelector('header nav .recurso-ayuda-btn');
+  if (botonInfo) botonInfo.textContent = 'ⓘ Más info';
+</script>
 </body></html>
