@@ -189,7 +189,54 @@ const errors=new Set(); let current='root', view='temas', searching=false, loadi
 function readSection(){const rel=decodeURIComponent(location.pathname).slice(ROOT.length).replace(/(?:^|\/)index\.html$/,'').replace(/\/$/,'');return Object.keys(PATHS).find(k=>PATHS[k]===rel)||'root'}
 function validate(c,id){if(c.version!==1||!Array.isArray(c.groups))throw Error('Formato');const urls=new Set(),valid=new Set([...TYPES,...OTHER].map(t=>t[0]));for(const g of c.groups){if(typeof g.name!=='string'||Array.isArray(g.links)===Array.isArray(g.sections))throw Error('Grupo');for(const l of allLinks(g)){if(typeof l.name!=='string'||typeof l.url!=='string'||!/^https:\/\//.test(l.url)||urls.has(l.url)||!valid.has(l.didactica))throw Error('Recurso '+l.name);urls.add(l.url)}}return c.groups}
 async function load(id){try{const r=await fetch(sectionUrl(id)+'recursos.json?_catalogo='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);DATA[id].groups=validate(await r.json(),id);errors.delete(id)}catch(e){errors.add(id);console.error(id,e)}}
-const links=ls=>'<div class="links-grid">'+ls.map(l=>'<a class="link-item" target="_blank" rel="noopener" href="'+esc(l.url)+'"'+(l.description?' title="'+esc(l.description)+'"':'')+'>'+esc(l.name)+'</a>').join('')+'</div>';
+function resourceAttributes(href) {
+  const url = new URL(href, location.origin);
+  const local = url.origin === location.origin && url.pathname.startsWith(ROOT);
+  const behavior = local ? ' data-recurso' : ' target="_blank" rel="noopener"';
+  return 'href="' + esc(href) + '"' + behavior;
+}
+
+function links(items) {
+  return '<div class="links-grid">' + items.map(item => {
+    const title = item.description ? ' title="' + esc(item.description) + '"' : '';
+    return `<a class="link-item" ${resourceAttributes(item.url)}${title}>${esc(item.name)}</a>`;
+  }).join('') + '</div>';
+}
+
+// Solo durante la navegación se envía el origen. El enlace original se puede
+// copiar directamente. Cada pestaña recibe su propia vista del índice.
+function passMenu(event) {
+  const link = event.target.closest('a[data-recurso]');
+  if (!link || event.defaultPrevented || event.button > 1 || event.altKey) return;
+  const href = link.getAttribute('href');
+  const menu = new URL(urlFor(current, route()), location.origin);
+  if (searching) menu.searchParams.set('buscar', document.getElementById('searchInput').value);
+  link.hash = new URLSearchParams({menu: menu.pathname + menu.search + menu.hash}).toString();
+  setTimeout(() => link.setAttribute('href', href), 0);
+}
+
+function resourceKey(url) {
+  const {pathname, search} = new URL(url, location.origin);
+  return pathname.replace(/index\.html$/, '').replace(/\/pages\/[^/]+\.html$/, '/')
+    .replace('/eso/fq2/metodo_cientifico/material_lab/', '/fq2/material_lab/') + search;
+}
+
+function locateResource() {
+  const requested = route().startsWith('recurso=');
+  const ref = requested ? ROOT + new URLSearchParams(route()).get('recurso') : document.referrer;
+  if (!ref) return;
+  const key = resourceKey(ref);
+  const link = Array.from(document.querySelectorAll('a[data-recurso]')).find(a => resourceKey(a.href) === key);
+  if (requested) {
+    const path = link?.closest('details')?.dataset.path || '';
+    history.replaceState(history.state, '', urlFor(current, path));
+    syncAccordion();
+  }
+  if (link && link.getClientRects().length) {
+    link.focus({preventScroll:true});
+    link.scrollIntoView({block:'center'});
+  }
+}
 
 // Los directorios existentes identifican las materias. El fragmento identifica
 // la rama abierta sin pedir al servidor de GitHub Pages una ruta adicional.
@@ -241,7 +288,7 @@ function accordionItem(path, name, count, body, nested=false) {
 
 function cards(items) {
   return '<div class="grid">' + items.map(item =>
-    `<a class="card" style="text-decoration:none;color:inherit" href="${esc(item.url || sectionUrl(item.id))}">
+    `<a class="card" style="text-decoration:none;color:inherit" ${item.url ? resourceAttributes(item.url) : 'href="' + esc(sectionUrl(item.id)) + '"'}>
       <div class="card-icon">${esc(item.icon)}</div><h2>${esc(item.title)}</h2><p>${esc(item.desc)}</p></a>`
   ).join('') + '</div>';
 }
@@ -361,23 +408,38 @@ async function init() {
   current = readSection();
   const url = new URL(location.href);
   url.searchParams.delete('_catalogo');
+  const query = url.searchParams.get('buscar');
+  if (query) {
+    document.getElementById('searchInput').value = query;
+    url.searchParams.delete('buscar');
+  }
   url.pathname = sectionUrl(current);
   if (url.href !== location.href) history.replaceState(null, '', url);
   view = activeIn(route(), 'funcion') ? 'funciones' : 'temas';
   loading = true;
   handleSearch();
+  if (DATA[current].items && !searching) locateResource();
   if (catalogIds.includes(current)) {
     await load(current);
     if (searching) handleSearch();
-    else render();
+    else {
+      render();
+      locateResource();
+    }
   }
   // Las descargas del buscador no deben reiniciar el desplegable activo.
   await Promise.all(catalogIds.filter(id => id !== current).map(load));
   loading = false;
-  if (searching) handleSearch();
+  if (searching) {
+    handleSearch();
+    if (query) locateResource();
+  }
   else if (DATA[current].groups?.length === 0) render();
 }
-document.getElementById('app').addEventListener('toggle', onToggle, true);
+const app = document.getElementById('app');
+app.addEventListener('toggle', onToggle, true);
+app.addEventListener('click', passMenu);
+app.addEventListener('auxclick', passMenu);
 window.addEventListener('hashchange', restoreRoute);
 window.addEventListener('DOMContentLoaded', init);
 window.addEventListener('pageshow', event => { if (event.persisted) init(); });

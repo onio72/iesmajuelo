@@ -24,3 +24,9 @@ x.onclick=done.onclick=()=>d.close();d.addEventListener('close',()=>{request++;t
 copy.onclick=async()=>{if(!raw)return;try{await navigator.clipboard.writeText(raw);status.textContent='Prompt copiado al portapapeles.'}catch{const pre=content.querySelector('pre');if(pre){const r=document.createRange();r.selectNodeContents(pre);const s=window.getSelection();s.removeAllRanges();s.addRange(r)}status.textContent='Texto seleccionado. Usa la función Copiar de tu dispositivo.'}};
 download.onclick=()=>{if(!raw)return;const u=URL.createObjectURL(new Blob([raw],{type:'text/markdown;charset=utf-8'}));const a=el('a');a.href=u;a.download=file.split('/').pop();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)};
 })();
+// En la web del centro, añadir el regreso al índice junto a Info e IA.
+if (window.self === window.top && location.pathname.startsWith('/iesmajuelo/')) {
+  const menu = document.createElement('script');
+  menu.src = '/iesmajuelo/shared/menu-recurso.js?v=1';
+  document.head.append(menu);
+}
