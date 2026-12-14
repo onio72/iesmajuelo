@@ -1,2 +1,4 @@
 # Detecta el error en la expresión
 Práctica autocorregible de Física 2.º Bachillerato, tema 1. 14 familias y 106 expresiones catalogadas. Estilo: cuestiones.css v1.0.0, porque predomina el enunciado, clasificación y feedback. Se usa la paleta semántica común; no hay colores físicos adicionales. Fórmulas HTML/CSS sin CDN. Banco comprobado programáticamente: IDs únicos, expresiones únicas por familia y categorías de error válidas. Pendiente prueba visual en navegador real a 1280, 390 y 320 px y de los diálogos compartidos. No es SCORM.
+
+Editor de fórmulas: modelo de átomos/fracciones/raíces, edición sin LaTeX. Validación por formas equivalentes explícitas de la misma magnitud, no CAS. Pruebas programáticas: sintaxis JS y 106 expresiones con ida/vuelta del analizador, validación de expresiones correctas, rechazo de erróneas y disponibilidad de al menos una corrección por expresión. Pendiente prueba visual y de interacción real en navegador.
