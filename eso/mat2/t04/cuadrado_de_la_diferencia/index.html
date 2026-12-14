@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demostración geométrica · Cuadrado de la diferencia</title>
+<style>
+:root{color-scheme:light;--ink:#17243a;--muted:#52647a;--border:#dce4ef;--blue:#2875d0;--green:#16835c;--paper:#fff;--bg:#f4f7fb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45}main{max-width:1000px;margin:auto;padding:20px 16px 32px}header{margin-bottom:16px}h1{font-size:clamp(22px,3.8vw,32px);line-height:1.2;margin:0 0 6px;letter-spacing:-.03em}header p{margin:0;color:var(--muted);font-size:14px}.panel{background:var(--paper);border:1px solid var(--border);border-radius:18px;box-shadow:0 5px 25px #23426708;overflow:hidden}.explanation{min-height:145px;padding:20px 24px 12px;text-align:center}.eyebrow{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:750;color:#52647a}h2{font-size:clamp(18px,3vw,24px);margin:7px 0 4px;line-height:1.3}.message{margin:0 auto;max-width:680px;color:var(--muted);font-size:clamp(14px,2.4vw,17px);min-height:48px}.math{font-family:Georgia,"Times New Roman",serif;font-style:italic;white-space:nowrap}.formula{font-size:clamp(24px,5vw,39px);line-height:1.15;min-height:50px;text-align:center;padding:0 8px;color:#213b61;font-weight:500}.formula .term{display:inline-block;transition:opacity .25s}.scene{width:100%;max-width:600px;display:block;margin:auto;aspect-ratio:490/365;overflow:visible}.scene text{font-family:Georgia,"Times New Roman",serif;font-style:italic;fill:#25374e;font-size:21px;user-select:none}.scene .dim{stroke:#65748a;stroke-width:1.4;fill:none}.scene .piece{stroke-width:2;stroke-linejoin:round}.scene .small{font-size:16px}.scene .area{font-size:25px;paint-order:stroke;stroke-width:3px;stroke:#ffffff80;stroke-linejoin:round}.scene .plain{font-family:system-ui,sans-serif;font-style:normal;font-size:13px;font-weight:650}.controls{border-top:1px solid var(--border);padding:16px 22px 18px}.progresshead{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:4px}input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer;height:24px;margin:0}.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:7px 0 17px}.steps button{border:0;border-top:3px solid #dfe6ef;background:transparent;color:var(--muted);padding:7px 2px 3px;text-align:left;border-radius:0;font-size:11px;line-height:1.2;cursor:pointer}.steps button.done{border-color:#a6c4e9}.steps button.active{border-color:var(--blue);color:#175cae;font-weight:750}.actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}button,select{font:inherit}button.control,select{border:1px solid #cfd9e7;border-radius:9px;padding:9px 13px;background:#fff;color:var(--ink);font-size:14px;font-weight:650;cursor:pointer}button.control:hover{background:#edf4fc}button.control:focus-visible,.steps button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #81b9ff;outline-offset:3px}button.primary{background:#2165b4;color:white;border-color:#2165b4;min-width:113px}button.primary:hover{background:#174d90}button:disabled{opacity:.42;cursor:default}.speed{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}.speed select{font-size:12px;padding:8px}.hint{text-align:center;color:var(--muted);font-size:12px;margin:12px 0 0}.finalnote{font-size:13px;color:var(--muted);margin:12px 4px 0;text-align:center}@media(max-width:550px){main{padding:12px 8px 22px}.explanation{padding:16px 12px 8px;min-height:156px}.controls{padding:12px 10px}.steps{grid-template-columns:repeat(4,minmax(0,1fr))}.steps button{text-align:center;font-size:11px;overflow-wrap:anywhere}.actions{gap:5px}button.control{padding:9px 10px;font-size:13px}.scene{aspect-ratio:490/365}.hint{display:none}}@media(prefers-reduced-motion:reduce){.formula .term{transition:none}}
+</style>
+</head>
+<body><main>
+<header><h1>El cuadrado de una diferencia</h1><p>Una demostración visual de una identidad notable · Áreas y sustracción</p></header>
+<section class="panel" aria-label="Demostración interactiva">
+<div class="explanation"><div class="eyebrow" id="stage">Paso 1 de 7</div><h2 id="heading"></h2><p class="message" id="message" aria-live="polite"></p></div>
+<div class="formula math" id="formula" aria-label="Expresión matemática"></div>
+<svg class="scene" id="scene" viewBox="105 0 490 365" role="img" aria-label="Cuadrado de lado a, con dos franjas de ancho b que se solapan en un cuadrado de lado b">
+<defs><pattern id="removed" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#f1f5f9"/><path d="M0 0 V9" stroke="#a8b7c8" stroke-width="2"/></pattern><pattern id="twice" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#ffe1ba"/><path d="M0 0 L10 10 M10 0 L0 10" stroke="#c0782b" stroke-width="1"/></pattern></defs>
+<!-- a=270, b=90, a-b=180. Both subtracted strips have area 270*90. -->
+<g id="square"><rect x="215" y="48" width="270" height="270" fill="#e6edf7" stroke="#344b68" stroke-width="2"/></g>
+<g id="retained"><rect x="215" y="48" width="180" height="180" fill="#9bc9ff" stroke="#2875d0" stroke-width="2"/></g>
+<g id="rightRemoved"><rect x="395" y="48" width="90" height="270" fill="url(#removed)" stroke="#8193a6" stroke-dasharray="5 4" stroke-width="1.5"/></g>
+<g id="bottomRemoved"><rect x="215" y="228" width="180" height="90" fill="url(#removed)" stroke="#8193a6" stroke-dasharray="5 4" stroke-width="1.5"/></g>
+<g id="rightActive"><rect x="395" y="48" width="90" height="270" fill="#9ce2c3" stroke="#16835c" stroke-width="2"/><text x="440" y="183" class="area" text-anchor="middle">ab</text></g>
+<g id="bottomActive"><rect x="215" y="228" width="270" height="90" fill="#9ce2c3" fill-opacity=".72" stroke="#16835c" stroke-width="2"/><text x="305" y="280" class="area" text-anchor="middle">ab</text></g>
+<g id="overlap"><rect x="395" y="228" width="90" height="90" fill="url(#twice)" stroke="#c0782b" stroke-width="2"/><text x="440" y="278" text-anchor="middle" class="area">b²</text></g>
+<g id="correction"><rect x="395" y="228" width="90" height="90" fill="#ffd6a2" stroke="#c0782b" stroke-width="2"/><text x="440" y="271" text-anchor="middle" class="area">+b²</text><text x="440" y="291" text-anchor="middle" class="plain" style="font-size:10px">corrección</text></g>
+<g id="totalDims" class="dim"><path d="M215 33 V23 M485 33 V23 M215 28 H485 M200 48 H190 M200 318 H190 M195 48 V318"/><text x="350" y="20" text-anchor="middle" stroke="none">a</text><text x="176" y="183" text-anchor="middle" stroke="none">a</text></g>
+<g id="splitDims" class="dim"><path d="M215 33 V23 M395 33 V23 M485 33 V23 M215 28 H395 M395 28 H485 M200 48 H190 M200 228 H190 M200 318 H190 M195 48 V228 M195 228 V318"/><text x="305" y="20" text-anchor="middle" stroke="none">a − b</text><text x="440" y="20" text-anchor="middle" stroke="none">b</text><text x="160" y="145" text-anchor="middle" stroke="none">a − b</text><text x="178" y="280" text-anchor="middle" stroke="none">b</text></g>
+<g id="finalDims" class="dim"><path d="M215 33 V23 M395 33 V23 M215 28 H395 M200 48 H190 M200 228 H190 M195 48 V228"/><text x="305" y="20" text-anchor="middle" stroke="none">a − b</text><text x="160" y="145" text-anchor="middle" stroke="none">a − b</text></g>
+<g id="rightDim" class="dim"><path d="M499 48 H511 M499 318 H511 M505 48 V318"/><text x="523" y="183" text-anchor="middle" stroke="none">a</text></g>
+<g id="bottomDim" class="dim"><path d="M215 328 V340 M485 328 V340 M215 334 H485"/><text x="350" y="358" text-anchor="middle" stroke="none">a</text></g>
+<g id="wholeArea"><text x="350" y="190" text-anchor="middle" class="area">a²</text></g>
+<g id="doubleCue"><text x="440" y="345" text-anchor="middle" class="plain" style="fill:#9d531a">Restado dos veces</text></g>
+<g id="resultArea"><text x="305" y="144" text-anchor="middle" class="area">(a − b)²</text></g>
+</svg>
+<div class="controls"><div class="progresshead"><span id="progressLabel">Inicio</span><span id="timeLabel">0:00 / 0:42</span></div><input id="timeline" type="range" min="0" max="42" step="0.01" value="0" aria-label="Progreso de la demostración"><nav class="steps" id="steps" aria-label="Ir a un paso"></nav><div class="actions"><button class="control" id="reset" title="Volver al inicio">↺ Inicio</button><button class="control" id="prev">← Anterior</button><button class="control primary" id="play">▶ Reproducir</button><button class="control" id="next">Siguiente →</button><label class="speed">Velocidad <select id="speed"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label></div><p class="hint">Arrastra la barra o selecciona un paso. Espacio: reproducir/pausar · Flechas: cambiar de paso.</p></div>
+</section><p class="finalnote">Construcción geométrica para a &gt; b &gt; 0. La identidad algebraica es válida para todos los números reales.</p>
+</main><script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), duration=42;
+const phases=[
+{start:0,name:'Cuadrado',title:'Partimos de un cuadrado de lado a',text:'El cuadrado grande tiene un área igual a a · a. Es decir, a².',formula:'a²'},
+{start:5,name:'Lado a − b',title:'Queremos obtener un cuadrado de lado a − b',text:'Para reducir ambos lados en b, tendremos que retirar una franja vertical y otra horizontal, ambas de ancho b.',formula:'(a − b)² = ?'},
+{start:11,name:'Primera resta',title:'Restamos la franja vertical',text:'La primera franja mide a por b. Su área es ab. La retiramos del cuadrado grande.',formula:'a² − ab'},
+{start:17,name:'Segunda resta',title:'Restamos también una franja horizontal de área ab',text:'Consideramos la franja horizontal completa, de longitud a y anchura b. Observa que se solapa con la primera franja.',formula:'a² − ab − ab'},
+{start:23,name:'Solapamiento',title:'¡Hemos restado una zona dos veces!',text:'El cuadrado naranja pertenece a las dos franjas. Su lado es b y su área es b². Solo debería haberse restado una vez.',formula:'a² − 2ab'},
+{start:29,name:'Corrección',title:'Sumamos b² para compensar la doble resta',text:'Añadimos b² al cálculo, no a la figura azul. Así corregimos la superficie que habíamos descontado dos veces.',formula:'a² − 2ab + b²'},
+{start:35,name:'Identidad',title:'El área que queda es el cuadrado de la diferencia',text:'La figura azul tiene base y altura a − b. Su área coincide con a² − 2ab + b².',formula:'(a − b)² = a² − 2ab + b²'}];
+const checkpoints=[0,8,15.5,21.5,26,32.5,39];
+let t=0,playing=false,last=0,raf=0,phase=-1,formulaState='';
+const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v)), ease=v=>{v=clamp(v);return v*v*(3-2*v)}, fade=(a,b)=>ease((t-a)/(b-a)), lerp=(a,b,p)=>a+(b-a)*p;
+function opacity(id,v){$(id).style.opacity=clamp(v)}
+function pos(id,x,y,angle=0){$(id).setAttribute('transform',`translate(${x} ${y}) rotate(${angle})`)}
+function current(){let i=0;while(i<phases.length-1 && t>=phases[i+1].start)i++;return i}
+function fmt(s){return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`}
+const buttons=phases.map((p,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${p.name}`;b.addEventListener('click',()=>seek(checkpoints[i]));$('steps').append(b);return b});
+function render(){const i=current();if(i!==phase){phase=i;$('stage').textContent=`Paso ${i+1} de ${phases.length}`;$('heading').textContent=phases[i].title;$('message').textContent=phases[i].text;buttons.forEach((b,j)=>{b.className=j===i?'active':j<i?'done':'';if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')})}
+let f=phases[i].formula;
+if(i===2&&t<13)f='a² − ?';
+if(i===3&&t<19)f='a² − ab − ?';
+if(i===3&&t>=21)f='a² − 2ab';
+if(i===5&&t<31)f='a² − 2ab + ?';
+if(i===6&&t<37)f='Área = (a − b)(a − b)';
+if(f!==formulaState){formulaState=f;$('formula').textContent=f}
+opacity('square',1);
+opacity('totalDims',1-fade(5,6.2));
+opacity('wholeArea',1-fade(5,6.2));
+opacity('splitDims',fade(5,6.2));
+opacity('rightActive',fade(7,8.2)*(1-fade(13,15)));
+opacity('rightRemoved',fade(13,15)*(1-fade(35,37)));
+opacity('rightDim',fade(7,8.2)*(1-fade(16,17)));
+opacity('bottomActive',fade(8.5,9.5)*(1-fade(10,11))+fade(17,18.5)*(1-fade(21,22.5)));
+opacity('bottomDim',fade(8.5,9.5)*(1-fade(10,11))+fade(17,18.5)*(1-fade(22,23)));
+opacity('bottomRemoved',fade(21,22.5)*(1-fade(35,37)));
+opacity('overlap',fade(19,20.5)*(1-fade(29,31)));
+opacity('doubleCue',fade(23,24)*(1-fade(29,30)));
+opacity('correction',fade(30,31)*(1-fade(34.5,36)));
+opacity('retained',fade(21,22.5));
+opacity('resultArea',fade(35,36));
+opacity('square',1-fade(35,37));
+// Keep the final a-b dimension marks, remove the b segments when the original square fades.
+opacity('splitDims',fade(5,6.2)*(1-fade(35,37)));opacity('finalDims',fade(35,37));
+$('timeline').value=t;$('timeLabel').textContent=`${fmt(t)} / ${fmt(duration)}`;$('progressLabel').textContent=`${Math.round(t/duration*100)} % · ${phases[i].name}`;$('prev').disabled=t<=0;$('next').disabled=i===phases.length-1;
+$('play').textContent=playing?'Ⅱ Pausar':t>=duration?'▶ Repetir':'▶ Reproducir';$('play').setAttribute('aria-label',playing?'Pausar':'Reproducir');}
+function pause(){playing=false;cancelAnimationFrame(raf);raf=0;render()}
+function seek(v){pause();t=clamp(Number(v),0,duration);render()}
+function tick(now){if(!playing)return;const dt=Math.min((now-last)/1000,.1);last=now;t=Math.min(duration,t+dt*Number($('speed').value));if(t>=duration){pause();return}render();raf=requestAnimationFrame(tick)}
+function toggle(){if(playing){pause();return}if(t>=duration)t=0;playing=true;last=performance.now();render();raf=requestAnimationFrame(tick)}
+function next(){const i=current();if(i<phases.length-1)seek(checkpoints[i+1])}
+function prev(){const i=current();seek(i>0?checkpoints[i-1]:0)}
+$('play').onclick=toggle;$('reset').onclick=()=>seek(0);$('next').onclick=next;$('prev').onclick=prev;$('timeline').addEventListener('input',e=>seek(e.target.value));document.addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}else if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}});render();
+})();
+</script><script src="/iesmajuelo/shared/recurso-ayuda.js?v=1" data-info="info.md" data-prompt="prompt.md"></script></body></html>
