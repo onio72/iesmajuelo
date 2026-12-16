@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velocidad de propagación y velocidad de vibración</title>
+<link rel="stylesheet" href="../../../../../herramientas/estilos/v1/laboratorio.css">
+<style>
+.edu-app .edu-shell{max-width:1200px}.scene{margin:0 0 16px}.scene svg{display:block;width:100%;height:auto;background:#fbfdff;border:1px solid var(--line);border-radius:8px}.topline,.legend,.clockrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px}.legend{justify-content:flex-start;font-size:.88rem;margin:10px 0}.prop{color:var(--initial)}.vib{color:var(--modified)}.clock{font-weight:750;font-size:1.35rem;font-variant-numeric:tabular-nums}.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;margin-top:12px}.controls label{display:grid;gap:5px;font-size:.9rem;font-weight:600;min-width:0}.controls input{width:100%;margin:0;min-height:30px}.timebar{width:100%;min-height:32px}.edu-app .measurements{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}.edu-app .edu-actions{margin-top:12px;gap:8px}.edu-app .edu-panel{padding:18px}.edu-app .edu-readout div{padding:7px 0;gap:8px}.edu-readout dt{min-width:0}.edu-readout dd{white-space:nowrap}.edu-app .edu-formula{font-size:1rem;padding:10px;overflow-wrap:anywhere}.compact{font-size:.88rem}.checkline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.checkline input{flex:1;min-width:0;width:100%;max-width:160px;padding:9px;border:1px solid var(--line);border-radius:6px;font:inherit}.checkline label{font-size:.9rem}.read{font-variant-numeric:tabular-nums}.edu-app .edu-feedback{margin-top:8px;font-size:.9rem}.graph{margin:10px 0}.graph svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}.marker1{color:#1d4ed8}.marker2{color:#b91c1c}details{margin-top:14px}summary{cursor:pointer;font-weight:600}.measuretable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}.measuretable th,.measuretable td{text-align:center;border-bottom:1px solid var(--line);padding:7px 3px}.measuretable th:first-child{text-align:left}.switches{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0}.switches label{display:flex;align-items:center;gap:7px;font-size:.92rem}.switches input{accent-color:var(--accent);width:18px;height:18px}.edu-app .edu-header{margin-bottom:16px}.scene h2{margin-bottom:0}.smallnote{font-size:.83rem;color:var(--muted)}@media(max-width:800px){.edu-app .measurements{grid-template-columns:1fr}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:400px){.edu-app .edu-shell{padding:10px}.edu-app .edu-panel{padding:12px}.edu-app .edu-button{padding:8px 10px;font-size:.85rem}.clock{font-size:1.15rem}.legend{font-size:.78rem}}
+</style></head>
+<body class="edu-app"><main class="edu-shell">
+<header class="edu-header"><small>IES El Majuelo · Física · 2.º de Bachillerato · Tema 2</small><h1>¿A qué velocidad se mueve una onda?</h1><p>Compara la velocidad de propagación de una onda transversal con la velocidad de vibración de su foco. Mide primero; comprueba después.</p></header>
+<section class="edu-panel scene" aria-label="Simulación de una cuerda">
+<div class="topline"><h2>Cuerda horizontal</h2><span class="clock">t = <output id="clock">0,000</output> s</span></div>
+<div class="legend"><span class="prop">● Frente de onda · movimiento horizontal</span><span class="vib">● Foco · movimiento vertical</span><span>○ Partículas de la cuerda</span></div>
+<svg id="wave" viewBox="0 0 900 315" role="img" aria-label="Cuerda transversal con foco emisor, frente de onda y ejes en metros"></svg>
+<div class="clockrow"><span id="state" class="smallnote">En pausa · inicio</span><span class="read prop">x del frente = <output id="front">0,000</output> m</span><span class="read vib">y del foco = <output id="focus">0,0000</output> m</span></div>
+<div class="edu-actions" role="group" aria-label="Controles de reproducción">
+<button class="edu-button" id="play">Reproducir</button><button class="edu-button edu-button-secondary" id="reset">Reiniciar</button><button class="edu-button edu-button-secondary" id="back">−Δt</button><button class="edu-button edu-button-secondary" id="forward">+Δt</button>
+<label class="edu-field" style="margin:0;display:flex;align-items:center;gap:8px">Paso Δt <select id="step" style="min-height:40px;padding:5px;width:auto"><option value=".2">0,20 s</option><option value=".1">0,10 s</option><option value=".05" selected>0,05 s</option><option value=".01">0,01 s</option><option value=".005">0,005 s</option><option value=".001">0,001 s</option></select></label></div>
+<label for="time" class="smallnote">Desplazarse por el tiempo de simulación</label><input id="time" class="timebar" type="range" min="0" max="10" step=".001" value="0">
+<div class="switches"><label><input type="checkbox" id="vectors"> Mostrar vectores de velocidad</label><label><input type="checkbox" id="values"> Mostrar velocidades instantáneas</label></div>
+<div class="controls">
+<label>Amplitud A = <output id="aout">0,30 m</output><input id="amp" type="range" min=".1" max=".5" step=".05" value=".3"></label>
+<label>Período T = <output id="tout">2,00 s</output><input id="period" type="range" min=".8" max="3" step=".1" value="2"></label>
+<label>Propagación (ajuste) <output id="cout">2,00 m/s</output><input id="speed" type="range" min="1" max="4" step=".25" value="2"></label>
+<label>Ritmo de reproducción <output id="rout">0,5×</output><input id="rate" type="range" min=".1" max="1" step=".1" value=".5"></label>
+</div><p class="smallnote">Cambiar A, T o la propagación reinicia el experimento y borra las medidas. El ritmo de reproducción no altera el tiempo físico.</p>
+<div id="instant" hidden><div class="edu-formula"><span class="prop">v<sub>p</sub> = <output id="vp"></output> m/s hacia +x</span> &nbsp;·&nbsp; <span class="vib">v<sub>y</sub>(0,t) = <output id="vy"></output> m/s</span></div></div>
+</section>
+<div class="edu-layout measurements">
+<section class="edu-panel"><h2 class="prop">1. Velocidad de propagación</h2><p>Reproduce, detén la onda antes de que el frente llegue al extremo y registra la distancia horizontal y el tiempo.</p>
+<div class="edu-actions"><button class="edu-button" id="captureP">Registrar frente</button><button class="edu-button edu-button-secondary" id="clearP">Borrar</button></div>
+<dl class="edu-readout"><div><dt>Distancia recorrida, Δx</dt><dd id="px">—</dd></div><div><dt>Tiempo transcurrido, Δt</dt><dd id="pt">—</dd></div></dl>
+<div class="edu-formula">v<sub>p</sub> = Δx / Δt</div><form id="formP" class="checkline"><label for="answerP">Tu resultado (m/s)</label><input id="answerP" inputmode="decimal" autocomplete="off" placeholder="Valor"><button class="edu-button edu-button-secondary">Comprobar</button></form>
+<p id="feedbackP" class="edu-feedback" role="status" hidden></p><details><summary>Ver cálculo</summary><p id="calcP">Registra una medida primero.</p></details>
+<p class="smallnote">Repite a tiempos diferentes: ¿cambia la velocidad de propagación?</p>
+</section>
+<section class="edu-panel"><h2 class="vib">2. Velocidad de vibración del foco</h2><p>Registra un instante 1, avanza un paso pequeño y registra el instante 2. Calcula la velocidad media vertical con su signo.</p>
+<div class="edu-actions"><button class="edu-button" id="cap1">Registrar 1</button><button class="edu-button" id="cap2">Registrar 2</button><button class="edu-button edu-button-secondary" id="pair">Medir 2 en t₁ + Δt</button><button class="edu-button edu-button-secondary" id="clearV">Borrar</button></div>
+<table class="measuretable"><thead><tr><th>Medida</th><th class="marker1">1</th><th class="marker2">2</th></tr></thead><tbody><tr><th>t (s)</th><td id="t1">—</td><td id="t2">—</td></tr><tr><th>y (m)</th><td id="y1">—</td><td id="y2">—</td></tr></tbody></table>
+<dl class="edu-readout"><div><dt>Δt (s)</dt><dd id="dt">—</dd></div><div><dt>Δy (m)</dt><dd id="dy">—</dd></div></dl>
+<div class="edu-formula">v̄<sub>y</sub> = (y₂ − y₁) / (t₂ − t₁)</div>
+<form id="formV" class="checkline"><label for="answerV">Tu resultado (m/s)</label><input id="answerV" inputmode="decimal" autocomplete="off" placeholder="Con signo"><button class="edu-button edu-button-secondary">Comprobar</button></form><p id="feedbackV" class="edu-feedback" role="status" hidden></p>
+<details><summary>Ver cálculo y comparación instantánea</summary><div id="calcV">Registra dos medidas primero.</div></details>
+<p class="smallnote">Conserva el instante 1 y reduce Δt. Pulsa «Medir 2 en t₁ + Δt» para acercar la segunda medida a la primera.</p>
+</section></div>
+<section class="edu-panel" style="margin-top:16px"><h2>Gráfica de la elongación del foco frente al tiempo</h2><div class="graph"><svg id="history" viewBox="0 0 900 245" role="img" aria-label="Gráfica de elongación del foco en función del tiempo con los instantes registrados"></svg></div><p class="smallnote">La recta que une las medidas tiene pendiente igual a la velocidad media. Al reducir Δt, su pendiente se aproxima a la de la tangente en el instante 1.</p></section>
+<section class="edu-panel" style="margin-top:16px"><h2>Investiga</h2><ol><li>Mide la propagación en dos instantes distintos. ¿Obtienes el mismo resultado?</li><li>Mide la vibración cerca de la posición de equilibrio, cerca de un extremo y durante el descenso. ¿Qué ocurre con el módulo y el signo?</li><li>Fija el instante 1 y repite la medición con Δt = 0,1; 0,01 y 0,001 s. Compara los valores.</li><li>Modifica la amplitud o el período sin cambiar el ajuste de propagación. ¿Qué velocidad se modifica?</li></ol><details><summary>Modelo físico y conclusiones</summary><p>El foco empieza en y = 0 moviéndose hacia arriba. La cuerda, ideal y sin reflexiones, permanece en reposo delante del frente. Detrás del frente, la perturbación se describe mediante:</p><div class="edu-formula">y(x,t) = A sen[ω(t − x/v<sub>p</sub>)] &nbsp; (t ≥ x/v<sub>p</sub>)<br>ω = 2π/T; &nbsp; λ = v<sub>p</sub>T<br>v<sub>y</sub>(x,t) = ∂y/∂t = Aω cos[ω(t − x/v<sub>p</sub>)]<br>v<sub>y</sub>(0,t) = Aω cos(ωt)</div><p>La velocidad de propagación es constante en este modelo. La velocidad de vibración es máxima en módulo cuando el foco cruza el equilibrio y nula en los extremos. Puede ser positiva o negativa; las partículas no avanzan con el frente. Ambas velocidades pueden coincidir numéricamente en algún instante, pero representan magnitudes físicamente diferentes.</p><p class="smallnote">Modelo ideal de inicio brusco, sin amortiguamiento ni reflexión; la simulación se detiene al llegar el frente a 20 m.</p></details></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),L=20,BLUE='#1d4ed8',RED='#b91c1c',INK='#334155',GRID='#dbe4ec';
+let t=0,A=.3,T=2,c=2,rate=.5,playing=false,last=null,mp=null,m1=null,m2=null,raf=0;
+const maxT=()=>L/c,omega=()=>2*Math.PI/T, y=(x,s)=>s<x/c?0:A*Math.sin(omega()*(s-x/c)),vel=s=>A*omega()*Math.cos(omega()*s);
+const fmt=(n,d=3)=>{if(Math.abs(n)<.5*Math.pow(10,-d))n=0;return n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false})};
+const clip=(n,a,b)=>Math.max(a,Math.min(b,n));
+const line=(x1,y1,x2,y2,stroke,w=1,extra='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+w+'" '+extra+'/>';
+const label=(x,y,s,color=INK,size=15,anchor='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" text-anchor="'+anchor+'" font-family="system-ui,sans-serif">'+s+'</text>';
+const circle=(x,y,r,fill,stroke=fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.5"/>';
+function arrow(x1,y1,x2,y2,col){const a=Math.atan2(y2-y1,x2-x1);if(Math.hypot(x2-x1,y2-y1)<1)return '';return line(x1,y1,x2,y2,col,3)+ '<path d="M '+x2+' '+y2+' L '+(x2-10*Math.cos(a-.45))+' '+(y2-10*Math.sin(a-.45))+' L '+(x2-10*Math.cos(a+.45))+' '+(y2-10*Math.sin(a+.45))+' Z" fill="'+col+'"/>'}
+function drawWave(){
+ const mobile=innerWidth<600,W=mobile?460:900,H=mobile?310:315,x0=mobile?49:78,x1=W-26,base=155,ys=155,X=x=>x0+(x1-x0)*x/L,Y=h=>base-h*ys,xf=c*t,fx=X(xf),fy=Y(y(0,t));let s='';
+ $('wave').setAttribute('viewBox','0 0 '+W+' '+H);
+ for(let i=-5;i<=5;i++){if(mobile&&i%2!==0&&i!==5&&i!==-5)continue;let yy=Y(i/10);s+=line(x0,yy,x1,yy,i===0?'#9aabba':GRID,i===0?1.5:1,i===0?'stroke-dasharray="5 5"':'');if(i!==0)s+=label(x0-8,yy+4,fmt(i/10,1),INK,mobile?11:13,'end')}
+ s+=label(x0-7,base+4,'0',INK,12,'end')+label(x0-13,39,'y (m)',INK,13);
+ for(let i=0;i<=L;i+=mobile?4:2){const xx=X(i);s+=line(xx,base-86,xx,base+91,GRID)+line(xx,base+103,xx,base+110,INK)+label(xx,base+126,String(i),INK,mobile?12:14)}
+ s+=line(x0,base+103,x1,base+103,INK,1.3)+label(x1,base+145,'x (m)',INK,13,'end');
+ let d='M '+X(0)+' '+Y(y(0,t));for(let i=1;i<=360;i++){let xx=xf*i/360;d+=' L '+X(xx)+' '+Y(y(xx,t))}d+=' L '+x1+' '+base;
+ s+='<path d="'+d+'" stroke="#334155" stroke-width="2.6" stroke-linejoin="round" fill="none"/>';
+ for(let i=1;i<=40;i++){let xx=i/2;s+=circle(X(xx),Y(y(xx,t)),mobile?1.7:2.5,'white','#64748b')}
+ s+=line(fx,51,fx,base+95,BLUE,1.8,'stroke-dasharray="5 4"')+circle(fx,base,5,BLUE)+circle(x0,fy,6,RED);
+ s+=label(clip(fx,75,W-72),43,'Frente',BLUE,mobile?12:15);
+ s+=label(x0+7,base-100,'Foco',RED,mobile?12:15,'start');
+ if(mp){let mx=X(mp.x);s+=line(mx,base+25,mx,base+96,BLUE,1,'stroke-dasharray="2 4"')+circle(mx,base+103,4,BLUE);}
+ if($('vectors').checked){let len=Math.min(65,19*c),xstart=clip(fx-len/2,x0,x1-len);s+=arrow(xstart,18,xstart+len,18,BLUE);let v=vel(t),dl=clip(v*18,-58,58);s+=arrow(x0,fy,x0,fy-dl,RED);if(Math.abs(v)<.00001)s+=label(x0+10,fy+4,'v = 0',RED,12,'start')}
+ $('wave').innerHTML=s;
+}
+function drawHistory(){
+ const mobile=innerWidth<600,W=mobile?460:900,H=245,x0=49,x1=W-19,base=105,ys=125;
+ $('history').setAttribute('viewBox','0 0 '+W+' '+H);
+ const span=Math.min(maxT(),Math.max(2*T,2)), center=m1?m1.t:t,lo=clip(center-span*.35,0,Math.max(0,maxT()-span)),hi=lo+span,X=n=>x0+(x1-x0)*(n-lo)/span,Y=n=>base-n*ys;let s='';
+ for(let i=-2;i<=2;i++){let yy=Y(i*.25);s+=line(x0,yy,x1,yy,i===0?INK:GRID)+label(x0-7,yy+4,fmt(i*.25,2),INK,11,'end')}
+ for(let i=0;i<=6;i++){let tx=lo+span*i/6,xx=X(tx);s+=line(xx,30,xx,190,GRID)+label(xx,207,fmt(tx,2),INK,11)}
+ s+=label(x0,17,'y (m)',INK,12,'start')+label(x1,228,'t (s)',INK,12,'end');
+ let d='';for(let i=0;i<=300;i++){let z=lo+span*i/300;d+=(i?' L ':'M ')+X(z)+' '+Y(y(0,z))}
+ s+='<path d="'+d+'" fill="none" stroke="#64748b" stroke-width="2"/>';
+ if(t>=lo&&t<=hi)s+=line(X(t),25,X(t),190,'#64748b',1,'stroke-dasharray="3 4"')+circle(X(t),Y(y(0,t)),4,'#64748b');
+ if(m1&&m2&&m1.t>=lo&&m2.t<=hi)s+=line(X(m1.t),Y(m1.y),X(m2.t),Y(m2.y),'#0e6070',2.5);
+ for(const [m,col,num] of [[m1,BLUE,'1'],[m2,RED,'2']])if(m&&m.t>=lo&&m.t<=hi){const xx=X(m.t),yy=Y(m.y);s+=line(xx,yy,xx,190,col,1,'stroke-dasharray="4 4"')+circle(xx,yy,5,col)+label(clip(xx+(num==='1'?-12:12),x0+5,x1-5),yy-9,num,col,13);}
+ $('history').innerHTML=s;
+}
+function render(){
+ $('clock').textContent=fmt(t);$('front').textContent=fmt(c*t);$('focus').textContent=fmt(y(0,t),4);
+ $('time').max=maxT();$('time').value=t;
+ $('state').textContent=playing?'Reproduciendo':t>=maxT()-1e-8?'Frente al final de la cuerda · en pausa':t===0?'En pausa · inicio':'En pausa';
+ $('play').textContent=playing?'Pausar':'Reproducir';$('play').disabled=!playing&&t>=maxT()-1e-8;
+ $('vp').textContent=fmt(c);$('vy').textContent=fmt(vel(t));$('instant').hidden=!$('values').checked;
+ $('cap2').disabled=!m1||t<=m1.t+1e-9;$('pair').disabled=!m1||m1.t+Number($('step').value)>maxT()+1e-9;$('captureP').disabled=t<=0;
+ drawWave();drawHistory();
+}
+function stop(){playing=false;last=null;if(raf)cancelAnimationFrame(raf);raf=0}
+function setTime(s){stop();t=clip(s,0,maxT());render()}
+function tick(now){if(!playing)return;if(last!==null)t=clip(t+Math.min((now-last)/1000,.1)*rate,0,maxT());last=now;if(t>=maxT()-1e-8)stop();render();if(playing)raf=requestAnimationFrame(tick)}
+function reset(){stop();t=0;mp=m1=m2=null;for(const k of ['P','V'])clearFeedback(k);renderMeasures();render()}
+function clearFeedback(k){$('answer'+k).value='';$('feedback'+k).hidden=true}
+function sample(){return{t,y:y(0,t)}}
+function renderMeasures(){
+ $('px').textContent=mp?fmt(mp.x)+' m':'—';$('pt').textContent=mp?fmt(mp.t)+' s':'—';
+ $('calcP').textContent=mp?'vₚ = '+fmt(mp.x)+' / '+fmt(mp.t)+' = '+fmt(mp.x/mp.t)+' m/s':'Registra una medida primero.';
+ for(const [i,m] of [[1,m1],[2,m2]]){$('t'+i).textContent=m?fmt(m.t):'—';$('y'+i).textContent=m?fmt(m.y,4):'—'}
+ const valid=m1&&m2&&m2.t>m1.t,dt=valid?m2.t-m1.t:0,dy=valid?m2.y-m1.y:0;
+ $('dt').textContent=valid?fmt(dt):'—';$('dy').textContent=valid?fmt(dy,4):'—';
+ $('calcV').textContent=valid?'v̄ᵧ = '+fmt(dy,4)+' / '+fmt(dt)+' = '+fmt(dy/dt)+' m/s. Velocidad instantánea en t₁: '+fmt(vel(m1.t))+' m/s. Diferencia en módulo entre ambos valores: '+fmt(Math.abs(dy/dt-vel(m1.t)))+' m/s.':'Registra dos medidas primero.';
+}
+function feedback(k,expected,extra=0){const box=$('feedback'+k),raw=$('answer'+k).value.trim(),n=Number(raw.replace(',','.'));box.hidden=false;box.className='edu-feedback';if(expected===null){box.textContent='Registra las medidas primero.';return}if(!raw||!Number.isFinite(n)){box.textContent='Introduce un valor numérico.';return}const ok=Math.abs(n-expected)<=Math.max(.015,Math.abs(expected)*.025,extra);box.classList.add(ok?'edu-ok':'edu-error');box.textContent=ok?'Correcto.':'Revisa la diferencia de posiciones, el intervalo de tiempo y el signo.';}
+$('play').onclick=()=>{if(playing){stop();render()}else{playing=true;last=null;render();raf=requestAnimationFrame(tick)}};
+$('reset').onclick=reset;$('forward').onclick=()=>setTime(t+Number($('step').value));$('back').onclick=()=>setTime(t-Number($('step').value));$('time').oninput=e=>setTime(Number(e.target.value));$('step').onchange=render;
+for(const id of ['vectors','values'])$(id).onchange=render;
+for(const [id,out,d,unit] of [['amp','aout',2,' m'],['period','tout',2,' s'],['speed','cout',2,' m/s']])$(id).oninput=e=>{const n=Number(e.target.value);if(id==='amp')A=n;if(id==='period')T=n;if(id==='speed')c=n;$(out).textContent=fmt(n,d)+unit;reset()};
+$('rate').oninput=e=>{rate=Number(e.target.value);$('rout').textContent=fmt(rate,1)+'×'};
+$('captureP').onclick=()=>{stop();if(t>0){mp={t,x:c*t};clearFeedback('P')}renderMeasures();render()};
+$('clearP').onclick=()=>{mp=null;clearFeedback('P');renderMeasures();render()};
+$('cap1').onclick=()=>{stop();m1=sample();m2=null;clearFeedback('V');renderMeasures();render()};
+$('cap2').onclick=()=>{stop();if(m1&&t>m1.t){m2=sample();clearFeedback('V')}renderMeasures();render()};
+$('pair').onclick=()=>{if(m1){const next=m1.t+Number($('step').value);if(next<=maxT()+1e-9){setTime(next);m2=sample();clearFeedback('V');renderMeasures();render()}}};
+$('clearV').onclick=()=>{m1=m2=null;clearFeedback('V');renderMeasures();render()};
+$('formP').onsubmit=e=>{e.preventDefault();feedback('P',mp?mp.x/mp.t:null)};
+$('formV').onsubmit=e=>{e.preventDefault();feedback('V',m1&&m2?(m2.y-m1.y)/(m2.t-m1.t):null,m1&&m2?.0001/(m2.t-m1.t):0)};
+addEventListener('resize',render);reset();
+</script></body></html>
