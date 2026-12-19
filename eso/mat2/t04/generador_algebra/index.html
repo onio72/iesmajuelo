@@ -121,7 +121,29 @@ function parseAlgebra(source){
 }
 const unwrap=a=>{while(a.op==='group'||a.op==='pos')a=a.a;return a};
 function monomialShape(a){a=unwrap(a);if(a.op==='num'||a.op==='var')return true;if(a.op==='neg')return monomialShape(a.a);if(a.op==='pow')return monomialShape(a.a);if(a.op==='*'||a.op==='/')return monomialShape(a.a)&&monomialShape(a.b);return false}
-function expanded(a){const terms=[];function visit(t){t=unwrap(t);if(t.op==='neg'){visit(t.a);return}if(t.op==='+'||t.op==='-'){visit(t.a);visit(t.b);return}terms.push(t)}visit(a);const seen=new Set();for(const t of terms){if(!monomialShape(t)||t.v.n.length>1||t.v.d.length!==1)return false;const n=t.v.n[0]||term(0),d=t.v.d[0],key=(n.x-d.x)+','+(n.y-d.y);if(seen.has(key))return false;seen.add(key)}return true}
+// Comprueba que cada monomio se haya escrito sin productos o cocientes pendientes.
+function simpleMonomial(a){
+ const seen=new Set();let topCount=0,bottomCount=0,topInt=null,bottomInt=null;
+ function visit(t,side){t=unwrap(t);if(t.op==='neg')return visit(t.a,side);
+   if(t.op==='*')return visit(t.a,side)&&visit(t.b,side);
+   if(t.op==='/')return visit(t.a,side)&&visit(t.b,-side);
+   if(t.op==='num'){
+     const n=rfNumber(t.v);
+     if(side===1){topCount++;topInt=n}else{bottomCount++;bottomInt=n}
+     return topCount<=1&&bottomCount<=1;
+   }
+   let base=t,exponent=1;
+   if(t.op==='pow'){base=unwrap(t.a);exponent=t.b}
+   if(base.op!=='var')return false;
+   const letter=base.v.n[0].x?'x':'y';
+   if(seen.has(letter))return false;
+   seen.add(letter);return Number.isInteger(exponent);
+ }
+ if(!visit(a,1))return false;
+ if(topInt!==null&&bottomInt!==null&&Number.isInteger(topInt)&&Number.isInteger(bottomInt)&&gcd(topInt,bottomInt)>1)return false;
+ return true;
+}
+function expanded(a){const terms=[];function visit(t){t=unwrap(t);if(t.op==='neg'){visit(t.a);return}if(t.op==='+'||t.op==='-'){visit(t.a);visit(t.b);return}terms.push(t)}visit(a);const seen=new Set();for(const t of terms){if(!simpleMonomial(t)||t.v.n.length>1||t.v.d.length!==1)return false;const n=t.v.n[0]||term(0),d=t.v.d[0],key=(n.x-d.x)+','+(n.y-d.y);if(seen.has(key))return false;seen.add(key)}return true}
 function factored(a,f){
   let t=unwrap(a);if(t.op==='neg')t=unwrap(t.a);
   if(t.op!=='*')return false;
@@ -151,14 +173,14 @@ function checkOnline(e,values){
  if(e.id==='concept')return {ok:values[0]===e.a};
  if(e.id==='parts'){
    const [c,lit,degree]=values.map(parseAlgebra);
-   const fields=[equalRF(c.v,rf([term(e.meta.c[0],0,0,e.meta.c[1])]))&&rfConstant(c.v),equalRF(lit.v,rf([term(1,e.meta.x,e.meta.y)])),rfConstant(degree.v)&&rfNumber(degree.v)===e.meta.x+e.meta.y];
+   const fields=[equalRF(c.v,rf([term(e.meta.c[0],0,0,e.meta.c[1])]))&&rfConstant(c.v)&&simpleMonomial(c),equalRF(lit.v,rf([term(1,e.meta.x,e.meta.y)]))&&simpleMonomial(lit),rfConstant(degree.v)&&rfNumber(degree.v)===e.meta.x+e.meta.y];
    return {ok:fields.every(Boolean),fields};
  }
  const a=parseAlgebra(values[0]),b=parseAlgebra(htmlMath(e.a));let ok=equalRF(a.v,b.v);
  if(!ok)return {ok:false};
  if(e.id==='degree'||e.id==='value'){if(!rfConstant(a.v))return {ok:false};if(!/^[+\-−]?\s*\d+(?:[.,]\d+)?\s*$/.test(values[0].trim()))return {ok:false,detail:'El resultado debe ser un número, no una operación sin calcular.'};}
  if(e.id==='factor'&&!factored(a,e.meta))return {ok:false,detail:'La expresión es equivalente, pero debes escribir el máximo factor común multiplicado por el polinomio entre paréntesis.'};
- if(!['language','factor','degree','value'].includes(e.id)&&!expanded(a))return {ok:false,detail:'La expresión es equivalente, pero todavía debes desarrollar y reducir los términos semejantes.'};
+ if(!['language','factor','degree','value'].includes(e.id)&&!expanded(a))return {ok:false,detail:'La expresión es equivalente, pero todavía debes efectuar los productos o divisiones y reducir los términos semejantes.'};
  return {ok:true};
 }
 let mode='online',attempts=[],onlineCurrent=[],onlineIndex=0,onlineActive=false;
