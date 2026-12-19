@@ -10,6 +10,6 @@ En resolver online, muestra una pregunta por pantalla, acepta sintaxis algebraic
 
 En fichas, permite ver las soluciones y generar un PDF mediante impresión del navegador, con o sin solucionario separado; incluye espacio para resolver configurable.
 
-En entender las operaciones, incluye cuadrícula de multiplicación de polinomios y desarrollo paso a paso de factor común.
+En entender las operaciones, incluye una guía con un ejemplo de cada uno de los 15 tipos, seleccionable en un menú lateral (desplegable en móvil), con cuatro pasos didácticos que expliquen qué se hace y por qué, expresión matemática, resultado y consejo sobre errores frecuentes. Permite mostrar los pasos uno a uno o todos, reiniciar y navegar entre ejemplos. En el ejemplo de productos notables, desarrolla las tres identidades. Conserva además una cuadrícula interactiva en el ejemplo de producto de polinomios y el desarrollo manipulable de factor común en su ejemplo.
 
 Usa el componente compartido recurso-ayuda.js del repositorio iesmajuelo (archivos info.md y prompt.md) para Info, IA y navegación al catálogo. Autor: Antonio González García.
