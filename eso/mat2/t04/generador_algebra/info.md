@@ -14,6 +14,8 @@
 - Pulsa Generar PDF y elige Guardar como PDF en la ventana de impresión de tu navegador.
 
 ## Entender las operaciones
+- Elige uno de los 15 tipos de ejercicios. Cada ejemplo incluye cuatro pasos con explicación, cálculo y resultado final, además de un consejo para evitar errores.
+- Pulsa Siguiente paso para aprender progresivamente o Mostrar todos los pasos para ver el desarrollo completo. Puedes reiniciar el ejemplo o recorrer los ejemplos con Anterior y Siguiente.
 - En Producto de polinomios, pulsa las casillas para multiplicar todos los términos con todos.
 - En Extraer factor común, avanza por los pasos para obtener y comprobar la factorización.
 
