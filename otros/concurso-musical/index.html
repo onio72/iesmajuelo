@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11142b">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>¡Que suene! · Concurso musical</title>
+<style>
+:root{color-scheme:dark;--bg:#101226;--panel:#1b1e36;--panel2:#242842;--ink:#f8f6ff;--muted:#b7bdd3;--accent:#f6cb64;--pink:#f578a3;--green:#73e1b5;--border:#383b57}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -10%,#443267 0%,transparent 40%),radial-gradient(ellipse at 100% 20%,#193956 0,transparent 35%),var(--bg);color:var(--ink);font:500 16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}button{border:1px solid var(--border);background:var(--panel2);color:var(--ink);border-radius:13px;padding:12px 16px;cursor:pointer;transition:background .15s,transform .15s,border .15s;font-weight:700}button:hover:not(:disabled){background:#353c61;transform:translateY(-1px)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.42;cursor:not-allowed}button.primary{color:#151624;background:var(--accent);border-color:#ffe4a3;box-shadow:0 6px 25px #f6cb6425}button.primary:hover:not(:disabled){background:#ffe5a0}button.alt{color:var(--green);border-color:#73e1b56c}button.danger{color:#ffb1ba}button.small{font-size:.84rem;padding:8px 11px}button.ghost{background:transparent}
+a{color:var(--accent)}input,select{padding:12px;border-radius:12px;background:#15182e;color:var(--ink);border:1px solid #494d69;min-width:0}input::placeholder{color:#a7aac0}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.07em;font-weight:900;line-height:1}.subtle{font-size:.92rem;color:var(--muted)}.shell{width:min(1360px,100%);margin:auto;padding:20px clamp(14px,3vw,40px) 34px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.brandmark{background:linear-gradient(145deg,#f9cb67,#f578a3);color:#17192e;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:30px;box-shadow:0 7px 30px #f578a34d;transform:rotate(-7deg);flex:none}.brand strong{font-size:1.35rem;letter-spacing:-.055em;font-weight:900}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.panel{background:linear-gradient(155deg,#1d2039,#181b30);border:1px solid var(--border);border-radius:22px;padding:clamp(16px,2.4vw,25px);box-shadow:0 16px 55px #0003}.setup-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.hero{padding:15px 0 25px}.hero h1{max-width:800px}.hero h1 em{font-style:normal;color:var(--accent)}.hero p{margin-top:14px;max-width:770px;color:var(--muted);font-size:1.08rem}.eyebrow{color:var(--accent);font-weight:850;font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;margin-bottom:8px}.setup-title{font-size:1.25rem;font-weight:800;margin-bottom:12px}.count-buttons{display:flex;gap:8px;margin-bottom:15px}.count-buttons button{flex:1}.selected{background:#f6cb64!important;color:#17192a!important;border-color:#ffe4a3!important}.team-setup{display:grid;grid-template-columns:1fr 1fr;gap:10px}.team-edit{display:flex;align-items:center;gap:8px;padding:8px;background:#15182d;border:1px solid var(--border);border-radius:14px}.team-edit .emoji{font-size:1.8rem;flex:none;width:38px;text-align:center}.team-edit input{width:100%;font-size:.92rem;padding:9px 7px;background:transparent;border:0}.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cat-option{display:flex;align-items:center;gap:9px;background:#15182d;border:1px solid var(--border);padding:10px;border-radius:12px;cursor:pointer;font-size:.9rem}.cat-option input{accent-color:var(--accent);width:18px;height:18px;flex:none}.cat-option:has(input:checked){border-color:#f6cb647f;background:#302a3b}.cat-option span{flex:1}.cat-option small{color:var(--muted)}.start-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.start-row .primary{padding:15px 24px;font-size:1.1rem}.rules{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 8px}.rule{background:#252943;padding:8px 12px;border-radius:12px;font-weight:750}.rule b{color:var(--accent)}.notice{padding:12px 14px;background:#272b43;border-radius:12px;color:#d4d8e6;font-size:.87rem;margin-top:12px}
+.scoreboard{display:grid;gap:12px;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));margin-bottom:16px}.team-card{position:relative;text-align:center;background:#191c34;border:1px solid #3b405e;border-top:4px solid var(--team);border-radius:19px;padding:12px 8px 14px;min-width:0;transition:.2s}.team-card.current{background:linear-gradient(160deg,#35334b,#22263e);border-color:var(--team);box-shadow:0 0 0 2px var(--team),0 0 30px color-mix(in srgb,var(--team) 35%,transparent);transform:translateY(-2px)}.team-card .avatar{width:57px;height:57px;display:grid;place-items:center;margin:0 auto 5px;background:color-mix(in srgb,var(--team) 18%,#15182d);border-radius:18px;font-size:36px}.team-card .team-name{font-weight:800;font-size:clamp(.85rem,2.4vw,1.17rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.team-card .score{font-weight:900;font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.02;letter-spacing:-.04em}.team-card .turn{color:var(--team);font-size:.72rem;text-transform:uppercase;font-weight:900;letter-spacing:.04em;min-height:17px}.team-card .own{font-size:.72rem;color:var(--muted)}
+.game-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px}.stage{min-width:0}.stage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.category{display:inline-flex;align-items:center;gap:7px;background:#333148;color:#ffe0a2;padding:7px 11px;border-radius:10px;font-weight:850;font-size:.88rem}.round-counter{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}.progressbar{height:6px;border-radius:8px;background:#373b55;overflow:hidden;margin-top:12px}.progressbar div{height:100%;border-radius:8px;background:linear-gradient(90deg,#f578a3,#f6cb64);transition:width .25s}.turn-title{font-size:clamp(1.3rem,3vw,2.1rem);letter-spacing:-.035em;font-weight:900;margin:14px 0 5px}.turn-info{color:var(--muted);font-size:.93rem}.player-wrap{min-height:220px;aspect-ratio:16/9;position:relative;background:radial-gradient(circle,#34375e,#101323 70%);border:1px solid #414563;border-radius:15px;overflow:hidden;margin-top:14px;display:grid;place-items:center}.player-wrap iframe{display:block;width:100%;height:100%;min-height:220px;position:absolute;inset:0}.player-placeholder{text-align:center;color:#bbbfd5;padding:16px}.record{width:86px;height:86px;margin:0 auto 10px;border-radius:50%;background:repeating-radial-gradient(circle,#252b47 0 7px,#12172f 8px 11px);border:2px solid #464a6c;display:grid;place-items:center;box-shadow:0 0 30px #f578a325}.record::after{content:"♫";background:var(--pink);border:5px solid #f6cb64;width:37px;height:37px;border-radius:50%;display:grid;place-items:center;color:#20213b;font-size:20px;font-weight:900}.player-status{min-height:25px;margin-top:8px;color:var(--muted);font-size:.82rem}.clue-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}.clue{border-radius:12px;background:#14172a;border:1px solid #3e425f;padding:10px 4px;text-align:center;color:var(--muted)}.clue strong{display:block;font-size:1.25rem;line-height:1.15}.clue small{font-size:.71rem}.clue.active{background:#332f39;color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 18px #f6cb6418}.clue.past{color:#868aa4;opacity:.65}.big-play{width:100%;padding:14px;font-size:1.14rem}.response{padding-top:12px}.response h2{font-size:1.15rem;margin:5px 0 8px}.answer-row{display:flex;gap:8px}.answer-row input{width:100%;font-size:1.08rem;flex:1}.answer-row button{flex:none}.feedback{min-height:48px;padding:9px 0;color:var(--muted);font-size:.92rem}.feedback.good{color:var(--green);font-weight:800}.feedback.bad{color:#ffaaa9;font-weight:750}.secondary{display:flex;flex-wrap:wrap;gap:7px}.secondary button{flex:1;font-size:.87rem}.letter-panel{border:1px solid #f6cb6480;border-radius:14px;background:#302a3b;padding:12px;margin:12px 0}.letter-mask{font-size:clamp(1.05rem,3vw,1.8rem);font-weight:850;letter-spacing:.08em;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:var(--accent);margin:7px 0}.letter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.letter-row input{width:62px;text-transform:uppercase;text-align:center}.letter-info{font-size:.8rem;color:var(--muted);margin:7px 0}.reveal{margin-top:12px;border-radius:16px;border:1px solid #73e1b588;background:#152f32;padding:15px;display:none}.reveal.visible{display:block}.reveal h2{font-size:clamp(1.2rem,3vw,2rem);line-height:1.2;color:var(--green);margin:5px 0}.reveal .rsub{color:#c1dfd9}.reveal button{width:100%;margin-top:12px}.modtools{border-top:1px solid var(--border);padding-top:12px;margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:7px}.modtools .subtle{font-size:.76rem;flex-basis:100%}.result-board{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:12px;margin:22px 0}.winner{font-size:clamp(1.9rem,5vw,3.5rem);color:var(--accent);letter-spacing:-.05em;line-height:1.15;font-weight:900}.results{text-align:center;padding:clamp(22px,5vw,55px)}.result-card{background:var(--panel2);border:1px solid var(--border);border-radius:16px;padding:22px 8px}.result-card .emoji{font-size:3rem}.result-card strong{font-size:2rem;color:var(--accent);display:block}.hidden,[hidden]{display:none!important}.modal{position:fixed;inset:0;z-index:20;background:#090a18d9;display:grid;place-items:center;padding:16px}.modal-inner{width:min(850px,100%);max-height:90vh;overflow:auto;background:#20233c;border:1px solid #4d516e;border-radius:20px;padding:22px;box-shadow:0 20px 70px black}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-22px;background:#20233c;padding:10px 0;z-index:1}.bank-list{display:grid;gap:8px;margin:15px 0}.bank-group{padding:12px 0;border-top:1px solid var(--border)}.bank-group h3{margin-bottom:8px;color:var(--accent)}.bank-item{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #343952;padding:8px 0}.bank-item span{min-width:0;flex:1}.bank-item a{white-space:nowrap;font-size:.82rem}.bank-item small{display:block;color:var(--muted)}.pill{display:inline-block;padding:3px 8px;border:1px solid #494d69;border-radius:8px;color:var(--muted);font-size:.75rem}.footer-note{text-align:center;color:#8f95ad;font-size:.77rem;margin-top:18px}.footer-note a{color:#bac2ff}.test-status{color:var(--green)}.error{color:#ffb5b5}.spaced{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(min-width:950px){.game-layout .panel{padding:20px}.player-wrap{max-height:290px}.game-layout .response-panel{display:flex;flex-direction:column;justify-content:center}}@media(max-width:850px){.setup-layout,.game-layout{grid-template-columns:1fr}.shell{padding-top:14px}.hero{padding:8px 0 15px}.scoreboard{gap:7px}.team-card{padding:8px 4px}.team-card .avatar{width:44px;height:44px;font-size:27px}.scoreboard .own{font-size:.65rem}.game-layout{gap:10px}.player-wrap{max-height:275px}.result-board{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.header strong{font-size:1rem}.brandmark{width:40px;height:40px;font-size:25px}.brand strong{font-size:1.08rem}.actions button{font-size:.72rem;padding:8px}.team-setup{grid-template-columns:1fr}.cats{grid-template-columns:1fr 1fr}.cat-option{font-size:.8rem;padding:8px 5px}.scoreboard{grid-template-columns:repeat(2,1fr)}.scoreboard[style*="--n: 3"]{grid-template-columns:repeat(3,1fr)}.scoreboard[style*="--n: 4"]{grid-template-columns:repeat(4,1fr)}.team-card .own{display:none}.team-card .avatar{width:33px;height:33px;font-size:22px}.team-card .turn{font-size:.57rem}.team-card .team-name{font-size:.72rem}.team-card .score{font-size:1.55rem}.answer-row{flex-wrap:wrap}.answer-row button{width:100%}.player-wrap{min-height:200px}.player-wrap iframe{min-height:200px}.modal-inner{padding:13px}.modal-head{top:-13px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<div class="brand"><div class="brandmark" aria-hidden="true">♫</div><div><strong>¡Que suene!</strong><div class="subtle">Concurso musical familiar</div></div></div>
+<div class="actions"><button id="full" class="small ghost" type="button">⛶ Pantalla completa</button><button id="help" class="small ghost" type="button">Cómo jugar</button></div>
+</header>
+
+<main id="setup">
+<section class="hero"><p class="eyebrow">De los 70 a hoy</p><h1>¿Cuántos segundos<br>necesitas para <em>acertar?</em></h1><p>Los grandes éxitos de todas las generaciones y las sintonías que marcaron nuestra infancia. Forma tus equipos y pon a prueba vuestro oído musical.</p></section>
+<div class="setup-layout">
+<section class="panel"><h2 class="setup-title">1. Elegid los equipos</h2><div class="count-buttons" id="teamCount"></div><div class="team-setup" id="teamSetup"></div><p class="notice">Puedes personalizar los nombres. Cada equipo tendrá el mismo número de turnos propios y las mismas categorías.</p><div class="rules"><span class="rule">2 s <b>10 pt</b></span><span class="rule">5 s <b>7 pt</b></span><span class="rule">10 s <b>4 pt</b></span><span class="rule">15 s <b>2 pt</b></span><span class="rule">Rebote <b>1 pt</b></span></div></section>
+<section class="panel"><h2 class="setup-title">2. Elegid las categorías</h2><div class="cats" id="categories"></div><div class="start-row"><div><strong id="planInfo"></strong><p class="subtle" id="bankInfo"></p></div><button id="start" type="button" class="primary">🎵 ¡A jugar!</button></div><div class="spaced" style="margin-top:12px"><button class="small ghost" id="allCats">Todas</button><button class="small ghost" id="quickCats">Partida corta</button><button class="small ghost" id="bankBtn">Ver banco de temas</button><button class="small alt hidden" id="resume">Continuar partida</button></div></section>
+</div>
+<p class="notice">Necesita conexión a Internet. Se utiliza el reproductor oficial de YouTube: puede mostrar el título o imágenes de la canción. Durante la escucha, los concursantes deben apartar la mirada; el presentador maneja la pantalla.</p>
+</main>
+
+<main id="game" hidden>
+<section id="scoreboard" class="scoreboard" aria-label="Marcador"></section>
+<div class="game-layout">
+<section class="panel stage">
+<div class="stage-head"><span class="category" id="categoryLabel"></span><span class="round-counter" id="roundCounter"></span></div>
+<div class="progressbar"><div id="progress"></div></div>
+<h2 class="turn-title" id="turnTitle"></h2><p class="turn-info" id="turnInfo"></p>
+<div id="playerWrap" class="player-wrap"><div id="placeholder" class="player-placeholder"><div class="record"></div><p>El tema está preparado.</p><small>Escuchad sin mirar la pantalla.</small></div></div>
+<p class="player-status" id="playerStatus" role="status">Pulsa Escuchar para empezar la pista.</p>
+</section>
+<section class="panel response-panel">
+<p class="eyebrow" id="stageLabel">Pista</p>
+<h2 id="pointsTitle" class="turn-title" style="margin:3px 0"></h2>
+<div class="clue-grid" id="clueGrid"></div>
+<button id="play" class="primary big-play">▶ Escuchar</button>
+<div class="letter-panel" id="lettersPanel" hidden><div class="eyebrow">Última oportunidad · 1 pt</div><div id="letterMask" class="letter-mask" aria-live="polite"></div><form class="letter-row" id="letterForm"><input type="text" id="letterInput" maxlength="1" autocomplete="off" placeholder="A" aria-label="Letra para descubrir"><button class="small alt" type="submit">Descubrir letra</button><button type="button" class="small ghost" id="revealNow">Revelar solución</button></form><p id="letterInfo" class="letter-info">Introduce una letra: aparecerá en el título si está presente.</p></div>
+<div class="response" id="response">
+<h2>¿Qué canción o serie es?</h2>
+<form id="answerForm" class="answer-row"><input id="answerInput" type="text" autocomplete="off" placeholder="Escribe el título o una palabra clave" aria-label="Respuesta" maxlength="160"><button class="alt" id="submit" type="submit">Enviar</button></form>
+<p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+<div class="secondary"><button id="pass" type="button">Más pista / pasar</button><button id="rebound" type="button">Ceder al rebote</button></div>
+</div>
+<div class="reveal" id="reveal" aria-live="polite"><div id="resultTag" class="eyebrow"></div><h2 id="revealTitle"></h2><p class="rsub" id="revealArtist"></p><button class="primary" id="next">Siguiente canción →</button></div>
+<div class="modtools">
+<span class="subtle">Controles del presentador</span>
+<button class="small ghost" id="accept">✓ Aceptar manualmente</button>
+<button class="small ghost" id="replace">↻ Sustituir vídeo</button>
+<button class="small ghost" id="external">Abrir en YouTube ↗</button>
+<button class="small ghost hidden" id="manual">Marcar pista escuchada</button>
+<button class="small ghost danger" id="finish">Terminar</button>
+</div>
+</section>
+</div>
+</main>
+
+<main id="results" class="panel results" hidden><div style="font-size:4rem" aria-hidden="true">🏆</div><p class="eyebrow">Fin del concurso</p><h1 class="winner" id="winner"></h1><p class="subtle" id="resultSummary" style="margin-top:12px"></p><div id="resultBoard" class="result-board"></div><button id="restart" class="primary">Nueva partida</button></main>
+<p class="footer-note">¡Que suene! · Los vídeos se reproducen desde YouTube. <a href="../">Volver a Otros</a></p>
+</div>
+
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal-inner"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" class="small">Cerrar ×</button></div><section id="modalContent"></section></div></div>
+<script>
+"use strict";
+const TRACKS = [{"id":"10-1","cat":"10","title":"Despacito","artist":"Luis Fonsi y Daddy Yankee","video":"FXovf5dsRTw","aliases":[],"start":0},{"id":"10-2","cat":"10","title":"Waka Waka (Esto es África)","artist":"Shakira","video":"dzsuE5ugxf4","aliases":["Waka Waka","This Time for Africa","Esto es África"],"start":0},{"id":"10-3","cat":"10","title":"Bailando","artist":"Enrique Iglesias","video":"YbTreQ4RPnQ","aliases":[],"start":0},{"id":"10-4","cat":"10","title":"Solamente tú","artist":"Pablo Alborán","video":"gHBToMaU7uQ","aliases":[],"start":0},{"id":"10-5","cat":"10","title":"Rolling in the Deep","artist":"Adele","video":"WMg4GaJd3Fw","aliases":[],"start":0},{"id":"10-6","cat":"10","title":"Happy","artist":"Pharrell Williams","video":"y6Sxv-sUYtM","aliases":[],"start":0},{"id":"10-7","cat":"10","title":"Wake Me Up","artist":"Avicii","video":"a3Klv0p2f74","aliases":[],"start":0},{"id":"10-8","cat":"10","title":"Shape of You","artist":"Ed Sheeran","video":"_dK2tDK9grQ","aliases":[],"start":0},{"id":"20-1","cat":"20","title":"Despechá","artist":"Rosalía","video":"Y2ESxHKuSOk","aliases":["Despechada"],"start":0},{"id":"20-2","cat":"20","title":"Quédate (BZRP Music Sessions #52)","artist":"Quevedo y Bizarrap","video":"A_g3lMcWVy0","aliases":["Quevedo BZRP 52","Quédate","Bzrp 52","Music Sessions 52"],"start":0},{"id":"20-3","cat":"20","title":"Los Ángeles","artist":"Aitana","video":"O9MqijEo9sY","aliases":[],"start":0},{"id":"20-4","cat":"20","title":"BZRP Music Sessions #53","artist":"Shakira y Bizarrap","video":"CocEMWdc7Ck","aliases":["Shakira BZRP 53","Bzrp 53","Music Sessions 53"],"start":0},{"id":"20-5","cat":"20","title":"As It Was","artist":"Harry Styles","video":"wa5gkHMqbls","aliases":[],"start":0},{"id":"20-6","cat":"20","title":"Flowers","artist":"Miley Cyrus","video":"hHYlu8G3Jhc","aliases":[],"start":0},{"id":"20-7","cat":"20","title":"Levitating","artist":"Dua Lipa","video":"WHuBW3qKm9g","aliases":[],"start":0},{"id":"20-8","cat":"20","title":"Anti-Hero","artist":"Taylor Swift","video":"b1kbLwvqugk","aliases":["Anti Hero","Antihéroe"],"start":0},{"id":"70-1","cat":"70","title":"Un beso y una flor","artist":"Nino Bravo","video":"2gsmZ-UZAA4","aliases":[],"start":0},{"id":"70-2","cat":"70","title":"Vivir así es morir de amor","artist":"Camilo Sesto","video":"ZV6B2ZAGKLU","aliases":[],"start":0},{"id":"70-3","cat":"70","title":"Un ramito de violetas","artist":"Cecilia","video":"8AtSHZTwehY","aliases":[],"start":0},{"id":"70-4","cat":"70","title":"Dancing Queen","artist":"ABBA","video":"xFrGuyw1V8s","aliases":[],"start":0},{"id":"70-5","cat":"70","title":"Bohemian Rhapsody","artist":"Queen","video":"fJ9rUzIMcZQ","aliases":["Bohemian rapsody","Rapsodia bohemia"],"start":0},{"id":"70-6","cat":"70","title":"Stayin’ Alive","artist":"Bee Gees","video":"fNFzfwLM72c","aliases":["Staying Alive"],"start":0},{"id":"70-7","cat":"70","title":"Rasputin","artist":"Boney M.","video":"6jxqn-HOiR8","aliases":[],"start":0},{"id":"70-8","cat":"70","title":"I Will Survive","artist":"Gloria Gaynor","video":"nXMPx4DDVWM","aliases":[],"start":0},{"id":"80-1","cat":"80","title":"Hijo de la luna","artist":"Mecano","video":"OwGG5fX7bxY","aliases":[],"start":0},{"id":"80-2","cat":"80","title":"A quién le importa","artist":"Alaska y Dinarama","video":"t3P0RC8Gv9M","aliases":[],"start":0},{"id":"80-3","cat":"80","title":"Devuélveme a mi chica","artist":"Hombres G","video":"g379r2PvTAA","aliases":["Sufre mamón"],"start":0},{"id":"80-4","cat":"80","title":"Escuela de calor","artist":"Radio Futura","video":"XxQU9M6BGLg","aliases":[],"start":0},{"id":"80-5","cat":"80","title":"Billie Jean","artist":"Michael Jackson","video":"Zi_XLOBDo_Y","aliases":["Billy Jean"],"start":0},{"id":"80-6","cat":"80","title":"Take on Me","artist":"a-ha","video":"djV11Xbc914","aliases":[],"start":0},{"id":"80-7","cat":"80","title":"The Final Countdown","artist":"Europe","video":"9jK-NcRmVcw","aliases":["Cuenta atrás final"],"start":0},{"id":"80-8","cat":"80","title":"Eye of the Tiger","artist":"Survivor","video":"btPJPFnesV4","aliases":["Ojo del tigre"],"start":0},{"id":"90-1","cat":"90","title":"Macarena","artist":"Los del Río","video":"1KfmhodZPx0","aliases":[],"start":0},{"id":"90-2","cat":"90","title":"Corazón partío","artist":"Alejandro Sanz","video":"mE4Mik_vfJA","aliases":["Corazón partido"],"start":0},{"id":"90-3","cat":"90","title":"Como Camarón","artist":"Estopa","video":"JmP89cIGJZM","aliases":[],"start":0},{"id":"90-4","cat":"90","title":"El 28","artist":"La Oreja de Van Gogh","video":"yv-p1Z02c9A","aliases":["Veintiocho","28"],"start":0},{"id":"90-5","cat":"90","title":"Wannabe","artist":"Spice Girls","video":"tscL_I2v7pU","aliases":[],"start":0},{"id":"90-6","cat":"90","title":"I Want It That Way","artist":"Backstreet Boys","video":"4fndeDfaWCg","aliases":[],"start":0},{"id":"90-7","cat":"90","title":"…Baby One More Time","artist":"Britney Spears","video":"91Niv2q4gvc","aliases":["Baby One More Time"],"start":0},{"id":"90-8","cat":"90","title":"Smells Like Teen Spirit","artist":"Nirvana","video":"hTWKbfoikeg","aliases":[],"start":0},{"id":"00-1","cat":"00","title":"Ave María","artist":"David Bisbal","video":"eJ2fooiVhGg","aliases":[],"start":0},{"id":"00-2","cat":"00","title":"Sin ti no soy nada","artist":"Amaral","video":"0wKWSWHPHF0","aliases":[],"start":0},{"id":"00-3","cat":"00","title":"Zapatillas","artist":"El Canto del Loco","video":"iCSD5sAYCdA","aliases":[],"start":0},{"id":"00-4","cat":"00","title":"Rosas","artist":"La Oreja de Van Gogh","video":"JAEFZ2IgG0o","aliases":[],"start":0},{"id":"00-5","cat":"00","title":"Hips Don’t Lie","artist":"Shakira","video":"DUT5rEU6pqM","aliases":["Hips Dont Lie","Las caderas no mienten"],"start":0},{"id":"00-6","cat":"00","title":"Crazy in Love","artist":"Beyoncé","video":"ViwtNLUqkMY","aliases":[],"start":0},{"id":"00-7","cat":"00","title":"Viva la vida","artist":"Coldplay","video":"dvgZkm1xWPE","aliases":[],"start":0},{"id":"00-8","cat":"00","title":"Poker Face","artist":"Lady Gaga","video":"k2tTyQ_qcQQ","aliases":[],"start":0},{"id":"cartoon1-1","cat":"cartoon1","title":"La vuelta al mundo de Willy Fog","artist":"Cabecera","video":"gGvB_5fNWUQ","aliases":["Willy Fog","Willy Fogg","Vuelta al mundo"],"start":0},{"id":"cartoon1-2","cat":"cartoon1","title":"David el Gnomo","artist":"Cabecera","video":"6qjGERvEP4M","aliases":["David Gnomo"],"start":0},{"id":"cartoon1-3","cat":"cartoon1","title":"La abeja Maya","artist":"Cabecera","video":"7ed8dxlUejY","aliases":[],"start":0},{"id":"cartoon1-4","cat":"cartoon1","title":"Heidi","artist":"Cabecera","video":"fdnMzFzaQ3Y","aliases":[],"start":0},{"id":"cartoon1-5","cat":"cartoon1","title":"Marco, de los Apeninos a los Andes","artist":"Cabecera","video":"DOZnOtpeTQI","aliases":["Marco","Mi mono Amedio"],"start":0},{"id":"cartoon1-6","cat":"cartoon1","title":"Mazinger Z","artist":"Cabecera","video":"O-lKyyQvHL0","aliases":["Mazinger"],"start":0},{"id":"cartoon1-7","cat":"cartoon1","title":"D'Artacán y los tres mosqueperros","artist":"Cabecera","video":"mB7qorTexqg","aliases":["Dartacan","D Artacan","Mosqueperros"],"start":0},{"id":"cartoon1-8","cat":"cartoon1","title":"Vicky el Vikingo","artist":"Cabecera","video":"aN2Cg1EFt_U","aliases":["Vickie","Viki el vikingo"],"start":0},{"id":"cartoon2-1","cat":"cartoon2","title":"Pokémon","artist":"¡Hazte con todos!","video":"EDqYMKckViE","aliases":["Hazte con todos","Pokemon"],"start":0},{"id":"cartoon2-2","cat":"cartoon2","title":"Digimon","artist":"Cabecera","video":"UXwunDD5Lm8","aliases":[],"start":0},{"id":"cartoon2-3","cat":"cartoon2","title":"Dragon Ball","artist":"Cabecera","video":"k9KvpIqMmc4","aliases":["Bola de dragón","Goku"],"start":0},{"id":"cartoon2-4","cat":"cartoon2","title":"Oliver y Benji","artist":"Campeones","video":"aRWWpIYqeKw","aliases":["Campeones","Oliver","Benji","Captain Tsubasa"],"start":0},{"id":"cartoon2-5","cat":"cartoon2","title":"Los Simpson","artist":"Cabecera","video":"CeZnt3vRCyo","aliases":["Los Simpsons","Simpsons"],"start":0},{"id":"cartoon2-6","cat":"cartoon2","title":"Las Tortugas Ninja","artist":"Cabecera","video":"2Y5NtFXPqm4","aliases":["Tortugas ninja","TMNT"],"start":0},{"id":"cartoon2-7","cat":"cartoon2","title":"Patoaventuras","artist":"Cabecera","video":"YyN-2WuA9vs","aliases":["Ducktales"],"start":0},{"id":"cartoon2-8","cat":"cartoon2","title":"Inspector Gadget","artist":"Cabecera","video":"GeC6LfT46ew","aliases":[],"start":0},{"id":"cartoon3-1","cat":"cartoon3","title":"Bob Esponja","artist":"Cabecera","video":"s2V5dc7xKmY","aliases":["SpongeBob"],"start":0},{"id":"cartoon3-2","cat":"cartoon3","title":"Dora la Exploradora","artist":"Cabecera","video":"0PDC9MPOCRE","aliases":[],"start":0},{"id":"cartoon3-3","cat":"cartoon3","title":"La Patrulla Canina","artist":"Cabecera","video":"_R2Y8CaPsB4","aliases":["Paw Patrol"],"start":0},{"id":"cartoon3-4","cat":"cartoon3","title":"Peppa Pig","artist":"Cabecera","video":"c0q85YPhK3k","aliases":["Pepa Pig"],"start":0},{"id":"cartoon3-5","cat":"cartoon3","title":"Bluey","artist":"Cabecera","video":"rSgszEckqA8","aliases":[],"start":0},{"id":"cartoon3-6","cat":"cartoon3","title":"Miraculous: Las aventuras de Ladybug","artist":"Cabecera","video":"nSvDq0U0DUA","aliases":["Ladybug","Lady Bug","Miraculous"],"start":0},{"id":"cartoon3-7","cat":"cartoon3","title":"Phineas y Ferb","artist":"Cabecera","video":"LzTH0_zDLwU","aliases":["Phineas and Ferb","Fineas y Ferb"],"start":0},{"id":"cartoon3-8","cat":"cartoon3","title":"Pocoyó","artist":"Cabecera","video":"51YMJn5UCFs","aliases":["Pocoyo"],"start":0},{"id":"tv-1","cat":"tv","title":"Verano azul","artist":"Sintonía","video":"ZKdzVtLJeoM","aliases":[],"start":0},{"id":"tv-2","cat":"tv","title":"Farmacia de guardia","artist":"Cabecera","video":"L9NnW3NJlKI","aliases":[],"start":0},{"id":"tv-3","cat":"tv","title":"Médico de familia","artist":"Sintonía","video":"EdL0_ty1IxQ","aliases":[],"start":0},{"id":"tv-4","cat":"tv","title":"Cuéntame cómo pasó","artist":"Cabecera","video":"mDHeTaWQ8uI","aliases":["Cuéntame"],"start":0},{"id":"tv-5","cat":"tv","title":"Aquí no hay quien viva","artist":"Cabecera","video":"0QPj7WaxQ8Q","aliases":["ANHQV"],"start":0},{"id":"tv-6","cat":"tv","title":"Los Serrano","artist":"Uno más uno son siete · Fran Perea","video":"2EffPj_jdH4","aliases":["Uno más uno son siete","Serrano","1 más 1 son 7"],"start":0},{"id":"tv-7","cat":"tv","title":"Friends","artist":"I'll Be There for You · The Rembrandts","video":"sLisEEwYZvw","aliases":["I'll Be There for You","I Will Be There for You"],"start":0},{"id":"tv-8","cat":"tv","title":"El príncipe de Bel Air","artist":"Cabecera","video":"ORWLS4MbZRE","aliases":["Príncipe de Bel-Air","Fresh Prince of Bel Air","Bel Air"],"start":0}];
+const CATS=[{id:"70",name:"Años 70",icon:"🕺"},{id:"80",name:"Años 80",icon:"📼"},{id:"90",name:"Años 90",icon:"💿"},{id:"00",name:"Años 2000",icon:"🎧"},{id:"10",name:"Años 2010",icon:"🎸"},{id:"20",name:"Años 2020",icon:"📱"},{id:"cartoon1",name:"Dibujos clásicos",icon:"🍄"},{id:"cartoon2",name:"Dibujos 90–2000",icon:"🐉"},{id:"cartoon3",name:"Dibujos familiares",icon:"🧽"},{id:"tv",name:"Series de televisión",icon:"📺"}];
+const TEAM_TYPES=[{name:"Bob Esponja",emoji:"🧽",color:"#ffd36b"},{name:"David el Gnomo",emoji:"🍄",color:"#f97d8d"},{name:"Dora",emoji:"🎒",color:"#bd98ff"},{name:"Mazinger Z",emoji:"🤖",color:"#72d8ff"}];
+const SECONDS=[2,5,10,15], POINTS=[10,7,4,2],KEY="quesuene-v1-session";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const normalize=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+const STOP=new Set("a al all an and are as at be con da de del el en es for in is it la las le lo los me mi my no of on or para por que se sin so su te the to tu un una was y you your".split(" "));
+function levenshtein(a,b){let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=next}return prev[b.length]}
+function isCorrect(answer,track){
+ const cleaned=normalize(answer);if(!cleaned)return false;
+ return [track.title,...(track.aliases||[])].some(label=>{
+  const norm=normalize(label);if(!norm)return false;
+  if(cleaned===norm)return true;
+  if(cleaned.length>=5&&norm.length>=5&&levenshtein(cleaned,norm)<=Math.min(2,Math.floor(norm.length/5)))return true;
+  const words=cleaned.split(" ").filter(w=>!STOP.has(w)&&w.length>=3);
+  const titleWords=norm.split(" ").filter(w=>!STOP.has(w)&&w.length>=3);
+  if(!words.length)return false;
+  // Accept one distinctive title word, not articles or an arbitrary long sentence.
+  return words.length<=titleWords.length&&words.every(w=>titleWords.includes(w)||titleWords.some(t=>t.length>=5&&w.length>=4&&levenshtein(t,w)===1));
+ });
+}
+function makeSchedule(teams,cats,tracks=TRACKS){
+ // Every team has exactly one assigned turn per category. No song is assigned twice.
+ const decks=Object.fromEntries(cats.map(c=>[c,mix(tracks.filter(t=>t.cat===c))]));
+ const orders=teams.map(()=>mix(cats));
+ const queue=[];
+ for(let round=0;round<cats.length;round++)for(let owner=0;owner<teams.length;owner++){
+  const cat=orders[owner][round],track=decks[cat].pop();if(!track)throw Error("No hay suficientes temas en "+cat);
+  queue.push({owner,cat,track:track.id});
+ }
+ return queue;
+}
+let count=4,teamNames=TEAM_TYPES.map(t=>t.name),selected=new Set(CATS.map(c=>c.id)),state=null,player=null,playerReady=false,playing=false,loadTimer=0,tickTimer=0,generation=0,pendingClip=null,apiPromise=null,externalOpened=false;
+const getTrack=()=>state?TRACKS.find(t=>t.id===state.queue[state.index]?.track):null;
+const current=()=>state.queue[state.index];
+const activeTeam=()=>state.teams[state.active];
+const points=()=>state.rebound?1:POINTS[state.clue];
+function save(){try{if(state)localStorage.setItem(KEY,JSON.stringify(state));else localStorage.removeItem(KEY)}catch(e){}}
+function readSave(){try{let s=JSON.parse(localStorage.getItem(KEY)||"null");return s?.version===1&&s.queue?.length&&s.index>=0&&s.index<s.queue.length&&s.queue.every(q=>TRACKS.some(t=>t.id===q.track))&&!s.done?s:null}catch(e){return null}}
+function setupUI(){
+ $("teamCount").innerHTML=[2,3,4].map(n=>'<button type="button" data-n="'+n+'" class="'+(n===count?"selected":"")+'" aria-pressed="'+(n===count)+'">'+n+' equipos</button>').join("");
+ $("teamCount").querySelectorAll("button").forEach(b=>b.onclick=()=>{count=Number(b.dataset.n);setupUI()});
+ $("teamSetup").innerHTML=TEAM_TYPES.slice(0,count).map((t,i)=>'<label class="team-edit" style="border-color:'+t.color+'65"><span class="emoji" aria-hidden="true">'+t.emoji+'</span><input aria-label="Nombre del equipo '+(i+1)+'" maxlength="35" data-i="'+i+'" value="'+esc(teamNames[i])+'"></label>').join("");
+ $("teamSetup").querySelectorAll("input").forEach(el=>el.oninput=()=>teamNames[Number(el.dataset.i)]=el.value);
+ $("categories").innerHTML=CATS.map(c=>'<label class="cat-option"><input type="checkbox" value="'+c.id+'" '+(selected.has(c.id)?"checked":"")+'><span>'+c.icon+' '+c.name+'</span><small>'+TRACKS.filter(t=>t.cat===c.id).length+'</small></label>').join("");
+ $("categories").querySelectorAll("input").forEach(el=>el.onchange=()=>{if(el.checked)selected.add(el.value);else selected.delete(el.value);planInfo()});
+ $("resume").classList.toggle("hidden",!readSave());planInfo()
+}
+function planInfo(){
+ const n=selected.size;
+ $("planInfo").textContent=n?count*n+" canciones · "+n+" por equipo":"Selecciona una categoría";
+ $("bankInfo").textContent=TRACKS.length+" temas disponibles · "+CATS.length+" categorías";
+ $("start").disabled=n===0||[...selected].some(c=>TRACKS.filter(t=>t.cat===c).length<count)
+}
+function show(where){for(const id of ["setup","game","results"])$(id).hidden=id!==where;window.scrollTo(0,0)}
+function startGame(){
+ if(!selected.size)return;
+ if(readSave()&&!confirm("Hay una partida guardada. ¿Empezar una nueva?"))return;
+ const teams=TEAM_TYPES.slice(0,count).map((t,i)=>({...t,name:teamNames[i].trim()||t.name,score:0,ownPlayed:0,hits:0,rebounds:0}));
+ state={version:1,teams,cats:[...selected],queue:makeSchedule(teams,[...selected]),index:0,active:0,clue:0,rebound:false,visited:[],phase:"question",heard:false,used:[],history:[],feedback:"",done:false};
+ beginRound();show("game")
+}
+function beginRound(){
+ stopPlayback(true);externalOpened=false;
+ state.active=current().owner;state.clue=0;state.rebound=false;state.letterRound=false;state.letters=[];state.pendingWrong=false;state.visited=[current().owner];state.phase="question";state.heard=false;state.feedback="";state.feedbackTone="";state.winner=null;state.award=0;
+ if(!state.used.includes(current().track))state.used.push(current().track);
+ save();renderGame();$("answerInput").value="";
+}
+function renderScore(){
+ const board=$("scoreboard");board.style.setProperty("--n",state.teams.length);
+ board.innerHTML=state.teams.map((t,i)=>'<article class="team-card '+(state.phase==="question"&&i===state.active?"current":"")+'" style="--team:'+t.color+'"><div class="turn">'+(state.phase==="question"&&i===state.active?(state.letterRound?"Letras":state.rebound?"Rebote":"Su turno"):"&nbsp;")+'</div><div class="avatar" aria-hidden="true">'+t.emoji+'</div><div class="team-name" title="'+esc(t.name)+'">'+esc(t.name)+'</div><div class="score">'+t.score+' <span style="font-size:.4em">pt</span></div><div class="own">Turnos: '+t.ownPlayed+'/'+state.cats.length+'</div></article>').join("")
+}
+function renderGame(){
+ if(!state||!current())return;const track=getTrack(),cat=CATS.find(c=>c.id===current().cat),team=activeTeam(),resolved=state.phase==="reveal";
+ $("categoryLabel").textContent=cat.icon+" "+cat.name;
+ $("roundCounter").textContent="Canción "+(state.index+1)+" de "+state.queue.length;
+ $("progress").style.width=(100*(state.index+(resolved?1:0))/state.queue.length)+"%";
+ $("turnTitle").textContent=resolved?"¡Tema resuelto!":(state.letterRound?"Pista de letras para ":state.rebound?"Rebote para ":"Turno de ")+team.name;
+ $("turnInfo").textContent=resolved?"El siguiente turno propio corresponde al siguiente equipo.":state.letterRound?"Pedid una letra y probad a adivinar el título.":state.rebound?"Una oportunidad de responder; el turno principal no cambia.":"Escucha la pista y responde. Cuanto menos escuches, más puntos.";
+ $("stageLabel").textContent=state.letterRound?"Última oportunidad · Pista de letras":state.rebound?"Rebote · 1 oportunidad":"Pista "+(state.clue+1)+" de 4";
+ $("pointsTitle").textContent=resolved?(state.winner===null?"Sin aciertos":"+"+state.award+" puntos"):"En juego: "+points()+" puntos";
+ $("clueGrid").innerHTML=SECONDS.map((s,i)=>'<div class="clue '+(i===state.clue?"active":i<state.clue?"past":"")+'"><strong>'+s+' s</strong><small>'+(state.rebound&&i===state.clue?"1 pt":POINTS[i]+" pt")+'</small></div>').join("");
+ $("play").textContent=(playing?"⏸ Detener":(state.heard?"↻ Repetir ":"▶ Escuchar ")+SECONDS[state.clue]+" s");
+ $("play").disabled=resolved;
+ $("answerInput").disabled=resolved;
+ $("submit").disabled=resolved||state.pendingWrong||(!state.heard&&!externalOpened);
+ $("pass").disabled=resolved||playing;
+ $("pass").textContent=state.letterRound?"Pasar al siguiente equipo":state.rebound?"Pasar al siguiente rebote":state.clue<3?"Pedir "+SECONDS[state.clue+1]+" s":"Pasar al rebote";
+ $("rebound").hidden=state.rebound||state.clue===3||resolved;
+ $("accept").disabled=resolved;
+ $("replace").disabled=resolved;
+ $("response").hidden=resolved;
+ $("lettersPanel").hidden=resolved||!state.letterRound;
+ if(state.letterRound&&!resolved){
+  const letters=state.letters||[];
+  $("letterMask").textContent=Array.from(track.title).map(ch=>/[a-z0-9]/.test(normalize(ch))?(letters.includes(normalize(ch))?ch.toUpperCase():"＿"):ch).join("");
+  $("letterInfo").textContent=letters.length?"Letras probadas: "+letters.map(x=>x.toUpperCase()).join(", "):"Introduce una letra: aparecerá en el título si está presente.";
+ }
+ $("feedback").textContent=state.feedback||(!state.heard?"Escucha la pista para poder responder.":"Escribe el título o una palabra distintiva.");
+ $("feedback").className="feedback "+(state.feedbackTone||"");
+ $("reveal").classList.toggle("visible",resolved);
+ if(resolved){$("resultTag").textContent=state.winner===null?"Nadie acertó":state.teams[state.winner].name+" · +"+state.award+" puntos";$("revealTitle").textContent=track.title;$("revealArtist").textContent=track.artist||cat.name;$("next").textContent=state.index===state.queue.length-1?"Ver clasificación final →":"Siguiente canción →"}
+ $("manual").classList.toggle("hidden",!externalOpened||resolved);
+ renderScore()
+}
+function feedback(message,tone=""){state.feedback=message;state.feedbackTone=tone;save();renderGame()}
+function nextClue(message){
+ stopPlayback(true);externalOpened=false;
+ state.pendingWrong=false;if(state.letterRound){nextLetterTeam(message);return}if(state.rebound||state.clue===3){nextRebound(message);return}
+ state.clue++;state.heard=false;$("answerInput").value="";$("playerStatus").textContent="Preparado para la pista de "+SECONDS[state.clue]+" segundos.";feedback(message+" Ahora puedes escuchar "+SECONDS[state.clue]+" s.","bad")
+}
+function nextRebound(message=""){
+ stopPlayback(true);externalOpened=false;$("answerInput").value="";
+ state.pendingWrong=false;if(state.visited.length>=state.teams.length){beginLetters();return}
+ let t=(state.active+1)%state.teams.length;while(state.visited.includes(t))t=(t+1)%state.teams.length;
+ state.active=t;state.visited.push(t);state.rebound=true;state.heard=false;
+ $("playerStatus").textContent="Rebote: escucha el mismo fragmento.";
+ feedback((message?message+" ":"")+"Rebote para "+state.teams[t].name+".","bad")
+}
+function beginLetters(){
+ stopPlayback(true);externalOpened=false;
+ state.letterRound=true;state.rebound=true;state.clue=3;state.active=current().owner;state.visited=[state.active];state.letters=[];state.heard=true;state.pendingWrong=false;
+ $("answerInput").value="";$("playerStatus").textContent="Todos han fallado. Última oportunidad con letras.";feedback("Introduce una letra para descubrir parte del título. Si alguien lo acierta, gana 1 punto.")
+}
+function nextLetterTeam(message){
+ stopPlayback(true);state.pendingWrong=false;state.heard=true;$("answerInput").value="";
+ if(state.visited.length>=state.teams.length){resolve(null);return}
+ let t=(state.active+1)%state.teams.length;while(state.visited.includes(t))t=(t+1)%state.teams.length;
+ state.active=t;state.visited.push(t);feedback((message?message+" ":"")+"Última oportunidad para "+activeTeam().name+".")
+}
+function discoverLetter(e){
+ e.preventDefault();if(!state?.letterRound||state.phase!=="question")return;
+ let l=normalize($("letterInput").value);$("letterInput").value="";
+ if(!/^[a-z0-9]$/.test(l)){feedback("Introduce una única letra o cifra.","bad");return}
+ if(state.letters.includes(l)){feedback("Esa letra ya se probó.","bad");return}
+ state.letters.push(l);const nr=[...getTrack().title].filter(ch=>normalize(ch)===l).length;
+ feedback(nr?("La letra "+l.toUpperCase()+" aparece "+nr+(nr===1?" vez.":" veces.")):("La letra "+l.toUpperCase()+" no está en el título."))
+}
+function resolve(winner){
+ if(state.phase!=="question")return;
+ stopPlayback(false);const award=winner===null?0:points();
+ if(winner!==null){state.teams[winner].score+=award;state.teams[winner].hits++;if(state.rebound)state.teams[winner].rebounds++}
+ state.teams[current().owner].ownPlayed++;state.history.push({track:current().track,owner:current().owner,winner,award,cat:current().cat});
+ state.phase="reveal";state.winner=winner;state.award=award;state.feedback="";save();renderGame();$("playerStatus").textContent="Respuesta revelada."
+}
+function handleAnswer(e){
+ e.preventDefault();if(!state||state.phase!=="question"||state.pendingWrong||(!state.heard&&!externalOpened))return;
+ let ans=$("answerInput").value.trim();if(!ans){feedback("Escribe alguna respuesta.","bad");return}
+ if(isCorrect(ans,getTrack()))resolve(state.active);else {stopPlayback(false);state.pendingWrong=true;feedback("No coincide. Pide la siguiente pista, pasa el turno o acepta manualmente si procede.","bad")}
+}
+function replaceTrack(){
+ if(!state||state.phase!=="question")return;
+ let q=current(),reserved=new Set([...state.queue.map(x=>x.track),...state.used]),options=TRACKS.filter(t=>t.cat===q.cat&&!reserved.has(t.id));
+ if(!options.length){feedback("No quedan sustitutos de esta categoría. Puedes abrir el vídeo original en YouTube o resolver sin puntos.","bad");return}
+ if(!confirm("¿Sustituir el tema por otro de la misma categoría? No se pierde el turno."))return;
+ stopPlayback(true);q.track=mix(options)[0].id;beginRound();feedback("Tema cambiado. El equipo conserva su turno.")
+}
+function nextRound(){if(state.phase!=="reveal")return;if(state.index===state.queue.length-1){endGame();return}state.index++;beginRound()}
+function endGame(){
+ stopPlayback(true);state.done=true;save();show("results");
+ const sorted=state.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);const best=sorted[0].score,winners=sorted.filter(t=>t.score===best);
+ $("winner").textContent=winners.length>1?"¡Empate: "+winners.map(t=>t.name).join(" y ")+"!":"¡Gana "+winners[0].name+"!";
+ $("resultSummary").textContent=state.history.length+" de "+state.queue.length+" canciones completadas · "+best+" puntos en cabeza";
+ $("resultBoard").style.setProperty("--n",sorted.length);
+ $("resultBoard").innerHTML=sorted.map((t,i)=>'<article class="result-card" style="border-top:4px solid '+t.color+'"><div class="emoji">'+t.emoji+'</div><h3>'+esc(t.name)+'</h3><strong>'+t.score+' pt</strong><p class="subtle">'+t.hits+' aciertos · '+t.rebounds+' rebotes</p><p class="subtle">'+t.ownPlayed+'/'+state.cats.length+' turnos propios</p></article>').join("")
+}
+function returnSetup(){stopPlayback(true);state=null;save();show("setup");setupUI()}
+function resumeGame(){const s=readSave();if(!s)return;state=s;stopPlayback(true);externalOpened=false;show("game");renderGame();$("playerStatus").textContent="Partida recuperada. Puedes repetir la pista.";if(state.phase==="question")$("answerInput").value=""}
+function stopPlayback(clear){
+ generation++;pendingClip=null;playing=false;clearInterval(tickTimer);clearTimeout(loadTimer);
+ if(player){try{player.pauseVideo()}catch(e){}}
+ if(clear){try{player?.destroy()}catch(e){}player=null;playerReady=false;$("playerWrap").innerHTML='<div id="placeholder" class="player-placeholder"><div class="record"></div><p>El tema está preparado.</p><small>Escuchad sin mirar la pantalla.</small></div>'}
+}
+function getAPI(){
+ if(window.YT?.Player)return Promise.resolve();
+ if(apiPromise)return apiPromise;
+ apiPromise=new Promise((resolve,reject)=>{
+  const old=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{old?.();resolve()};
+  const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";script.onerror=()=>{apiPromise=null;reject(Error("No se pudo cargar YouTube"))};document.head.append(script);
+  setTimeout(()=>{if(!window.YT?.Player){apiPromise=null;reject(Error("YouTube no responde"))}},16000)
+ });return apiPromise
+}
+function onPlayerError(e,token){
+ if(token!==generation)return;
+ stopPlayback(false);$("playerStatus").textContent="YouTube no permite reproducir este vídeo aquí (código "+(e?.data??"conexión")+"). Sustitúyelo o ábrelo en YouTube.";renderGame()
+}
+function completeClip(token){
+ if(token!==generation||!state||state.phase!=="question"||!playing)return;
+ clearInterval(tickTimer);clearTimeout(loadTimer);playing=false;pendingClip=null;
+ try{player?.pauseVideo()}catch(e){}
+ state.heard=true;save();$("playerStatus").textContent="Pista escuchada · "+SECONDS[state.clue]+" segundos. ¡A responder!";renderGame();if(matchMedia("(pointer:fine)").matches)$("answerInput").focus()
+}
+async function playClip(){
+ if(!state||state.phase!=="question")return;
+ if(playing){stopPlayback(false);$("playerStatus").textContent="Reproducción detenida.";renderGame();return}
+ stopPlayback(true);const token=generation,track=getTrack(),duration=SECONDS[state.clue],start=track.start||0;
+ pendingClip={token,end:start+duration,start,started:false};
+ playing=true;$("playerStatus").textContent="Cargando YouTube...";renderGame();
+ try{await getAPI();if(token!==generation)return;
+  $("playerWrap").innerHTML='<div id="yt"></div>';
+  player=new YT.Player("yt",{width:"100%",height:"100%",videoId:track.video,host:"https://www.youtube.com",playerVars:{autoplay:0,playsinline:1,rel:0,controls:1,fs:0,origin:location.origin,start:start,end:start+duration},events:{
+   onReady:e=>{if(token!==generation)return;playerReady=true;try{e.target.loadVideoById({videoId:track.video,startSeconds:start,endSeconds:start+duration})}catch(err){onPlayerError(err,token)}},
+   onStateChange:e=>{if(token!==generation||!pendingClip||!playing)return;
+    if(e.data===YT.PlayerState.PLAYING){pendingClip.started=true;clearTimeout(loadTimer);$("playerStatus").textContent="Reproduciendo "+duration+" s · ¡Sin mirar!";clearInterval(tickTimer);tickTimer=setInterval(()=>{if(token!==generation||!playing)return;try{const t=player.getCurrentTime();if(t>=start+duration-.07)completeClip(token);else $("playerStatus").textContent="Escuchando… "+Math.max(0,Math.ceil(start+duration-t))+" s restantes"}catch(e){}},80)}
+    if(e.data===YT.PlayerState.ENDED&&pendingClip.started)completeClip(token);
+    if(e.data===YT.PlayerState.PAUSED&&pendingClip.started){try{if(player.getCurrentTime()>=start+duration-.25)completeClip(token);else $("playerStatus").textContent="En pausa. Pulsa reproducción en el vídeo para continuar."}catch(err){}}
+   },
+   onError:e=>onPlayerError(e,token),
+   onAutoplayBlocked:()=>{if(token===generation)$("playerStatus").textContent="Pulsa ▶ dentro del reproductor de YouTube para iniciar la pista."}
+  }});
+  loadTimer=setTimeout(()=>{if(token===generation&&playing&&!pendingClip?.started){$("playerStatus").textContent="El vídeo tarda en cargar. Pulsa ▶ en el reproductor, o sustitúyelo si no funciona."}},18000);
+ }catch(e){if(token===generation)onPlayerError(e,token)}
+}
+function openExternal(){
+ if(!state)return;const track=getTrack();
+ stopPlayback(false);externalOpened=true;window.open("https://www.youtube.com/watch?v="+track.video+"&t="+(track.start||0)+"s","_blank","noopener,noreferrer");$("playerStatus").textContent="Control manual: reproduce "+SECONDS[state.clue]+" s y pausa YouTube. Vuelve aquí para responder.";renderGame()
+}
+function showModal(title,content){$("modalTitle").textContent=title;$("modalContent").innerHTML=content;$("modal").hidden=false;$("closeModal").focus()}
+function closeModal(){$("modal").hidden=true}
+function showBank(){
+ showModal("Banco de "+TRACKS.length+" temas",'<p class="subtle">Solo para el presentador. Los enlaces permiten comprobar cada vídeo antes del concurso. La disponibilidad de YouTube puede cambiar.</p><div class="bank-list">'+CATS.map(c=>'<div class="bank-group"><h3>'+c.icon+' '+c.name+'</h3>'+TRACKS.filter(t=>t.cat===c.id).map(t=>'<div class="bank-item"><span><strong>'+esc(t.title)+'</strong><small>'+esc(t.artist||"Sintonía")+'</small></span><a href="https://www.youtube.com/watch?v='+t.video+'" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>').join("")+'</div>').join("")+'</div>')
+}
+function help(){showModal("Cómo jugar",'<div style="display:grid;gap:12px;margin-top:12px"><p><b>1. Equipos.</b> Elige de dos a cuatro y las categorías que queráis. El juego sortea un tema distinto de cada categoría para cada equipo, con turnos en orden.</p><p><b>2. Escuchad y acertad.</b> El equipo activo dispone de 2 segundos (10 puntos), 5 s (7), 10 s (4) o 15 s (2). Si falla o pide otra pista, se reproducen de nuevo los primeros segundos, ahora con más duración. Se puede repetir una pista sin perder puntos.</p><p><b>3. Responded.</b> Vale el título, el nombre de la serie o una palabra distintiva del título. Las mayúsculas, tildes y pequeñas erratas no importan. El presentador puede aceptar una respuesta válida manualmente antes de pasar de turno.</p><p><b>4. Rebote.</b> Tras la última pista (o al ceder), cada equipo restante tiene una oportunidad por 1 punto y escucha el mismo fragmento. El turno principal siguiente es el que tocaba, independientemente de quién acierte el rebote.</p><p><b>5. Pista de letras.</b> Si ningún equipo acierta, aparece el título oculto por huecos. Escribid una letra para mostrar sus posiciones. Cada equipo tiene una última oportunidad de ganar 1 punto.</p><p><b>6. YouTube.</b> No miréis el vídeo hasta revelar la respuesta: el reproductor puede mostrar títulos o imágenes. Si aparece publicidad, esperad a que termine. Si no permite reproducir el vídeo, usa Sustituir vídeo o Ábrelo en YouTube y controla los segundos manualmente.</p><p><b>7. Fin.</b> Se muestra la clasificación al acabar. Si cierras por accidente, puedes continuar la partida desde el inicio de la app.</p></div>')}
+$("start").onclick=startGame;$("resume").onclick=resumeGame;$("allCats").onclick=()=>{selected=new Set(CATS.map(c=>c.id));setupUI()};$("quickCats").onclick=()=>{selected=new Set(mix(CATS.map(c=>c.id)).slice(0,5));setupUI()};$("bankBtn").onclick=showBank;$("help").onclick=help;$("closeModal").onclick=closeModal;$("modal").onclick=e=>{if(e.target===$("modal"))closeModal()};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+$("letterForm").onsubmit=discoverLetter;$("revealNow").onclick=()=>{if(confirm("¿Revelar la solución sin puntos?"))resolve(null)};$("play").onclick=playClip;$("answerForm").onsubmit=handleAnswer;$("pass").onclick=()=>nextClue("Sin acierto.");$("rebound").onclick=()=>nextRebound("El equipo cede el turno.");$("next").onclick=nextRound;$("accept").onclick=()=>{if(state?.phase==="question"&&confirm("¿Dar por buena la respuesta de "+activeTeam().name+" por "+points()+" puntos?"))resolve(state.active)};$("replace").onclick=replaceTrack;$("external").onclick=openExternal;$("manual").onclick=()=>{if(state.phase==="question"){state.heard=true;externalOpened=false;save();$("playerStatus").textContent="Pista marcada como escuchada.";renderGame()}};$("finish").onclick=()=>{if(confirm("¿Terminar el concurso y mostrar la clasificación actual?"))endGame()};$("restart").onclick=returnSetup;
+$("full").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert("Este navegador no permite pantalla completa desde el botón.")}catch(e){alert("No se pudo activar la pantalla completa.")}};
+setupUI();
+</script>
+</body></html>
