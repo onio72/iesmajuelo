@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b2c">
+<title>Cronoduelo · El reto del tiempo</title>
+<style>
+:root{color-scheme:dark;--bg:#101b2c;--panel:#19283d;--panel2:#23354c;--ink:#f6f7fa;--muted:#aebdd0;--accent:#ffd36b;--green:#73e2ad;--red:#ff9b9b;--border:#3a4b63;--shadow:0 12px 35px #070d1840;--radius:20px}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 82% 0%,#263d55 0%,transparent 42%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{cursor:default;opacity:.5}button,input,select{min-height:48px}button{color:inherit}h1,h2,h3,p{margin:0}button{border:0}a{color:var(--accent)}.wrap{max-width:1120px;padding:20px 24px 24px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.clock{width:42px;height:42px;border:2px solid var(--accent);border-radius:50%;position:relative;flex:none}.clock:before,.clock:after{content:"";position:absolute;background:var(--accent);border-radius:2px;left:19px;top:8px;transform-origin:bottom center;width:2px;height:13px}.clock:after{transform:rotate(120deg);height:10px;top:11px}.brandname{font-size:clamp(20px,3vw,26px);font-weight:850;letter-spacing:-.7px}.brandname span{color:var(--accent)}.small{font-size:13px;color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;font-weight:750;border-radius:12px;background:var(--panel2);border:1px solid var(--border);transition:transform .15s,background .15s}.btn:hover:not(:disabled){background:#314968;transform:translateY(-1px)}.btn.primary{background:var(--accent);color:#182238;border:1px solid var(--accent)}.btn.primary:hover:not(:disabled){background:#ffe5a7}.btn.ghost{background:transparent}.btn.smallbtn{font-size:14px;padding:8px 12px;min-height:42px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(18px,3.8vw,32px)}.setup{display:grid;grid-template-columns:1fr 1.2fr;gap:18px}.hero{display:flex;flex-direction:column;justify-content:space-between;min-height:420px;overflow:hidden;position:relative}.hero h1{font-size:clamp(37px,5.5vw,63px);line-height:1.04;letter-spacing:-2.2px;margin:12px 0 16px}.hero h1 em{font-style:normal;color:var(--accent)}.hero p{color:var(--muted);max-width:36ch}.timeline{display:flex;align-items:center;gap:9px;margin:36px 0 12px;position:relative}.timeline:before{content:"";height:2px;background:#546981;position:absolute;left:0;right:0;top:50%}.tick{display:grid;place-items:center;z-index:1;background:var(--panel2);border:1px solid var(--border);border-radius:50%;width:58px;height:58px;flex:none;font-size:26px;font-weight:850}.tick:nth-child(2){color:var(--accent);background:#493f2a;border-color:#967a3d;width:74px;height:74px}.timeline .line{flex:1}
+.sectiontitle{font-size:22px;letter-spacing:-.4px;margin-bottom:16px}.field{margin-bottom:18px}.field label,.field legend{font-weight:700;display:block;font-size:14px;margin-bottom:8px;color:var(--ink)}fieldset{padding:0;border:0;margin:0 0 17px}.segments{display:flex;gap:8px}.seg{flex:1;border:1px solid var(--border);background:var(--panel2);border-radius:10px;padding:8px 9px;color:var(--muted);font-weight:700}.seg[aria-pressed=true]{border-color:var(--accent);background:#453d2c;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.teaminput{display:flex;align-items:center;gap:7px;min-width:0}.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}input,select{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);width:100%;min-width:0}.full{width:100%}.hint{margin-top:7px;color:var(--muted);font-size:13px}.statusline{margin-bottom:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.progress{height:5px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-bottom:16px}.progress>div{height:100%;background:var(--accent);transition:width .25s}.scores{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:10px;margin-bottom:16px}.score{background:var(--panel);border:1px solid var(--border);padding:13px 15px;border-radius:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;position:relative;overflow:hidden}.score.active{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}.score .name{display:flex;align-items:center;gap:8px;font-size:clamp(13px,2vw,17px);font-weight:700;min-width:0;word-break:break-word}.score strong{font-size:clamp(23px,3vw,33px);font-variant-numeric:tabular-nums;line-height:1}.qpanel{text-align:center;padding:clamp(20px,3vw,36px)}.qtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;text-align:left}.tag{border:1px solid #6c849b;background:#24374f;color:#d9e8f5;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700}.turn{color:var(--accent);font-weight:750;word-break:break-word;text-align:right}.question{font-size:clamp(25px,4.2vw,44px);line-height:1.18;letter-spacing:-.7px;max-width:850px;margin:0 auto 24px;text-wrap:balance}.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:950px;margin:auto}.choice{position:relative;min-height:120px;padding:18px 15px 20px;align-items:center;display:flex;flex-direction:column;justify-content:center;gap:12px;border:2px solid #45617c;background:var(--panel2);border-radius:16px;text-align:center;font-size:clamp(18px,3.4vw,31px);font-weight:820;line-height:1.18;overflow-wrap:anywhere;transition:background .15s,border .15s,transform .15s}.choice:not(:disabled):hover{border-color:var(--accent);transform:translateY(-2px);background:#354a66}.choice .key{font-size:13px;color:var(--muted);width:25px;height:25px;display:grid;place-items:center;border:1px solid #607c95;border-radius:6px}.choice.correct{background:#214b40;border-color:var(--green)}.choice.wrong{background:#4b303c;border-color:var(--red)}.choice:disabled{opacity:1}.choice.faded{opacity:.55}.timerrow{margin:auto;max-width:950px;display:flex;align-items:center;gap:12px;margin-top:18px}.timertext{font-size:23px;font-weight:850;min-width:60px;font-variant-numeric:tabular-nums;text-align:left}.timertrack{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;flex:1}.timerfill{height:100%;background:var(--accent);border-radius:6px;transition:width .25s linear,background .2s}.timerfill.low{background:var(--red)}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.reveal{margin:18px auto 0;border-radius:14px;background:var(--bg);padding:18px;max-width:950px;text-align:left}.resulttitle{font-size:clamp(19px,3vw,25px);font-weight:850;margin-bottom:12px}.resulttitle.good{color:var(--green)}.resulttitle.bad{color:var(--red)}.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fact{border-left:3px solid var(--accent);padding:3px 10px}.fact b{font-size:clamp(20px,3.5vw,30px);display:block;color:var(--accent);line-height:1.2}.explanation{color:#d5dfeb;margin-top:12px;font-size:15px}.final{text-align:center;max-width:790px;margin:auto}.final h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:7px 0 20px}.final .trophy{font-size:56px;color:var(--accent);line-height:1}.ranking{display:grid;gap:8px;margin:24px 0}.rank{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--bg);padding:13px 15px;border-radius:10px;text-align:left}.rank b{font-size:24px;font-variant-numeric:tabular-nums}.rank .rankname{font-weight:700;flex:1}.review{margin-top:20px;text-align:left}.review summary{cursor:pointer;padding:12px;font-weight:700}.reviewitem{padding:12px 0;border-bottom:1px solid var(--border)}.reviewitem p{color:var(--muted);font-size:14px;margin-top:4px}.catalogtools{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:16px 0}.catalogitem{padding:14px 0;border-bottom:1px solid var(--border)}.catalogitem summary{cursor:pointer;font-weight:720}.catalogitem .details{margin-top:10px;font-size:15px;color:var(--muted)}.catalogitem .answer{color:var(--green);font-weight:700}.warning{color:var(--accent);font-size:13px;font-weight:650}.note{font-size:13px;color:var(--muted);margin:18px 0 4px}.hide,[hidden]{display:none!important}.pauseoverlay{padding:12px;margin-top:16px;background:#453d2c;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700}.compact{margin-top:0}.source{font-size:12px;color:var(--muted);margin-top:16px}.modalback{position:fixed;inset:0;background:#03070cc4;z-index:5;display:grid;place-items:center;padding:20px}.modal{max-width:440px;width:100%;padding:24px;border-radius:18px;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow)}.modal h2{margin-bottom:12px}.modal p{color:var(--muted)}
+@media(max-width:700px){.wrap{padding:13px 12px 20px}.top{gap:8px;margin-bottom:17px}.clock{width:33px;height:33px}.clock:before{left:14px;top:5px;height:12px}.clock:after{left:14px;top:8px;height:9px}.brand{gap:8px}.brandname{font-size:21px}.toolbar{gap:5px}.btn.smallbtn{font-size:12px;padding:7px 9px;min-height:38px}.setup{grid-template-columns:1fr}.hero{min-height:auto;padding:21px}.hero h1{font-size:39px;margin:8px 0 10px}.timeline{display:none}.hero p{max-width:none}.scores{grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:11px}.score{padding:9px 10px}.qpanel{padding:17px 12px}.qtop{margin-bottom:13px}.question{margin-bottom:18px}.choices{gap:8px}.choice{min-height:107px;padding:13px 8px;gap:8px;font-size:clamp(16px,5vw,23px)}.timerrow{gap:8px}.reveal{padding:12px}.facts{gap:9px}.fact{padding:3px 7px}.tag{font-size:11px}.turn{font-size:13px}.actions{gap:7px}.catalogtools{grid-template-columns:1fr}.statusline{font-size:12px}.source{font-size:11px}}
+@media(max-width:340px){.controls,.inputs{grid-template-columns:1fr}.toolbar .fullscreen{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top">
+<div class="brand"><div class="clock" aria-hidden="true"></div><div class="brandname">Crono<span>duelo</span></div></div>
+<div class="toolbar"><button id="catalogBtn" class="btn smallbtn ghost">Catálogo</button><button id="homeBtn" class="btn smallbtn ghost hide">Menú</button><button id="fullBtn" class="btn smallbtn ghost fullscreen" aria-label="Pantalla completa">⛶</button></div>
+</header>
+<section id="setup" class="setup">
+<div class="hero panel"><div><div class="small">EL RETO DEL TIEMPO</div><h1>¿Antes o <em>a la vez?</em></h1><p>Dos acontecimientos, una pregunta y una decisión. Acertad qué ocurrió antes o si coincidieron en el tiempo.</p></div><div><div class="timeline" aria-hidden="true"><div class="tick">A</div><div class="line"></div><div class="tick">?</div><div class="line"></div><div class="tick">B</div></div><p class="small" id="bankSummary"></p></div></div>
+<div class="panel"><h2 class="sectiontitle">Configurar partida</h2>
+<fieldset><legend>Equipos</legend><div class="segments" id="teamCount"></div></fieldset><div class="field"><label>Nombres de los equipos</label><div class="inputs" id="teamInputs"></div></div>
+<fieldset><legend>Modalidad</legend><div class="segments" id="modeSegments"></div><p class="hint" id="modeHint"></p></fieldset>
+<div class="controls"><div class="field"><label for="roundSelect">Preguntas</label><select id="roundSelect"></select></div><div class="field"><label for="timeSelect">Tiempo por turno</label><select id="timeSelect"><option value="0">Sin límite</option><option value="10">10 segundos</option><option value="20" selected>20 segundos</option><option value="30">30 segundos</option><option value="45">45 segundos</option></select></div></div>
+<p class="hint compact" id="roundHint"></p><button class="btn primary full" id="startBtn" style="margin-top:18px">Empezar partida</button><button class="btn full hide" id="resumeBtn" style="margin-top:9px">Continuar partida</button>
+</div></section>
+<section id="game" hidden>
+<div class="statusline"><span id="questionCounter"></span><span id="roundCounter"></span></div><div class="progress"><div id="progressBar"></div></div><div id="scoreboard" class="scores"></div>
+<div class="qpanel panel"><div class="qtop"><span id="questionType" class="tag"></span><span id="turnLabel" class="turn"></span></div><h1 id="questionText" class="question"></h1>
+<div id="choices" class="choices"></div>
+<div id="timerRow" class="timerrow"><span id="timeText" class="timertext"></span><div class="timertrack" role="progressbar" aria-label="Tiempo restante"><div id="timerFill" class="timerfill"></div></div><button id="pauseBtn" class="btn smallbtn ghost">Pausa</button></div>
+<div id="pauseMsg" class="pauseoverlay" hidden>Turno en pausa. Reanudad para responder.</div>
+<div id="reveal" class="reveal" hidden aria-live="polite"></div>
+<div class="actions"><button id="passBtn" class="btn ghost">Pasar</button><button id="nextBtn" class="btn primary" hidden>Siguiente pregunta →</button></div>
+</div>
+<p class="source" id="keyboardHint">Atajos: 1 / 2 para responder · espacio para pausa · Intro para continuar.</p>
+</section>
+<section id="finished" class="panel final" hidden><div class="trophy" aria-hidden="true">⌛</div><div class="small">PARTIDA TERMINADA</div><h1 id="winnerText"></h1><div id="ranking" class="ranking"></div><p id="finalSummary" class="hint"></p><div class="actions"><button class="btn primary" id="replayBtn">Otra partida</button><button class="btn ghost" id="configBtn">Cambiar configuración</button></div><details class="review"><summary>Revisar preguntas de la partida</summary><div id="historyList"></div></details></section>
+<section id="catalog" class="panel" hidden><div class="qtop"><h2 class="sectiontitle" style="margin:0">Banco de preguntas</h2><button class="btn smallbtn ghost" id="closeCatalog">Volver</button></div><p class="hint">Este apartado contiene las soluciones. Las preguntas marcadas como debate se conservan para consultar, pero no puntúan.</p><div class="catalogtools"><input type="search" id="catalogSearch" placeholder="Buscar pregunta, personaje o fecha…" aria-label="Buscar en el catálogo"><select id="catalogFilter" aria-label="Filtrar por tipo"><option value="all">Todas</option><option value="before">¿Qué fue antes?</option><option value="overlap">¿Coincidieron?</option><option value="debate">Debate</option></select></div><p class="small" id="catalogCount"></p><div id="catalogList"></div><div class="note">Banco facilitado por el usuario, basado en tres episodios de <i>Transmite la SER</i>. Aplicación independiente, no oficial. Fechas aproximadas cuando existe incertidumbre. Se han precisado algunos enunciados para que las respuestas sean comparables. Referencias de revisión: <a href="https://pubmed.ncbi.nlm.nih.gov/16293759/" target="_blank" rel="noopener">gramíneas del Cretácico</a>, <a href="https://whc.unesco.org/en/list/1622/" target="_blank" rel="noopener">espadas de Arslantepe</a>, <a href="https://www.aps.org/apsnews/2004/03/lens-crafters-1590-invention-microscope" target="_blank" rel="noopener">orígenes del microscopio</a>.</div></section>
+</main>
+<script>
+"use strict";
+// A/B chronology: id, question stem, first item, second, earlier index, labels/dates, explanation.
+const B=(id,q,a,b,correct,da,db,note='')=>({id,type:'before',q,a,b,correct,da,db,note});
+const O=(id,q,a,b,yes,da,db,note='')=>({id,type:'overlap',q,a,b,correct:yes?0:1,da,db,note});
+const D=(id,q,a,b,da,db,note)=>({id,type:'debate',q,a,b,correct:null,da,db,note});
+const BANK=[
+B(1,'¿Qué ocurrió antes?','Llegada del ser humano a la Luna','Invención de la fregona moderna',1,'1969','1956'),
+B(2,'¿Qué ocurrió antes?','Primera bicicleta de dos ruedas (draisiana)','Publicación de Frankenstein',0,'1817','1818'),
+B(3,'¿Qué ocurrió antes?','Registro de la marca Aspirina','Fundación del FC Barcelona',0,'6 mar 1899','29 nov 1899'),
+B(4,'¿Qué ocurrió antes?','Patente del sujetador moderno','Hundimiento del Titanic',1,'1914','1912'),
+B(5,'¿Qué ocurrió antes?','Shakespeare escribió Hamlet','Cervantes publicó la primera parte del Quijote',0,'≈ 1600','1605'),
+B(6,'¿Qué ocurrió antes?','Fundación de Netflix','Muerte de Diana de Gales',0,'29 ago 1997','31 ago 1997'),
+B(7,'¿Qué se creó antes?','Coca-Cola','Pantalones vaqueros modernos con remaches',1,'1886','1873'),
+B(8,'¿Qué ocurrió antes?','Muerte de Pablo Picasso','Primer McDonald’s en España',0,'1973','1981'),
+B(9,'¿Qué se construyó antes?','Pirámide de Keops','Primeras fortificaciones de la Gran Muralla China',0,'≈ 2560 a. C.','Siglo VII a. C.'),
+B(10,'¿Qué ocurrió antes?','Máquina comercial de hacer palomitas','Primer vuelo de los hermanos Wright',0,'1893','1903'),
+B(11,'¿Qué se comercializó antes?','Chicle moderno','Lavadora eléctrica',0,'1869','≈ 1908'),
+B(12,'¿Qué ocurrió antes?','Patente de la lata de conservas','Invasión napoleónica de Rusia',0,'1810','1812'),
+B(13,'¿Qué ocurrió antes?','Patatas fritas tipo chips','Publicación de El origen de las especies',0,'1853 (atribución tradicional)','1859','La fecha de las patatas chips es una atribución tradicional; existen recetas anteriores.'),
+B(14,'¿Qué se inventó antes?','Cremallera moderna','Cámara instantánea Polaroid',0,'1913','1948'),
+B(15,'¿Qué ocurrió antes?','Descubrimiento de la estructura de doble hélice del ADN','Comercialización del UNIVAC I',1,'1953','1951'),
+B(16,'¿Qué ocurrió antes?','Patente del bolígrafo de Bíró','Estreno de Ciudadano Kane',0,'1938','1941'),
+B(17,'¿Qué ocurrió antes?','Aparición del disco de vinilo LP','Primera copia xerográfica',1,'1948','1938'),
+O(18,'¿Coincidieron en el tiempo…?','Leonardo da Vinci','La imprenta de Gutenberg',true,'1452–1519','≈ 1440–1450'),
+O(19,'¿Coincidieron en el tiempo…?','El Imperio romano','El hormigón',true,'27 a. C.–476 d. C. (Occidente)','Ya usado en la antigua Roma','El hormigón romano se utilizó en construcciones de época imperial.'),
+O(20,'¿Coincidieron en el tiempo…?','Miguel de Cervantes','El papel higiénico comercial moderno',false,'1547–1616','Siglo XIX','Se pregunta por el producto comercial moderno, no por usos anteriores del papel en Asia.'),
+O(21,'¿Coincidieron en el tiempo…?','Los dinosaurios no avianos','Las gramíneas (hierbas)',true,'Hasta hace ≈ 66 millones de años','Registradas a finales del Cretácico','Se han identificado fitolitos de gramíneas en coprolitos de dinosaurios. Se corrige el «no» del catálogo original.'),
+O(22,'¿Coincidieron en el tiempo…?','Charles Darwin','Los primeros sistemas de fax',true,'1809–1882','Décadas de 1840–1860'),
+O(23,'¿Coincidieron en el tiempo…?','William Shakespeare','El telescopio',true,'1564–1616','Documentado en 1608'),
+O(24,'¿Coincidieron en el tiempo…?','Johannes Brahms','Los primeros automóviles de gasolina',true,'1833–1897','1885–1886'),
+O(25,'¿Coincidieron en el tiempo…?','Frédéric Chopin','La fotografía (daguerrotipo)',true,'1810–1849','1839'),
+O(26,'¿Coincidieron en el tiempo…?','Napoleón Bonaparte','La bombilla eléctrica práctica',false,'1769–1821','≈ 1879'),
+O(27,'¿Coincidieron en el tiempo…?','Antonio Vivaldi','La Revolución francesa',false,'1678–1741','1789'),
+O(28,'¿Coincidieron en el tiempo…?','Los últimos mamuts lanudos','Las pirámides de Egipto',true,'Hasta ≈ 2000 a. C.','Desde el III milenio a. C.','Una población de mamuts sobrevivió en la isla de Wrangel.'),
+O(29,'¿Coincidieron en el tiempo…?','Los caballeros medievales','Las primeras armas de fuego europeas',true,'Edad Media','Siglo XIV'),
+O(30,'¿Coincidieron en el tiempo…?','Miguel de Cervantes','El tabaco en Europa',true,'1547–1616','Introducido en el siglo XVI'),
+O(31,'¿Coincidieron en el tiempo…?','Los vaqueros del Oeste americano','El teléfono',true,'≈ 1865–1900','1876'),
+O(32,'¿Coincidieron en el tiempo…?','Oscar Wilde','El cine',true,'1854–1900','1895 (proyecciones públicas)'),
+O(33,'¿Coincidieron en el tiempo…?','Piotr Ilich Chaikovski','La bombilla eléctrica práctica',true,'1840–1893','≈ 1879'),
+O(34,'¿Coincidieron en el tiempo…?','René Descartes','El reloj de bolsillo',true,'1596–1650','Relojes portátiles desde el siglo XVI'),
+O(35,'¿Coincidieron en el tiempo…?','Vincent van Gogh','El avión de motor de los hermanos Wright',false,'1853–1890','1903'),
+O(36,'¿Coincidieron en el tiempo…?','Francisco de Goya','La fotografía anunciada públicamente (daguerrotipo)',false,'1746–1828','1839','Existían experimentos fotográficos anteriores; se toma la presentación pública de 1839.'),
+O(37,'¿Coincidieron en el tiempo…?','Johann Sebastian Bach','Los Estados Unidos independientes',false,'1685–1750','1776'),
+O(38,'¿Coincidieron en el tiempo…?','Jane Austen','El ferrocarril público de Stockton y Darlington',false,'1775–1817','1825','Se usa el hito del ferrocarril público de Stockton y Darlington; hubo vías y locomotoras anteriores.'),
+B(39,'¿Qué grupo apareció antes?','Los antepasados de los roedores (como los ratones)','Los felinos (como los gatos)',0,'Hace decenas de millones de años','Linaje de los félidos posterior','Se comparan los linajes evolutivos, no las especies domésticas actuales.'),
+B(40,'¿Qué ocurrió antes?','Construcción de Machu Picchu','Fundación de la Universidad de Salamanca',1,'Siglo XV','1218'),
+B(41,'¿Qué ocurrió antes?','Primer beso filmado en el cine','Primer vuelo de los hermanos Wright',0,'1896','1903'),
+B(42,'¿Qué se inventó antes en Europa?','Las gafas','La impresión con tipos móviles de Gutenberg',0,'≈ 1280','≈ 1450','La impresión con bloques y tipos móviles en Asia es anterior.'),
+B(43,'¿Qué se patentó o comenzó a comercializar antes?','Extintor portátil de Manby','Gasolina como producto del refinado del petróleo',0,'1813–1816 (primeros diseños)','Mediados del siglo XIX'),
+B(44,'¿Qué se comercializó antes?','Preservativo de caucho','Desodorante comercial',0,'Mediados del siglo XIX','1888'),
+D(45,'¿Qué se inventó antes?','El telescopio','El microscopio compuesto','Documentado en 1608','Atribuido a finales del siglo XVI','La paternidad y datación de los primeros microscopios compuestos son inciertas. No conviene decidir una respuesta única.'),
+D(46,'¿Qué apareció antes?','Escritura cuneiforme','Primeras espadas conocidas','≈ 3200 a. C.','Finales del IV milenio a. C.','La fecha antigua de las espadas de Arslantepe impide sostener con seguridad las fechas del catálogo original.'),
+B(47,'¿Qué se inventó antes?','Pila voltaica','Cerillas de fricción',0,'1800','1826'),
+B(48,'¿Qué se desarrolló antes como tratamiento?','Primeros antidepresivos modernos','Píldora anticonceptiva oral',0,'Década de 1950','Aprobación en 1960 (EE. UU.)'),
+B(49,'¿Qué apareció antes en la Tierra?','Linaje de los tiburones','Primeros árboles',0,'Hace más de 400 millones de años','Hace ≈ 385 millones de años'),
+B(50,'¿Qué apareció antes?','Las rosas o sus antepasados','El Homo sapiens',0,'Hace millones de años','Hace ≈ 300 000 años'),
+B(51,'¿Qué se comercializó antes?','Lavadora eléctrica','Máquina de escribir comercial',1,'≈ 1908','Década de 1870','Se especifica la lavadora eléctrica: los diseños de lavado manual son anteriores.'),
+O(52,'¿Coincidieron durante el mismo año…?','Éxitos de Elvis Presley como Heartbreak Hotel','Soy minero, de Antonio Molina',true,'1956','1956'),
+B(53,'¿Qué apareció antes?','Patente del sujetador moderno','Primeros tanques usados en combate',0,'1914','1916'),
+B(54,'¿Qué es más antiguo?','El oro como elemento químico','La Tierra',0,'Antes del Sistema Solar','≈ 4 540 millones de años','El oro se formó mediante procesos de nucleosíntesis anteriores a la formación del Sistema Solar.'),
+B(55,'¿Qué se documentó antes?','Producción de whisky','El telescopio',0,'1494 (registro escocés)','1608'),
+B(56,'¿Qué ocurrió antes?','Llegada del ser humano a la Luna','Nacimiento de Osama bin Laden',1,'1969','1957')
+];
+const $=id=>document.getElementById(id);
+const COLORS=['#ffd36b','#75d4f7','#c4a0ff','#73e2ad'];
+const MODES=[['mixed','Mixto'],['before','Antes'],['overlap','¿Coincidieron?']];
+const STORAGE='cronoduelo-v1';
+const DEFAULT={n:2,names:['Equipo 1','Equipo 2','Equipo 3','Equipo 4'],mode:'mixed',count:'24',seconds:20};
+let config={...DEFAULT,names:[...DEFAULT.names]}, state=null, currentView='setup', previousView='setup', interval=null, pausedForCatalog=false;
+const playable=BANK.filter(q=>q.type!=='debate');
+function el(tag,props={},children=[]){const x=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='class')x.className=v;else if(k==='text')x.textContent=v;else if(k==='style')x.setAttribute('style',v);else if(k.startsWith('on'))x.addEventListener(k.slice(2),v);else x.setAttribute(k,v)}for(const c of children)x.append(c);return x}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(view){currentView=view;for(const id of ['setup','game','finished','catalog'])$(id).hidden=id!==view;$('homeBtn').classList.toggle('hide',view==='setup'||view==='catalog');$('catalogBtn').classList.toggle('hide',view==='catalog');window.scrollTo(0,0)}
+function available(){return playable.filter(q=>config.mode==='mixed'||q.type===config.mode)}
+function setSegments(container,items,value,cb){container.replaceChildren(...items.map(([v,label])=>el('button',{class:'seg',type:'button','aria-pressed':String(v===value),text:label,onclick:()=>cb(v)})))}
+function renderSetup(){
+  show('setup');
+  $('bankSummary').textContent=BANK.length+' preguntas en el catálogo · '+playable.length+' disponibles para competir';
+  setSegments($('teamCount'),[1,2,3,4].map(v=>[v,String(v)]),config.n,v=>{config.n=v;renderSetup()});
+  $('teamInputs').replaceChildren(...Array.from({length:config.n},(_,i)=>{const input=el('input',{type:'text',maxlength:'25',placeholder:'Equipo '+(i+1),'aria-label':'Nombre del equipo '+(i+1)});input.value=config.names[i];input.addEventListener('input',()=>{config.names[i]=input.value;saveConfig()});return el('div',{class:'teaminput'},[el('div',{class:'dot',style:'--c:'+COLORS[i]}),input])}));
+  setSegments($('modeSegments'),MODES,config.mode,v=>{config.mode=v;renderSetup()});
+  $('modeHint').textContent=({mixed:'Combina comparaciones y coincidencias.',before:'Elegid cuál de los dos hechos sucedió antes.',overlap:'Responded sí o no: ¿existieron al mismo tiempo?'})[config.mode];
+  const max=available().length, fair=max-max%config.n;
+  const nums=[6,12,24,36].filter(n=>n<=fair&&n%config.n===0);
+  if(!nums.includes(fair)&&fair>0)nums.push(fair);
+  const old=config.count;$('roundSelect').replaceChildren(...nums.map(n=>el('option',{value:String(n),text:n===fair?'Máximo ('+n+')':String(n)})));
+  config.count=nums.includes(Number(old))?old:String(nums.includes(12)?12:nums[nums.length-1]);
+  $('roundSelect').value=config.count;$('timeSelect').value=String(config.seconds);updateHint();$('resumeBtn').classList.toggle('hide',!(state&&!state.finished));saveConfig();
+}
+function updateHint(){const n=Number(config.count);$('roundHint').textContent=n+' preguntas · '+n/config.n+' turnos por equipo · +1 punto por acierto';}
+function saveConfig(){try{localStorage.setItem(STORAGE+'-config',JSON.stringify(config))}catch{}}
+function saveState(){try{localStorage.setItem(STORAGE+'-game',JSON.stringify(state))}catch{}}
+function restore(){try{const c=JSON.parse(localStorage.getItem(STORAGE+'-config'));if(c&&c.n>=1&&c.n<=4&&Array.isArray(c.names)&&MODES.some(x=>x[0]===c.mode))config={...DEFAULT,...c};const s=JSON.parse(localStorage.getItem(STORAGE+'-game'));if(s&&Array.isArray(s.deck)&&s.deck.length&&s.index>=0&&s.index<s.deck.length&&s.teams.length&&s.deck.every(x=>playable.some(q=>q.id===x.id)))state=s;}catch{}}
+function stopTimer(){if(interval!==null){clearInterval(interval);interval=null}}
+function start(){
+  stopTimer();
+  config.names=config.names.map((n,i)=>n.trim()||'Equipo '+(i+1));saveConfig();
+  const deck=shuffle(available()).slice(0,Number(config.count)).map(q=>({id:q.id,order:q.type==='before'&&Math.random()<.5?[1,0]:[0,1]}));
+  state={deck,index:0,teams:config.names.slice(0,config.n).map((name,i)=>({name,score:0,color:COLORS[i]})),seconds:config.seconds,remaining:config.seconds,paused:false,answered:null,history:[],finished:false,deadline:config.seconds?Date.now()+config.seconds*1000:null};saveState();renderGame();
+}
+function currentQ(){return BANK.find(q=>q.id===state.deck[state.index].id)}
+function activeTeam(){return state.index%state.teams.length}
+function answerLabel(q){return q.type==='overlap'? (q.correct===0?'Sí':'No'):q.type==='before'?[q.a,q.b][q.correct]:'Sin respuesta única'}
+function renderScores(){const board=$('scoreboard');board.style.setProperty('--n',state.teams.length);board.replaceChildren(...state.teams.map((t,i)=>el('div',{class:'score'+(i===activeTeam()?' active':''),style:'--c:'+t.color},[el('div',{class:'name'},[el('span',{class:'dot',style:'--c:'+t.color}),el('span',{text:t.name})]),el('strong',{text:t.score})])))}
+function renderGame(){
+  show('game');stopTimer();const q=currentQ(),a=state.answered,team=state.teams[activeTeam()],deck=state.deck.length;
+  $('questionCounter').textContent='Pregunta '+(state.index+1)+' de '+deck;$('roundCounter').textContent='Ronda '+(Math.floor(state.index/state.teams.length)+1)+' de '+(deck/state.teams.length);
+  $('progressBar').style.width=100*(state.index+(a?1:0))/deck+'%';renderScores();
+  $('questionType').textContent=q.type==='before'?'QUÉ FUE ANTES':'COINCIDENCIA';$('turnLabel').textContent='Turno de '+team.name;
+  $('questionText').textContent=q.type==='overlap'?q.q.replace('…?','')+' '+q.a+' y '+q.b+'?':q.q;
+  const order=state.deck[state.index].order, labels=q.type==='before'?[q.a,q.b]:['Sí, coincidieron','No, no coincidieron'];
+  $('choices').replaceChildren(...order.map((idx,pos)=>{
+    const correct=!!a&&idx===q.correct,wrong=!!a&&a.choice===idx&&idx!==q.correct,fade=!!a&&!correct&&!wrong;
+    const c=el('button',{class:'choice'+(correct?' correct':wrong?' wrong':fade?' faded':''),type:'button','aria-label':labels[idx],onclick:()=>respond(idx,'choice')},[el('span',{class:'key',text:(pos+1)+(correct?' ✓':wrong?' ✕':'')}),el('span',{text:labels[idx]})]);c.disabled=!!a||state.paused;return c;
+  }));
+  $('timerRow').hidden=!state.seconds||!!a;$('pauseMsg').hidden=!state.paused||!!a;
+  $('passBtn').hidden=!!a;$('passBtn').disabled=state.paused;
+  $('nextBtn').hidden=!a;$('nextBtn').textContent=state.index===deck-1?'Ver resultado →':'Siguiente pregunta →';
+  $('reveal').hidden=!a;
+  if(a){const title=a.correct?'¡Correcto! +1 punto':a.reason==='time'?'¡Tiempo agotado!':a.reason==='pass'?'Pregunta pasada':'No es correcto';
+    $('reveal').replaceChildren(el('div',{class:'resulttitle '+(a.correct?'good':'bad'),text:title}),el('div',{class:'facts'},[fact(q.a,q.da),fact(q.b,q.db)]),el('p',{class:'explanation',text:'Respuesta: '+answerLabel(q)+'.'+(q.note?' '+q.note:'')}));
+  }else if(state.seconds){tick();if(!state.answered&&!state.paused)interval=setInterval(tick,100)}
+}
+function fact(name,date){return el('div',{class:'fact'},[el('div',{class:'small',text:name}),el('b',{text:date})])}
+function tick(){if(!state||state.answered||!state.seconds)return;const ms=state.paused?state.remaining*1000:Math.max(0,state.deadline-Date.now());$('timeText').textContent=Math.ceil(ms/1000)+' s';$('timerFill').style.width=100*ms/(state.seconds*1000)+'%';$('timerFill').classList.toggle('low',ms<=5000);$('pauseBtn').textContent=state.paused?'Reanudar':'Pausa';if(ms<=0&&!state.paused)respond(null,'time')}
+function togglePause(){if(!state||state.answered||!state.seconds)return;if(state.paused){state.paused=false;state.deadline=Date.now()+state.remaining*1000}else{state.remaining=Math.max(0,(state.deadline-Date.now())/1000);state.paused=true}saveState();renderGame()}
+function respond(choice,reason){if(!state||state.answered||state.paused)return;if(reason==='choice'&&state.seconds&&Date.now()>=state.deadline){choice=null;reason='time'}stopTimer();let q=currentQ(),correct=choice===q.correct,team=activeTeam();if(correct)state.teams[team].score+=1;state.answered={choice,reason,correct};state.history.push({id:q.id,team,choice,correct,reason});saveState();renderGame();$('nextBtn').focus({preventScroll:true})}
+function next(){if(!state||!state.answered)return;if(state.index===state.deck.length-1){state.finished=true;saveState();renderFinished();return}state.index++;state.answered=null;state.paused=false;state.remaining=state.seconds;state.deadline=state.seconds?Date.now()+state.seconds*1000:null;saveState();renderGame()}
+function renderFinished(){stopTimer();show('finished');const sorted=state.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);const best=sorted[0].score, winners=sorted.filter(t=>t.score===best);
+  $('winnerText').textContent=state.teams.length===1?'¡Reto completado!':winners.length>1?'¡Empate!':'¡Gana '+winners[0].name+'!';
+  $('ranking').replaceChildren(...sorted.map(t=>{let attempts=state.history.filter(h=>h.team===t.i).length;return el('div',{class:'rank'},[el('span',{class:'dot',style:'--c:'+t.color}),el('div',{class:'rankname',text:t.name}),el('span',{class:'small',text:t.score+' de '+attempts+' aciertos'}),el('b',{text:t.score+' pt'})])}));
+  const total=state.history.filter(h=>h.correct).length;$('finalSummary').textContent=total+' aciertos de '+state.history.length+' preguntas · '+Math.round(total/state.history.length*100)+' % de aciertos';
+  $('historyList').replaceChildren(...state.history.map(h=>{let q=BANK.find(x=>x.id===h.id),label=h.choice===null?(h.reason==='time'?'Tiempo agotado':'Pasó la pregunta'):q.type==='overlap'?['Sí','No'][h.choice]:[q.a,q.b][h.choice];return el('div',{class:'reviewitem'},[el('strong',{text:(h.correct?'✓ ':'✕ ')+q.a+' / '+q.b}),el('p',{text:state.teams[h.team].name+': '+label+' · Solución: '+answerLabel(q)}),el('p',{text:q.da+' · '+q.db+(q.note?' · '+q.note:'')})])}));
+}
+function normalize(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function catalog(){const filter=$('catalogFilter').value,search=normalize($('catalogSearch').value);const results=BANK.filter(q=>(filter==='all'||q.type===filter)&&normalize(Object.values(q).join(' ')).includes(search));$('catalogCount').textContent=results.length+' de '+BANK.length+' preguntas';
+  $('catalogList').replaceChildren(...results.map(q=>{const d=el('details',{class:'catalogitem'});d.append(el('summary',{text:q.id+'. '+q.a+' / '+q.b+(q.type==='debate'?' · Debate':'')}));const body=el('div',{class:'details'},[el('p',{text:q.q}),el('p',{class:q.type==='debate'?'warning':'answer',text:'Respuesta: '+answerLabel(q)}),el('p',{text:q.a+': '+q.da+' · '+q.b+': '+q.db}),el('p',{text:q.note})]);d.append(body);return d}))}
+function openCatalog(){previousView=currentView;pausedForCatalog=false;if(currentView==='game'&&!state.answered&&state.seconds&&!state.paused){togglePause();pausedForCatalog=true}stopTimer();show('catalog');catalog()}
+function closeCatalog(){if(previousView==='game'){if(pausedForCatalog&&state.paused){state.paused=false;state.deadline=Date.now()+state.remaining*1000;saveState()}renderGame()}else if(previousView==='finished')renderFinished();else renderSetup()}
+function goHome(){if(currentView==='game'&&!state.answered&&state.seconds&&!state.paused)togglePause();stopTimer();renderSetup()}
+$('roundSelect').addEventListener('change',()=>{config.count=$('roundSelect').value;updateHint();saveConfig()});$('timeSelect').addEventListener('change',()=>{config.seconds=Number($('timeSelect').value);saveConfig()});
+$('startBtn').addEventListener('click',()=>{if(state&&!state.finished&&!confirm('¿Empezar una partida nueva? Se perderá la partida anterior.'))return;start()});$('resumeBtn').addEventListener('click',()=>{if(!state)return;renderGame()});
+$('nextBtn').addEventListener('click',next);$('passBtn').addEventListener('click',()=>respond(null,'pass'));$('pauseBtn').addEventListener('click',togglePause);
+$('replayBtn').addEventListener('click',start);$('configBtn').addEventListener('click',renderSetup);$('homeBtn').addEventListener('click',goHome);$('catalogBtn').addEventListener('click',openCatalog);$('closeCatalog').addEventListener('click',closeCatalog);$('catalogSearch').addEventListener('input',catalog);$('catalogFilter').addEventListener('change',catalog);
+$('fullBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('En este dispositivo, usa la opción de pantalla completa de tu navegador.')}catch{alert('La pantalla completa no está disponible en este navegador.')}});
+document.addEventListener('fullscreenchange',()=>{$('fullBtn').setAttribute('aria-label',document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa')});
+document.addEventListener('keydown',e=>{if(currentView!=='game'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(e.key==='1'||e.key==='2'){e.preventDefault();respond(state.deck[state.index].order[Number(e.key)-1],'choice')}else if(e.key==='Enter'&&state.answered){e.preventDefault();next()}else if(e.code==='Space'&&!state.answered&&state.seconds){e.preventDefault();togglePause()}});
+restore();renderSetup();
+</script>
+</body></html>
