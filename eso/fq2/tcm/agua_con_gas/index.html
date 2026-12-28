@@ -41,7 +41,7 @@ canvas.scene{display:block;width:100%;aspect-ratio:500/355;background:#f8fcfd}
 </section>
 <section class="views" aria-label="Dos vistas sincronizadas">
 <article class="panel"><div class="panel-heading"><h2>Vista macroscópica</h2><span>Lo que vemos a simple vista</span></div><canvas class="scene" id="macro" width="1000" height="710" role="img" aria-label="Recipiente transparente con agua, entrada de CO₂, burbujas y espacio superior"></canvas><div class="bottomline"><b>Las burbujas son gas.</b> El CO₂ disuelto es invisible a simple vista.</div></article>
-<article class="panel"><div class="panel-heading"><h2>Vista microscópica</h2><span>Modelo de partículas</span></div><canvas class="scene" id="micro" width="1000" height="710" role="img" aria-label="Moléculas de agua juntas y desordenadas, dióxido de carbono disperso o dentro de burbujas y en el espacio superior"></canvas><div class="bottomline legend"><span class="molkey"><canvas id="keyWater" width="74" height="46" aria-hidden="true"></canvas> H₂O · angular</span><span class="molkey"><canvas id="keyCO2" width="74" height="46" aria-hidden="true"></canvas> CO₂ · lineal</span><span class="atomkey"><i class="at o"></i> O: oxígeno <i class="at h"></i> H: hidrógeno <i class="at c"></i> C: carbono</span><span class="legend-note">El CO₂ disuelto está entre las moléculas de agua, sin formar burbujas.</span><div class="air-legend" id="airLegend"><span class="molkey"><canvas id="keyN2" width="74" height="46" aria-hidden="true"></canvas> N₂</span><span class="molkey"><canvas id="keyO2" width="74" height="46" aria-hidden="true"></canvas> O₂</span><span class="molkey"><canvas id="keyAr" width="74" height="46" aria-hidden="true"></canvas> Ar</span><span class="atomkey"><i class="at n"></i> N: nitrógeno <i class="at ar"></i> Ar: argón</span><span class="legend-note">Aire seco inicial: ≈78 % N₂, 21 % O₂ y 1 % otros gases (principalmente argón).</span></div></div></article>
+<article class="panel"><div class="panel-heading"><h2>Vista microscópica</h2><span>Modelo de partículas</span></div><canvas class="scene" id="micro" width="1000" height="710" role="img" aria-label="Moléculas de agua juntas y desordenadas, dióxido de carbono disperso o dentro de burbujas y en el espacio superior"></canvas><div class="bottomline legend"><span class="molkey"><canvas id="keyWater" width="74" height="46" aria-hidden="true"></canvas> H₂O · angular</span><span class="molkey"><canvas id="keyCO2" width="74" height="46" aria-hidden="true"></canvas> CO₂ · lineal</span><span class="atomkey"><i class="at o"></i> O: oxígeno <i class="at h"></i> H: hidrógeno <i class="at c"></i> C: carbono</span><span class="legend-note">El CO₂ disuelto está entre las moléculas de agua. Su tamaño y geometría no cambian al disolverse o salir del líquido.</span><div class="air-legend" id="airLegend"><span class="molkey"><canvas id="keyN2" width="74" height="46" aria-hidden="true"></canvas> N₂</span><span class="molkey"><canvas id="keyO2" width="74" height="46" aria-hidden="true"></canvas> O₂</span><span class="molkey"><canvas id="keyAr" width="74" height="46" aria-hidden="true"></canvas> Ar</span><span class="atomkey"><i class="at n"></i> N: nitrógeno <i class="at ar"></i> Ar: argón</span><span class="legend-note">Aire seco inicial: ≈78 % N₂, 21 % O₂ y 1 % otros gases (principalmente argón).</span></div></div></article>
 </section>
 <section class="readout" aria-label="Balance de moléculas de dióxido de carbono del modelo">
 <div><small>Presión del recipiente</small><strong id="pressureText">Ambiente</strong><div class="pressure" aria-hidden="true"><i id="pressureBar"></i></div></div>
@@ -64,6 +64,8 @@ canvas.scene{display:block;width:100%;aspect-ratio:500/355;background:#f8fcfd}
 'use strict';
 const $=id=>document.getElementById(id);
 const W=500,H=355,SURFACE=.34, MIN=.035, MAX=.965, MAX_TOTAL=115;
+// Un mismo tamaño molecular para cualquier situación del CO₂ en el modelo.
+const CO2_SCALE=.86, CO2_RADIUS=11.3*CO2_SCALE;
 const rng=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ctxM=$('macro').getContext('2d'), ctxU=$('micro').getContext('2d');
@@ -89,9 +91,10 @@ $('pause').onclick=()=>{paused=!paused;updateUI();};$('reset').onclick=()=>reset
 function addBubble(x,y,n,kind){if(n<1)return;const seed=rng(0,10),particles=[];for(let i=0;i<n;i++){const a=seed+Math.PI*2*i/n,rad=n===1?0:.54;particles.push({x:Math.cos(a)*rad,y:Math.sin(a)*rad,vx:rng(-.95,.95),vy:rng(-.95,.95),angle:rng(0,Math.PI*2),spin:rng(-2,2)});}bubbles.push({x,y,n,kind,v:rng(.135,.175),phase:seed,transfer:0,retain:kind==='inject'?(total===0?2:Math.random()<.30?0:1+Math.floor(Math.random()*3)):n,particles});}
 function moveBubbleParticles(b,dt){
  for(const p of b.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;}
- const coast=p=>{const r=Math.hypot(p.x,p.y);if(r>.65){const nx=p.x/r,ny=p.y/r,d=p.vx*nx+p.vy*ny;p.x=nx*.65;p.y=ny*.65;if(d>0){p.vx-=2*d*nx;p.vy-=2*d*ny;}}};
+ const R=bubbleR(b.n,true), edge=Math.min(.68,1-(CO2_RADIUS+1)/R);
+ const coast=p=>{const r=Math.hypot(p.x,p.y);if(r>edge){const nx=p.x/r,ny=p.y/r,d=p.vx*nx+p.vy*ny;p.x=nx*edge;p.y=ny*edge;if(d>0){p.vx-=2*d*nx;p.vy-=2*d*ny;}}};
  // Moléculas gaseosas independientes, con choques entre ellas y con el límite de la burbuja.
- const min=Math.min(.68,13.4/bubbleR(b.n,true));
+ const min=Math.min(1.95*edge,(2*CO2_RADIUS+1)/R);
  for(let pass=0;pass<3;pass++){for(const p of b.particles)coast(p);
  for(let i=0;i<b.particles.length;i++)for(let j=i+1;j<b.particles.length;j++){const a=b.particles[i],c=b.particles[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d>.001&&d<min){let nx=dx/d,ny=dy/d,q=(a.vx-c.vx)*nx+(a.vy-c.vy)*ny;if(q>0){a.vx-=q*nx;a.vy-=q*ny;c.vx+=q*nx;c.vy+=q*ny;}a.x-=nx*(min-d)*.5;a.y-=ny*(min-d)*.5;c.x+=nx*(min-d)*.5;c.y+=ny*(min-d)*.5;}}}
  for(const p of b.particles)coast(p);
@@ -115,12 +118,12 @@ for(let i=head.length-1;i>=0;i--){
  }else motion(m,dt,1,.023,SURFACE-.028,.080);
 }
 for(let i=outside.length-1;i>=0;i--){const m=outside[i];m.age+=dt;m.y-=dt*.24;m.x+=m.vx*dt*.2;m.angle+=m.spin*dt;if(m.age>.8)outside.splice(i,1);}
-if(injecting){spawnTimer+=dt;if(spawnTimer>.96&&!bubbles.some(b=>b.y>.79&&Math.abs(b.x-.17)<.065)){spawnTimer=0;const c=counts();let n=Math.min(5,MAX_TOTAL-c.d-c.b-c.h);if(n>0){addBubble(.17+rng(-.006,.006),.935,n,'inject');total+=n;}else{injecting=false;status('<strong>CO₂ suficiente.</strong> Detenida la inyección; abre el recipiente para comparar con el agua a presión.');}}}
+if(injecting){spawnTimer+=dt;if(spawnTimer>.96&&!bubbles.some(b=>Math.hypot((b.x-.17)*boxU.w,(b.y-.935)*boxU.h)<bubbleR(b.n,true)+bubbleR(5,true)+3)){spawnTimer=0;const c=counts();let n=Math.min(5,MAX_TOTAL-c.d-c.b-c.h);if(n>0){addBubble(.17+rng(-.006,.006),.935,n,'inject');total+=n;}else{injecting=false;status('<strong>CO₂ suficiente.</strong> Detenida la inyección; abre el recipiente para comparar con el agua a presión.');}}}
 for(let i=bubbles.length-1;i>=0;i--){
 const b=bubbles[i];b.y-=b.v*dt*(activeShake?1.38:1);b.x=clamp(b.x+Math.sin(clock*4+b.phase)*dt*.022,.06,.94);b.transfer+=dt;moveBubbleParticles(b,dt);
 if(b.kind==='inject'&&!open&&b.n>b.retain&&b.transfer>.47&&diss.length<Math.min(83,25+head.length*2.7)){
  b.transfer=0;const a=rng(0,Math.PI*2),r=bubbleR(b.n,true)+7;
- addD(b.x+Math.cos(a)*r/boxU.w,b.y+Math.sin(a)*r/boxU.h);b.n--;b.particles.pop();
+ addD(b.x+Math.cos(a)*r/boxU.w,b.y+Math.sin(a)*r/boxU.h);b.n--;b.particles.pop();if(b.n>0)moveBubbleParticles(b,0);
 }
 if(b.n===0){bubbles.splice(i,1);continue;}
 if(b.y<SURFACE+.012){for(let j=0;j<b.n;j++)addH(b.x+rng(-.02,.02));bubbles.splice(i,1);}
@@ -135,7 +138,7 @@ if(exchangeTimer>(activeShake?.19:.36)){
 }
 nucleationTimer+=dt;
 const excess=diss.length-target();
-if(nucleationTimer>(activeShake?.29:1.55)&&excess>=3&&(!injecting||open)){nucleationTimer=0;const n=Math.min(activeShake?5:3,Math.max(1,Math.floor(excess)),diss.length);let x,y;for(let attempt=0;attempt<14;attempt++){x=Math.random()<.55?(Math.random()<.5?rng(.07,.15):rng(.85,.93)):rng(.19,.81);y=rng(SURFACE+.2,.94);if(!bubbles.some(b=>Math.hypot((b.x-x)*boxU.w,(b.y-y)*boxU.h)<49))break;}popD(x,y,n);addBubble(x,y,n,'release');}
+if(nucleationTimer>(activeShake?.29:1.55)&&excess>=3&&(!injecting||open)){nucleationTimer=0;const n=Math.min(activeShake?5:3,Math.max(1,Math.floor(excess)),diss.length);let x,y;for(let attempt=0;attempt<14;attempt++){x=Math.random()<.55?(Math.random()<.5?rng(.07,.15):rng(.85,.93)):rng(.19,.81);y=rng(SURFACE+.2,.94);if(!bubbles.some(b=>Math.hypot((b.x-x)*boxU.w,(b.y-y)*boxU.h)<bubbleR(b.n,true)+bubbleR(n,true)+3))break;}popD(x,y,n);addBubble(x,y,n,'release');}
 if(open){
  ventTimer+=dt;if(ventTimer>.15){ventTimer=0;const available=head.filter(m=>!m.venting);if(available.length)available[Math.floor(Math.random()*available.length)].venting=true;}
  // A medida que sale CO₂, el aire exterior vuelve a ocupar el espacio.
@@ -144,7 +147,7 @@ if(open){
 separateLiquid();separateGas();
 }
 // Repulsión suave para que la geometría de cada molécula se pueda reconocer, sin dibujar halos.
-function radiusMol(m){return m.kind==='water'?6.1:m.kind==='co2'?9.0:m.kind==='ar'?4.1:6.0;}
+function radiusMol(m){return m.kind==='water'?6.1:m.kind==='co2'?CO2_RADIUS:m.kind==='ar'?4.1:6.0;}
 function separate(list,minY,maxY,passes=1){
  const cell=18,ww=boxU.w,hh=boxU.h;
  for(let pass=0;pass<passes;pass++){
@@ -209,7 +212,7 @@ function tube(ctx,b,micro=false){let x=px(b,.17),y=py(b,.94),start=Math.max(5,b.
  if(injecting){for(let i=0;i<3;i++){const len=Math.max(18,x-start-16),t=(clock*36+i*17)%len;arrow(ctx,start+3+t,y,start+12+t,y,'#1186aa');}}
  label(ctx,'CO₂',micro?Math.max(16,start+9):b.x-29,y-18,injecting?'#05647e':'#647b87','center',11,'800');
 }
-function bubbleR(n,micro){return micro?12+Math.sqrt(n)*6.1:4+Math.sqrt(n)*4;}
+function bubbleR(n,micro){return micro?13+Math.sqrt(n)*8.8:4+Math.sqrt(n)*4;}
 function renderMacro(){const c=ctxM,b=boxM;prep(c);c.save();if(clock<shakeUntil)c.translate(Math.sin(clock*39)*2,Math.cos(clock*31)*1.6);vessel(c,b,false);lidGraphic(c,b);tube(c,b);
 label(c,'Espacio gaseoso',b.x+b.w/2,b.y+32,'#557383','center',12);
 label(c,head.length===0?'Aire':head.length>air.length?'Principalmente CO₂':'Aire + CO₂',b.x+b.w/2,b.y+48,'#64828c','center',10);
@@ -221,19 +224,19 @@ function moleculeInBubble(ctx,b,bu,r){
  const x=px(b,bu.x),y=py(b,bu.y);
  // Sin relleno: el hueco es la ausencia de moléculas de agua; se indica su límite apenas con puntos.
  ctx.save();ctx.setLineDash([2.4,4.2]);strokeCircle(ctx,'#7c9eac9c',x,y,r,.95);ctx.restore();
- for(const p of bu.particles)drawMol(ctx,x+p.x*r,y+p.y*r,p.angle,'co2',bu.n>=4?.60:.68);
+ for(const p of bu.particles)drawMol(ctx,x+p.x*r,y+p.y*r,p.angle,'co2',CO2_SCALE);
 }
 function renderMicro(){const c=ctxU,b=boxU;prep(c);vessel(c,b,true);lidGraphic(c,b);
  c.save();pathRect(c,b,12);c.clip();
  for(const m of water)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'water',.85);
  if($('showAir').checked)for(const m of air)drawMol(c,px(b,m.x),py(b,m.y),m.angle,m.kind,.78);
- for(const m of head)if(!m.venting||m.y>.016)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',.88);
- for(const m of diss)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',.86);
+ for(const m of head)if(!m.venting||m.y>.016)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',CO2_SCALE);
+ for(const m of diss)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',CO2_SCALE);
  for(const bu of bubbles)moleculeInBubble(c,b,bu,bubbleR(bu.n,true));
  c.restore();
  tube(c,b,true);
  // Continúa la trayectoria de salida por el cuello; no se teletransporta el CO₂ al exterior.
- if(open){for(const m of head)if(m.venting&&m.y<=.016)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',.8);for(const m of outside)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',.78);}
+ if(open){for(const m of head)if(m.venting&&m.y<=.016)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',CO2_SCALE);for(const m of outside)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',CO2_SCALE);}
  if(!$('showAir').checked&&!head.length&&!bubbles.length&&!open)label(c,'Aire oculto (activa «Mostrar aire»)',W/2,b.y+34,'#577687','center',11);
  label(c,'El líquido lo forman las moléculas de H₂O, próximas y en movimiento',W/2,340,'#557383','center',10.4);
 }
