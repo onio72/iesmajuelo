@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Dónde está el gas? · Física y Química 2.º ESO</title>
+<style>
+:root{--ink:#172b3b;--muted:#527081;--blue:#087ea4;--deep:#075d78;--line:#cfe3eb;--bg:#edf5f7;--panel:#fff;--gold:#ab6b05;--water:#d9f3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #d99715;outline-offset:3px}
+main{max-width:1220px;margin:auto;padding:16px 20px 24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.back{display:inline-flex;align-items:center;gap:7px;color:var(--deep);text-decoration:none;font-size:.86rem;font-weight:700}.course{font-size:.77rem;letter-spacing:.06em;text-transform:uppercase;color:#466d80;font-weight:800;text-align:right}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}.hero h1{margin:0;font-size:clamp(1.7rem,3.8vw,2.55rem);line-height:1.04;letter-spacing:-.045em}.hero p{margin:6px 0 0;color:var(--muted);max-width:720px;font-size:.95rem}.intro-tag{color:var(--deep);font-size:.8rem;font-weight:750;white-space:nowrap}
+.controls{display:grid;grid-template-columns:1fr auto;gap:8px 14px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;box-shadow:0 4px 16px #16324908}
+.actions,.utility{display:flex;flex-wrap:wrap;gap:7px;align-items:stretch}
+button{border:1px solid #b5d3dd;background:#fff;border-radius:10px;padding:9px 13px;font:750 .88rem/1.2 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--deep);cursor:pointer;min-height:40px;transition:background .15s,transform .15s}button:hover:not(:disabled){background:#e8f7fb;transform:translateY(-1px)}button.primary{color:#fff;background:var(--blue);border-color:var(--blue)}button.primary:hover:not(:disabled){background:var(--deep)}button[aria-pressed=true]:not(.primary){background:#d9edf3;border-color:var(--blue)}button:disabled{opacity:.42;cursor:not-allowed}button.small{font-size:.82rem;padding:8px 10px}.utility{justify-content:flex-end}.status{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:.88rem;margin:0}.status strong{color:var(--ink)}.status .dot{flex:none;width:9px;height:9px;background:var(--blue);border-radius:50%;margin-top:5px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 4px 16px #16324908;min-width:0}.panel-heading{padding:10px 15px 3px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}.panel-heading h2{margin:0;font-size:1.15rem;letter-spacing:-.02em}.panel-heading span{font-size:.78rem;color:var(--muted);text-align:right}
+canvas.scene{display:block;width:100%;aspect-ratio:500/355;background:#f8fcfd}
+.bottomline{padding:9px 14px 12px;color:var(--muted);font-size:.8rem;border-top:1px solid #e6f0f3;min-height:44px}.bottomline b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:7px 13px}.molkey{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--ink);font-weight:650}.molkey canvas{width:37px;height:23px}.atomkey{display:inline-flex;gap:5px;align-items:center;font-size:.72rem;color:var(--muted)}.at{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0002}.at.o{background:#e45357}.at.c{background:#293740}.at.h{background:#fff;border-color:#789bad}
+.readout{display:grid;grid-template-columns:1.1fr repeat(3,1fr) 1fr;gap:8px;padding:10px 12px;border:1px solid var(--line);background:white;border-radius:16px;margin-top:12px}.readout div{border-right:1px solid #e3eef1;padding:2px 8px;min-width:0}.readout div:last-child{border:0}.readout small{display:block;font-size:.75rem;color:var(--muted);font-weight:600}.readout strong{font-size:clamp(1rem,2.4vw,1.35rem);line-height:1.15;display:block;font-variant-numeric:tabular-nums}.readout .diss strong{color:#a76a00}.readout .gas strong{color:#075d78}.readout .esc strong{color:#597181}.pressure{margin-top:4px;height:5px;background:#e6eef1;border-radius:8px;overflow:hidden}.pressure i{display:block;height:100%;width:0;background:#087ea4;transition:width .2s}
+.note{margin:6px 3px 0;font-size:.75rem;color:var(--muted)}.lower{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:14px}.explain,.challenge{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.explain h2,.challenge h2{font-size:1rem;margin:0 0 7px}.explain p,.challenge p{font-size:.88rem;margin:6px 0}.steps{display:grid;gap:6px}.steps div{display:flex;gap:9px;align-items:flex-start;font-size:.85rem}.num{flex:none;border-radius:50%;background:#e5f3f7;color:var(--deep);width:23px;height:23px;display:grid;place-items:center;font-weight:800;font-size:.78rem}.challenge button{font-size:.79rem;min-height:35px;padding:6px 9px;margin:3px 3px 0 0}.challenge button.chosen{border-color:var(--blue);background:#e5f3f7}.feedback{min-height:1.4em;font-size:.83rem;font-weight:700}.feedback.good{color:#12734d}.feedback.bad{color:#a74732}.model{margin-top:9px;background:#f2f7f9;padding:9px 11px;border-radius:9px;color:var(--muted);font-size:.78rem}.model summary{cursor:pointer;font-weight:750;color:var(--deep)}.model p{margin:5px 0 0;font-size:.78rem}
+@media(min-width:950px) and (max-height:850px){main{padding-top:10px}.hero{margin-bottom:10px}.scene{max-height:370px}.lower{margin-top:10px}}
+@media(max-width:740px){main{padding:12px}.hero{display:block}.intro-tag{display:none}.controls{grid-template-columns:1fr}.utility{justify-content:flex-start}.views{gap:9px}.panel-heading{display:block;padding:9px 10px 4px}.panel-heading h2{font-size:1rem}.panel-heading span{display:block;text-align:left;font-size:.7rem}.bottomline{padding:8px 10px;font-size:.76rem}.readout{grid-template-columns:repeat(3,1fr);gap:8px}.readout div:nth-child(3){border:0}.readout div:nth-child(4),.readout div:nth-child(5){border-top:1px solid #e3eef1;padding-top:7px}.lower{grid-template-columns:1fr}}
+@media(max-width:520px){.views{grid-template-columns:1fr}.panel-heading{display:flex}.panel-heading span{text-align:right}.hero p{font-size:.88rem}.actions button{flex:1 1 43%;padding:10px 7px}.utility button{flex:1}.course{font-size:.67rem}.legend{gap:3px 10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="back" href="/iesmajuelo/eso/fq2/">← Física y Química 2.º ESO</a><span class="course">Teoría cinético-molecular</span></header>
+<section class="hero"><div><h1>¿Dónde está el gas del agua con gas?</h1><p>Inyecta dióxido de carbono en el agua y observa el mismo recipiente a escala macroscópica y molecular.</p></div></section>
+<section class="controls" aria-label="Controles del experimento">
+<div class="actions">
+<button type="button" class="primary" id="inject">Inyectar CO₂</button>
+<button type="button" id="ready">Cargar agua con gas</button>
+<button type="button" id="lid">Abrir recipiente</button>
+<button type="button" id="shake">Agitar</button>
+</div>
+<div class="utility"><button class="small" type="button" id="pause" aria-pressed="false">⏸ Pausa</button><button class="small" type="button" id="reset">↺ Reiniciar</button></div>
+<p class="status" role="status"><span class="dot"></span><span id="status"><strong>Agua sin gas.</strong> Inyecta CO₂ o carga agua con gas para empezar.</span></p>
+</section>
+<section class="views" aria-label="Dos vistas sincronizadas">
+<article class="panel"><div class="panel-heading"><h2>Vista macroscópica</h2><span>Lo que vemos a simple vista</span></div><canvas class="scene" id="macro" width="1000" height="710" role="img" aria-label="Recipiente transparente con agua, entrada de CO₂, burbujas y espacio superior"></canvas><div class="bottomline"><b>Las burbujas son gas.</b> El CO₂ disuelto es invisible a simple vista.</div></article>
+<article class="panel"><div class="panel-heading"><h2>Vista microscópica</h2><span>Modelo de partículas</span></div><canvas class="scene" id="micro" width="1000" height="710" role="img" aria-label="Moléculas de agua juntas y desordenadas, dióxido de carbono disperso o dentro de burbujas y en el espacio superior"></canvas><div class="bottomline legend"><span class="molkey"><canvas id="keyWater" width="74" height="46" aria-hidden="true"></canvas> H₂O</span><span class="molkey"><canvas id="keyCO2" width="74" height="46" aria-hidden="true"></canvas> CO₂</span><span class="atomkey"><i class="at o"></i> O: oxígeno <i class="at h"></i> H: hidrógeno <i class="at c"></i> C: carbono</span><span>Halo amarillo: CO₂ disuelto.</span></div></article>
+</section>
+<section class="readout" aria-label="Balance de moléculas de dióxido de carbono del modelo">
+<div><small>Presión del recipiente</small><strong id="pressureText">Ambiente</strong><div class="pressure" aria-hidden="true"><i id="pressureBar"></i></div></div>
+<div class="diss"><small>CO₂ disuelto</small><strong id="dissolved">0</strong></div>
+<div class="gas"><small>CO₂ en burbujas</small><strong id="bubbled">0</strong></div>
+<div class="gas"><small>CO₂ sobre el agua</small><strong id="head">0</strong></div>
+<div class="esc"><small>CO₂ liberado al exterior</small><strong id="escaped">0</strong></div>
+</section>
+<p class="note"><b>Balance de CO₂: <span id="balance">0</span> moléculas representadas.</b> Las cifras son del modelo, no moléculas reales. No se representa el aire ni se respetan las escalas moleculares o de tiempo.</p>
+<section class="lower">
+<article class="explain"><h2>Investiga qué ocurre</h2><div class="steps">
+<div><span class="num">1</span><span><b>Inyecta CO₂.</b> Observa las burbujas: parte de sus moléculas pasa al agua y otras alcanzan el espacio superior. El aumento de presión favorece la disolución.</span></div>
+<div><span class="num">2</span><span><b>Detén la inyección.</b> Con el recipiente cerrado, el CO₂ va alcanzando un equilibrio entre el agua y el espacio superior. Muchas moléculas están disueltas sin formar burbujas.</span></div>
+<div><span class="num">3</span><span><b>Abre y agita.</b> Baja la presión; el CO₂ disuelto puede agruparse y formar burbujas que ascienden. Agitar facilita la salida del gas, no lo produce.</span></div>
+</div><details class="model"><summary>¿Es exactamente así en la realidad?</summary><p>El modelo simplifica el equilibrio de solubilidad del CO₂ y la formación de burbujas (nucleación). En una botella real también puede escapar CO₂ directamente por la superficie, una pequeña parte del CO₂ reacciona con el agua y se establece un equilibrio químico. No se representa esa reacción. Las moléculas disueltas no constituyen una fase gaseosa separada.</p></details></article>
+<article class="challenge"><h2>Comprueba tu explicación</h2><p id="question">Antes de abrir una botella de agua con gas, ¿dónde está gran parte del CO₂?</p><div id="options"></div><p id="feedback" class="feedback" aria-live="polite"></p><button id="next" type="button" class="small" hidden>Siguiente pregunta →</button></article>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const W=500,H=355,SURFACE=.34, MIN=.035, MAX=.965, MAX_TOTAL=115;
+const rng=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ctxM=$('macro').getContext('2d'), ctxU=$('micro').getContext('2d');
+const boxM={x:83,y:53,w:334,h:266}, boxU={x:31,y:53,w:438,h:266};
+let water=[],diss=[],head=[],bubbles=[],escaped=0,total=0,open=false,injecting=false,paused=false,shakeUntil=0,clock=0,spawnTimer=0,exchangeTimer=0,nucleationTimer=0,ventTimer=0,frameLast=0,uiTime=0;
+function molecule(x,y,gas=false){let a=rng(0,Math.PI*2),speed=gas?rng(.095,.21):rng(.027,.073);return {x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,angle:rng(0,Math.PI*2),spin:rng(-1.1,1.1)};}
+function initWater(){water=[];const rows=10,cols=24;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const m=molecule((i+.5+rng(-.36,.36))/cols,SURFACE+(.98-SURFACE)*(j+.5+rng(-.38,.38))/rows);m.vx*=.65;m.vy*=.65;water.push(m);}}
+function counts(){return {d:diss.length,b:bubbles.reduce((n,b)=>n+b.n,0),h:head.length,e:escaped};}
+function pressure(){return open?0:clamp((head.length+counts().b*.2)/31,0,1)}
+function target(){return open?0:Math.min(83,Math.round(head.length*2.7));}
+function status(s){$('status').innerHTML=s;}
+function reset(silent=false){diss=[];head=[];bubbles=[];escaped=0;total=0;open=false;injecting=false;paused=false;shakeUntil=0;clock=0;spawnTimer=exchangeTimer=nucleationTimer=ventTimer=0;initWater();if(!silent)status('<strong>Agua sin gas.</strong> Inyecta CO₂ o carga agua con gas para empezar.');updateUI();}
+function ready(){reset(true);for(let i=0;i<58;i++)diss.push(molecule(rng(.04,.96),rng(SURFACE+.04,.96)));for(let i=0;i<22;i++)head.push(molecule(rng(.04,.96),rng(.04,SURFACE-.035),true));total=80;status('<strong>Recipiente cerrado, agua con gas.</strong> El CO₂ está principalmente disuelto y no necesita formar burbujas. Abre el recipiente.');updateUI();}
+function updateUI(){const c=counts(),p=pressure();$('dissolved').textContent=c.d;$('bubbled').textContent=c.b;$('head').textContent=c.h;$('escaped').textContent=c.e;$('balance').textContent=c.d+c.b+c.h+c.e;$('pressureText').textContent=open?'Ambiente':p>.52?'Elevada':p>.09?'Moderada':'Ambiente';$('pressureBar').style.width=(p*100)+'%';$('inject').textContent=injecting?'Detener inyección':'Inyectar CO₂';$('inject').setAttribute('aria-pressed',String(injecting));$('inject').disabled=open||(!injecting&&total-escaped>=MAX_TOTAL);$('lid').textContent=open?'Cerrar recipiente':'Abrir recipiente';$('lid').setAttribute('aria-pressed',String(open));$('pause').textContent=paused?'▶ Continuar':'⏸ Pausa';$('pause').setAttribute('aria-pressed',String(paused));$('shake').setAttribute('aria-pressed',String(clock<shakeUntil));$('shake').textContent=clock<shakeUntil?'Agitando…':'Agitar';}
+$('inject').onclick=()=>{if(open)return;injecting=!injecting;if(injecting){spawnTimer=1;status('<strong>Inyección activa.</strong> Entran burbujas de CO₂ por el tubo. Algunas moléculas se disuelven y otras llegan arriba.');}else status('<strong>Inyección detenida.</strong> Observa cómo el CO₂ se reparte entre el líquido y el espacio superior.');updateUI();};
+$('ready').onclick=ready;
+$('lid').onclick=()=>{open=!open;if(open){injecting=false;nucleationTimer=1;status('<strong>Recipiente abierto.</strong> Desciende la presión; sale CO₂ del espacio superior y se forman nuevas burbujas con moléculas antes disueltas.');}else status('<strong>Recipiente cerrado.</strong> El CO₂ no puede escapar al exterior; se establece un nuevo equilibrio.');updateUI();};
+$('shake').onclick=()=>{shakeUntil=clock+4;nucleationTimer=1;status(open?'<strong>Agitación.</strong> Se acelera la liberación del CO₂ que ya estaba disuelto en el agua.':'<strong>Agitación con el recipiente cerrado.</strong> Favorece el intercambio y la formación de burbujas si hay exceso de CO₂ disuelto, pero el CO₂ no sale al exterior.');updateUI();};
+$('pause').onclick=()=>{paused=!paused;updateUI();};$('reset').onclick=()=>reset();
+function addBubble(x,y,n,kind){if(n<1)return;const seed=rng(0,10),particles=[];for(let i=0;i<n;i++){const a=seed+Math.PI*2*i/n,rad=n===1?0:.49;particles.push({x:Math.cos(a)*rad,y:Math.sin(a)*rad,vx:rng(-.95,.95),vy:rng(-.95,.95),angle:rng(0,Math.PI*2),spin:rng(-2,2)});}bubbles.push({x,y,n,kind,v:rng(.09,.15),phase:seed,transfer:0,particles});}
+function moveBubbleParticles(b,dt){for(const p of b.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;const r=Math.hypot(p.x,p.y);if(r>.62){const nx=p.x/r,ny=p.y/r,d=p.vx*nx+p.vy*ny;p.x=nx*.62;p.y=ny*.62;if(d>0){p.vx-=2*d*nx;p.vy-=2*d*ny;}}}}
+function addD(x,y){diss.push(molecule(clamp(x,.05,.95),clamp(y,SURFACE+.03,.96)));}
+function addH(x,y=SURFACE-.035){head.push(molecule(clamp(x,.04,.96),clamp(y,.04,SURFACE-.035),true));}
+function popD(x,y,n){for(let k=0;k<n&&diss.length;k++){let best=0,dist=Infinity;for(let i=0;i<diss.length;i++){const d=(diss[i].x-x)**2+(diss[i].y-y)**2;if(d<dist){dist=d;best=i;}}diss.splice(best,1);}}
+function nearestSurface(list){let best=0;for(let i=1;i<list.length;i++)if(Math.abs(list[i].y-SURFACE)<Math.abs(list[best].y-SURFACE))best=i;return best;}
+function step(dt){
+clock+=dt;const activeShake=clock<shakeUntil,move=activeShake?2.45:1;
+for(const m of water){motion(m,dt,move,SURFACE+.018,.982,.014);}
+for(const m of diss){motion(m,dt,move,SURFACE+.032,.966,.028);}
+for(const m of head){motion(m,dt,1,.035,SURFACE-.025,.056);}
+if(injecting){spawnTimer+=dt;if(spawnTimer>.53){spawnTimer=0;const c=counts();let n=Math.min(5,MAX_TOTAL-c.d-c.b-c.h);if(n>0){addBubble(.17+rng(-.009,.009),.935,n,'inject');total+=n;}else{injecting=false;status('<strong>CO₂ suficiente.</strong> Detenida la inyección; abre el recipiente para comparar con el agua a presión.');}}}
+for(let i=bubbles.length-1;i>=0;i--){
+const b=bubbles[i];b.y-=b.v*dt*(activeShake?1.38:1);b.x=clamp(b.x+Math.sin(clock*4+b.phase)*dt*.022,.06,.94);b.transfer+=dt;moveBubbleParticles(b,dt);
+if(b.kind==='inject'&&!open&&b.n>0&&b.transfer>.47&&diss.length<Math.min(83,25+head.length*2.7)){b.transfer=0;addD(b.x+rng(-.025,.025),b.y+rng(-.035,.035));b.n--;b.particles.pop();}
+if(b.n===0){bubbles.splice(i,1);continue;}
+if(b.y<SURFACE+.018){for(let j=0;j<b.n;j++)addH(b.x+rng(-.025,.025));bubbles.splice(i,1);}
+}
+exchangeTimer+=dt;
+if(exchangeTimer>(activeShake?.25:.48)){exchangeTimer=0;const t=target();
+if(!open&&head.length&&diss.length<t-1){const m=head.splice(nearestSurface(head),1)[0];addD(m.x,SURFACE+.036);}
+else if(diss.length>(open?0:t+2)&&diss.length){const m=diss.splice(nearestSurface(diss),1)[0];addH(m.x);}
+else if(!open&&head.length&&diss.length&&Math.random()<.30){const h=head.splice(nearestSurface(head),1)[0],d=diss.splice(nearestSurface(diss),1)[0];addD(h.x,SURFACE+.036);addH(d.x);}
+}
+nucleationTimer+=dt;
+const excess=diss.length-target();
+if(nucleationTimer>(activeShake?.24:1.35)&&excess>=3&&(!injecting||open)){nucleationTimer=0;const n=Math.min(activeShake?5:3,Math.max(1,Math.floor(excess)),diss.length);let x,y;for(let attempt=0;attempt<12;attempt++){x=Math.random()<.55?(Math.random()<.5?rng(.07,.15):rng(.85,.93)):rng(.19,.81);y=rng(SURFACE+.2,.94);if(!bubbles.some(b=>Math.hypot((b.x-x)*boxU.w,(b.y-y)*boxU.h)<52))break;}popD(x,y,n);addBubble(x,y,n,'release');}
+if(open){ventTimer+=dt;if(ventTimer>.12&&head.length){ventTimer=0;head.splice(Math.floor(Math.random()*head.length),1);escaped++;}}
+}
+function motion(m,dt,s,a,b,r){m.vx+=(Math.random()-.5)*dt*.15;m.vy+=(Math.random()-.5)*dt*.15;const v=Math.hypot(m.vx,m.vy),mr=r*1.7;if(v>mr){m.vx*=mr/v;m.vy*=mr/v;}if(v<r*.35){m.vx+=rng(-.016,.016);m.vy+=rng(-.016,.016);}m.x+=m.vx*dt*s;m.y+=m.vy*dt*s;m.angle+=m.spin*dt*s;if(m.x<MIN||m.x>MAX){m.x=clamp(m.x,MIN,MAX);m.vx*=-1;}if(m.y<a||m.y>b){m.y=clamp(m.y,a,b);m.vy*=-1;}}
+function fill(ctx,c,x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();}
+function strokeCircle(ctx,c,x,y,r,l=1){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=c;ctx.lineWidth=l;ctx.stroke();}
+function atom(ctx,x,y,r,color,border){fill(ctx,color,x,y,r);strokeCircle(ctx,border,x,y,r,.65);fill(ctx,'#ffffff55',x-r*.28,y-r*.30,r*.22);}
+function drawMol(ctx,x,y,a,type,sc=1,halo=false){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,sc);if(halo){fill(ctx,'#ffdb7190',0,0,11);strokeCircle(ctx,'#d7a01b90',0,0,11,.8);}if(type==='water'){
+ctx.strokeStyle='#7fa0ae';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5.3,4.6);ctx.lineTo(0,0);ctx.lineTo(5.3,4.6);ctx.stroke();atom(ctx,-5.3,4.6,3,'#fff','#779aa8');atom(ctx,5.3,4.6,3,'#fff','#779aa8');atom(ctx,0,0,4.3,'#e65358','#b63e42');
+}else{ctx.strokeStyle='#5e737c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6.9,0);ctx.lineTo(6.9,0);ctx.stroke();atom(ctx,-6.9,0,4.0,'#e65358','#b63e42');atom(ctx,6.9,0,4.0,'#e65358','#b63e42');atom(ctx,0,0,3.9,'#293943','#17242b');}ctx.restore();}
+function prep(ctx){ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fcfefe');g.addColorStop(1,'#eef7fa');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function pathRect(ctx,box,r=12){const {x,y,w,h}=box;ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function px(b,x){return b.x+b.w*x}function py(b,y){return b.y+b.h*y}
+function label(ctx,t,x,y,color='#426778',align='center',size=11,weight='600'){ctx.fillStyle=color;ctx.font=weight+' '+size+'px system-ui, sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y);}
+function vessel(ctx,b,micro){const sy=py(b,SURFACE);ctx.save();pathRect(ctx,b,12);ctx.clip();ctx.fillStyle=micro?'#f7fafb':'#fafdff';ctx.fillRect(b.x,b.y,b.w,b.h);const g=ctx.createLinearGradient(0,sy,0,b.y+b.h);g.addColorStop(0,micro?'#e1f4fd':'#c3edf9');g.addColorStop(1,micro?'#cce8f5':'#88d0ea');ctx.fillStyle=g;ctx.fillRect(b.x,sy,b.w,b.y+b.h-sy);ctx.restore();pathRect(ctx,b,12);ctx.strokeStyle='#76a8bb';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(b.x+1,sy);ctx.lineTo(b.x+b.w-1,sy);ctx.strokeStyle='#64b3cf';ctx.lineWidth=1.5;ctx.stroke();}
+function lidGraphic(ctx,b){const x=b.x+b.w*.5;const y=b.y;ctx.fillStyle='#b5d4de';ctx.fillRect(x-30,y-7,60,8);ctx.fillStyle='#f8fcfd';ctx.fillRect(x-23,y-13,46,13);if(!open){ctx.fillStyle='#145c73';ctx.beginPath();ctx.roundRect(x-30,y-19,60,12,4);ctx.fill();for(let i=0;i<8;i++){ctx.strokeStyle='#79b2c4';ctx.beginPath();ctx.moveTo(x-25+i*7,y-16);ctx.lineTo(x-25+i*7,y-10);ctx.stroke();}}else{ctx.fillStyle='#f8fcfd';ctx.fillRect(x-23,y-9,46,13);ctx.strokeStyle='#3d7688';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-23,y);ctx.lineTo(x-23,y-10);ctx.lineTo(x+23,y-10);ctx.lineTo(x+23,y);ctx.stroke();if(head.length||bubbles.length||diss.length){for(let i=0;i<3;i++){let off=(clock*30+i*10)%25;ctx.globalAlpha=(1-off/27)*.9;arrow(ctx,x+(i-1)*13,y-12-off,x+(i-1)*13,y-20-off,'#0a86a7');ctx.globalAlpha=1;}}}label(ctx,open?'ABIERTO':'CERRADO',open?x+43:x,y-32,'#466b7b',open?'left':'center',10,'800');}
+function arrow(ctx,x1,y1,x2,y2,c){const a=Math.atan2(y2-y1,x2-x1);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x2-5*Math.cos(a-.5),y2-5*Math.sin(a-.5));ctx.moveTo(x2,y2);ctx.lineTo(x2-5*Math.cos(a+.5),y2-5*Math.sin(a+.5));ctx.stroke();}
+function tube(ctx,b){let x=px(b,.17),y=py(b,.94);ctx.lineWidth=14;ctx.strokeStyle='#80a4b0';ctx.beginPath();ctx.moveTo(b.x-34,y);ctx.lineTo(x,y);ctx.stroke();ctx.lineWidth=9;ctx.strokeStyle='#e7f2f5';ctx.stroke();fill(ctx,injecting?'#058aae':'#b0c4ca',x,y,7);if(injecting){for(let i=0;i<3;i++){const t=(clock*36+i*17)%54;arrow(ctx,b.x-27+t,y,b.x-15+t,y,'#1186aa');}}label(ctx,'CO₂',b.x-29,y-18,injecting?'#05647e':'#647b87','center',12,'800');}
+function bubbleR(n,micro){return micro?13+Math.sqrt(n)*6.5:4+Math.sqrt(n)*4;}
+function renderMacro(){const c=ctxM,b=boxM;prep(c);c.save();if(clock<shakeUntil)c.translate(Math.sin(clock*39)*2,Math.cos(clock*31)*1.6);vessel(c,b,false);lidGraphic(c,b);tube(c,b);
+label(c,'Espacio para el gas',b.x+b.w/2,b.y+38,'#557383','center',12);
+label(c,'Agua',b.x+b.w/2,py(b,.63),'#286d8a','center',19,'700');
+for(const bu of bubbles){const x=px(b,bu.x),y=py(b,bu.y),r=bubbleR(bu.n,false);const g=c.createRadialGradient(x-r*.4,y-r*.45,1,x,y,r);g.addColorStop(0,'#ffffffed');g.addColorStop(.4,'#e6f8ff70');g.addColorStop(1,'#b3e8f04d');fill(c,g,x,y,r);strokeCircle(c,'#f8ffff',x,y,r,1.6);strokeCircle(c,'#459cb68c',x,y,r+.6,.75);fill(c,'#ffffffba',x-r*.33,y-r*.36,r*.19);}
+if(diss.length){label(c,'CO₂ disuelto: invisible',b.x+b.w/2,py(b,.71),'#246b84','center',11);}
+c.restore();label(c,injecting?'Entrada de gas activa':'Entrada de gas cerrada',b.x+b.w/2,340,injecting?'#087a9a':'#6d8793','center',11);}
+function moleculeInBubble(ctx,b,bu,r){const x=px(b,bu.x),y=py(b,bu.y);fill(ctx,'#fbfeff',x,y,r);strokeCircle(ctx,'#429db9',x,y,r,1.3);for(const p of bu.particles){drawMol(ctx,x+p.x*r,y+p.y*r,p.angle,'co2',bu.n>=4?.65:.77);}}
+function renderMicro(){const c=ctxU,b=boxU;prep(c);vessel(c,b,true);lidGraphic(c,b);c.save();pathRect(c,b,12);c.clip();const sy=py(b,SURFACE);
+for(const m of water)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'water',.86);
+for(const m of head)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',.95);
+for(const m of diss)drawMol(c,px(b,m.x),py(b,m.y),m.angle,'co2',.92,true);
+for(const bu of bubbles)moleculeInBubble(c,b,bu,bubbleR(bu.n,true));
+c.restore();c.beginPath();c.moveTo(b.x+1,sy);c.lineTo(b.x+b.w-1,sy);c.strokeStyle='#398eb172';c.lineWidth=1;c.stroke();
+if(!head.length&&!bubbles.length&&!open)label(c,'Espacio superior (aire no representado)',W/2,b.y+34,'#577687','center',11);
+label(c,'Las moléculas de agua siempre se mueven',W/2,340,'#557383','center',11);
+}
+function tick(t){const dt=Math.min(.05,Math.max(0,(t-frameLast)/1000||0));frameLast=t;if(!paused){step(dt);if(clock-uiTime>.1||clock<uiTime){updateUI();uiTime=clock;}}renderMacro();renderMicro();requestAnimationFrame(tick);}
+function key(id,type){const c=$(id).getContext('2d');c.scale(2,2);drawMol(c,18.5,11,0,type,1.15);}
+key('keyWater','water');key('keyCO2','co2');
+const questions=[
+{q:'Antes de abrir una botella de agua con gas, ¿dónde está gran parte del CO₂?',a:['En burbujas visibles','Disperso entre moléculas de agua','Unido a cada molécula de agua'],right:1,exp:'Correcto. Las moléculas de CO₂ están disueltas entre las del agua, sin formar una fase gaseosa separada.'},
+{q:'¿Por qué aparecen burbujas al abrirla?',a:['Se crea CO₂ nuevo','Aumenta la presión','Disminuye la presión y el CO₂ disuelto puede salir'],right:2,exp:'Exacto. Al disminuir la presión, se reduce la cantidad de CO₂ que puede permanecer disuelta en equilibrio.'},
+{q:'¿Qué ocurre al agitar el recipiente abierto?',a:['Se facilita la salida del CO₂ disuelto','Se transforma el agua en CO₂','Aumenta la cantidad total de CO₂'],right:0,exp:'Correcto. La agitación favorece la formación de burbujas y la salida de gas; no crea moléculas nuevas.'},
+{q:'¿Cómo se mueven las moléculas de agua líquida?',a:['Están fijas e inmóviles','Están próximas y se mueven desordenadamente','Están muy separadas y ocupan todo el recipiente'],right:1,exp:'¡Bien! En el líquido las partículas permanecen próximas, pero se desplazan unas respecto a otras.'}
+];let qi=0;
+function renderQ(){const q=questions[qi];$('question').textContent=q.q;$('options').replaceChildren();$('feedback').textContent='';$('feedback').className='feedback';$('next').hidden=true;q.a.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{for(const t of $('options').children)t.classList.remove('chosen');b.classList.add('chosen');const good=i===q.right;$('feedback').textContent=good?q.exp:'No exactamente. Observa de nuevo las dos vistas e inténtalo otra vez.';$('feedback').className='feedback '+(good?'good':'bad');$('next').hidden=!good;};$('options').append(b);});$('next').textContent=qi===questions.length-1?'Volver a empezar ↺':'Siguiente pregunta →';}
+$('next').onclick=()=>{qi=(qi+1)%questions.length;renderQ();};
+reset();renderQ();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
